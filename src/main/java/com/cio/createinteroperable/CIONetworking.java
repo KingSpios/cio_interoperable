@@ -1,5 +1,6 @@
 package com.cio.createinteroperable;
 
+import com.cio.createinteroperable.thermal.AirconMotorSettingsPacket;
 import com.cio.createinteroperable.appliance.ApplianceHumPacket;
 import com.cio.createinteroperable.grid.MsgApplianceLinkState;
 import com.cio.createinteroperable.pole.StreetSignPacket;
@@ -24,14 +25,36 @@ public class CIONetworking {
         // Handlers run on the main thread (PayloadRegistrar's default), so they
         // touch the world directly; no enqueueWork needed.
         PayloadRegistrar registrar = event.registrar(CreateInteroperable.ID);
+        registrar.playToClient(com.cio.createinteroperable.pole.PoleFedPacket.TYPE, com.cio.createinteroperable.pole.PoleFedPacket.STREAM_CODEC, com.cio.createinteroperable.pole.PoleFedPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.generation.GeneratorBalanceSetPacket.TYPE, com.cio.createinteroperable.generation.GeneratorBalanceSetPacket.STREAM_CODEC, com.cio.createinteroperable.generation.GeneratorBalanceSetPacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.generation.GeneratorBalanceSyncPacket.TYPE, com.cio.createinteroperable.generation.GeneratorBalanceSyncPacket.STREAM_CODEC, com.cio.createinteroperable.generation.GeneratorBalanceSyncPacket::handle);
         registrar.playToServer(TelephoneDialPacket.TYPE, TelephoneDialPacket.STREAM_CODEC, TelephoneDialPacket::handle);
         registrar.playToServer(TelephoneLabelPacket.TYPE, TelephoneLabelPacket.STREAM_CODEC, TelephoneLabelPacket::handle);
         registrar.playToServer(TelephoneSettingsPacket.TYPE, TelephoneSettingsPacket.STREAM_CODEC, TelephoneSettingsPacket::handle);
         registrar.playToServer(RadioTuningPacket.TYPE, RadioTuningPacket.STREAM_CODEC, RadioTuningPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.letterino.LetterinoEditPacket.TYPE, com.cio.createinteroperable.letterino.LetterinoEditPacket.STREAM_CODEC, com.cio.createinteroperable.letterino.LetterinoEditPacket::handle);
         registrar.playToServer(RadioKeepLoadedPacket.TYPE, RadioKeepLoadedPacket.STREAM_CODEC, RadioKeepLoadedPacket::handle);
         registrar.playToServer(RadioRoutePacket.TYPE, RadioRoutePacket.STREAM_CODEC, RadioRoutePacket::handle);
         // Tier-4 Power Kit control panel (levers + intake tap).
         registrar.playToServer(PowerKitPanelPacket.TYPE, PowerKitPanelPacket.STREAM_CODEC, PowerKitPanelPacket::handle);
+        // Aircon Motor settings screen (cooling mode).
+        registrar.playToServer(AirconMotorSettingsPacket.TYPE, AirconMotorSettingsPacket.STREAM_CODEC, AirconMotorSettingsPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatIdentityPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatIdentityPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatIdentityPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatSettingsPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatSettingsPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatSettingsPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatMapRequestPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatMapRequestPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatMapRequestPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatAutoDoorsPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatAutoDoorsPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatAutoDoorsPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatParticlesPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatParticlesPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatParticlesPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatTurboPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatTurboPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatTurboPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatZonePacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatZonePacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatZonePacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.thermal.ThermostatMapPacket.TYPE,
+                com.cio.createinteroperable.thermal.ThermostatMapPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatMapPacket::handle);
         // Utility Pole street sign text.
         registrar.playToServer(StreetSignPacket.TYPE, StreetSignPacket.STREAM_CODEC, StreetSignPacket::handle);
         // Sounds heard down a telephone line: client-only sounds near a phone (C2S), played at the far phone (S2C).
@@ -41,5 +64,10 @@ public class CIONetworking {
         // Native appliance grid linking (S2C link-arm state; a no-op with Refurbished Furniture installed).
         registrar.playToClient(MsgApplianceLinkState.TYPE, MsgApplianceLinkState.STREAM_CODEC, MsgApplianceLinkState::handle);
         registrar.playToClient(ApplianceHumPacket.TYPE, ApplianceHumPacket.STREAM_CODEC, ApplianceHumPacket::handle);
+        // Steam piped into an Advanced Chimneys chimney: where its stack smokes white (no-op without the mod).
+        registrar.playToClient(com.cio.createinteroperable.thermal.climate.RoomClimateSyncPacket.TYPE,
+                com.cio.createinteroperable.thermal.climate.RoomClimateSyncPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.climate.RoomClimateSyncPacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.thermal.ChimneySteamPacket.TYPE,
+                com.cio.createinteroperable.thermal.ChimneySteamPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ChimneySteamPacket::handle);
     }
 }

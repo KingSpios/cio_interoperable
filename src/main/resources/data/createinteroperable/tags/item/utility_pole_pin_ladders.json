@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:scaffolding",
+    {
+      "id": "create:andesite_scaffolding",
+      "required": false
+    },
+    {
+      "id": "create:brass_scaffolding",
+      "required": false
+    },
+    {
+      "id": "create:copper_scaffolding",
+      "required": false
+    }
+  ]
+}

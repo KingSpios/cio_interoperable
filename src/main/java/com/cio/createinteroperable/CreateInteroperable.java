@@ -1,5 +1,6 @@
 package com.cio.createinteroperable;
 
+import com.cio.createinteroperable.computer.ComputerApps;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.modules.CIOModules;
 import com.cio.createinteroperable.telephone.TelephoneSoundRelay;
@@ -39,6 +40,8 @@ public class CreateInteroperable {
         CIOCreativeTab.register(modEventBus);
         // ...then every optional-mod feature, each only if its mods are loaded.
         CIOModules.register(modEventBus);
+        // CIO's CC apps as a built-in data pack, offered only while the config option is on.
+        ComputerApps.register(modEventBus);
         // World sounds (jukeboxes, note blocks, machines...) heard down a telephone line; works off every phone kind.
         NeoForge.EVENT_BUS.register(TelephoneSoundRelay.class);
     }

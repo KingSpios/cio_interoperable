@@ -145,16 +145,16 @@ public final class IdenDecorModule {
         // apart from CIO's Electric twins (see ElectricSwitches).
         modEventBus.addListener(FMLCommonSetupEvent.class, event -> ElectricSwitches.renameOriginals());
 
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_HEAVY_BUTTON_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_GATE_BUTTON_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_HEAVY_LEVER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_EMERGENCY_LEVER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_LIGHT_SWITCH_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_POWER_SWITCH_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_VALVE_SWITCH_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_BLAST_LEVER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_CORE_BUTTON_CONTROL_PANEL_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.SWITCHES, ELECTRIC_CORE_LEVER_CONTROL_PANEL_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_HEAVY_BUTTON_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_GATE_BUTTON_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_HEAVY_LEVER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_EMERGENCY_LEVER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_LIGHT_SWITCH_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_POWER_SWITCH_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_VALVE_SWITCH_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_BLAST_LEVER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_CORE_BUTTON_CONTROL_PANEL_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.FURNITURE, ELECTRIC_CORE_LEVER_CONTROL_PANEL_ITEM);
 
         // The PG type backs both the PG-only and the PG+CEE telephone block;
         // the CEE type only exists on a CEE-only install.

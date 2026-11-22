@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.powerkit.cee;
 
+import com.cio.createinteroperable.ui.GoggleText;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.grid.ApplianceGrid;
@@ -8,6 +9,9 @@ import com.cio.createinteroperable.grid.GridAffinity;
 import com.cio.createinteroperable.grid.GridConnection;
 import com.cio.createinteroperable.grid.Pool;
 import com.cio.createinteroperable.powerkit.DebTier;
+import com.cio.createinteroperable.powerkit.IndustrialControls;
+import com.cio.createinteroperable.powerkit.PowerKitGuard;
+import com.cio.createinteroperable.powerkit.PowerKitAudio;
 import com.cio.createinteroperable.powerkit.PowerKitReadout;
 import com.cio.createinteroperable.powerkit.PowerKitSwitch;
 import com.cio.createinteroperable.powerkit.cpg.DebRectifierBlockEntity;
@@ -61,7 +65,6 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
     /** Consecutive over-soft-cap ticks a pool must see before {@link #railFaulted} actually trips. See {@link DebRectifierBlockEntity#OVERLOAD_GRACE_TICKS}. */
     public static final int OVERLOAD_GRACE_TICKS = 60;
 
-    static final float FEED_PASSTHROUGH_R = 0.001f;
     private static final double PRIMARY_VOLTS = 120.0;
     static final float STEP_DOWN_EFFICIENCY = 0.90f;
 
@@ -114,6 +117,9 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
     private float ambientTemp;
     private boolean thermalFirstTick = true;
     private int overheatTicks;
+
+    /** Intake overvoltage tracker; created on first use (the super constructor calls into subclasses). */
+    private PowerKitGuard guard;
 
     // --- tier-1 needle gauge, client-smoothed --------------------------
     public float gauge;
@@ -225,10 +231,9 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
         return lvReflected / STEP_DOWN_EFFICIENCY;
     }
 
-    /** Tiers 1-2 layout: an optional 120 V pass-through strap (tier 2 only) + the 12 V regulated feed. */
+    /** Tier 1 layout (the substation tiers override): only the 12 V regulated feed. */
     protected void meterFeeds() {
-        double passCurrent = ceeDevice != null ? ceeDevice.getPassCurrent() : 0.0;
-        externalWatts[Pool.MV.ordinal()] = (float) (intakeVolts() * passCurrent);
+        externalWatts[Pool.MV.ordinal()] = 0f;
         externalWatts[Pool.LV.ordinal()] = (float) (lvFeedTerminalVolts() * lvFeedCurrent());
     }
 
@@ -248,18 +253,15 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
 
     /**
      * Describe this tier's feed topology to the {@link DebCeeDevice}. Base
-     * layout (tiers 1-2): {@code [0,1]} intake, an optional {@code [2,3]}
-     * 120 V pass-through strap (tier 2 only), then the 12 V regulated feed
-     * pair. {@link CeePowerKitTier3BlockEntity} overrides for the substation
+     * layout (tier 1): {@code [0,1]} intake, {@code [2,3]} the 12 V regulated
+     * feed. {@link CeePowerKitTier3BlockEntity} overrides for the substation
      * layout. Switched off, every feed is removed from the circuit.
      */
     protected void configureCeeFeeds(DebCeeDevice device) {
         boolean live = !isSwitchedOff();
-        boolean mv = tier().hasMediumVoltageFeed();
-        int lvIdx = mv ? 4 : 2;
-        device.setPassthrough(mv && live, 2, 3, FEED_PASSTHROUGH_R);
-        device.setLvFeed(live && poolPowerFactor(Pool.LV) > 0.0, lvIdx, lvIdx + 1, stepDownEmf(), tier().stepDownResistance());
+        device.setLvFeed(live && poolPowerFactor(Pool.LV) > 0.0, 2, 3, stepDownEmf(), tier().stepDownResistance());
         device.setMv120Feed(false, 0, 0, 0.0, 0.0);
+        device.setLineFeed(false, 0, 0, 0.0, 0.0);
     }
 
     // --- thermal (hand-rolled, every tier) ------------------------------
@@ -271,9 +273,13 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
 
     /** This kit's own dissipation this tick (W): primary I^2R at the intake plus the 12 V step-down conversion loss. */
     protected double thermalHeatWatts() {
-        double v = Math.max(1.0, primaryVolts());
-        double intakeCurrent = primaryWatts() / v;
-        double primaryLoss = primaryInternalResistance() * intakeCurrent * intakeCurrent;
+        // Primary I^2R from the measured intake current, plus whatever the grid pushes in beyond the
+        // billed power once the intake is past PowerKitGuard.WARN (overvoltage heat).
+        double rTotal = primaryResistance();
+        double vIn = intakeVolts();
+        double intakeCurrent = vIn / rTotal;
+        double primaryLoss = primaryInternalResistance() * intakeCurrent * intakeCurrent
+                + PowerKitGuard.excessHeatWatts(vIn, rTotal, primaryInternalResistance(), primaryWatts());
 
         double lvSideWatts = linkedWatts[Pool.LV.ordinal()] + externalWatts[Pool.LV.ordinal()];
         double conversionLoss = (1.0 / STEP_DOWN_EFFICIENCY - 1.0) * lvSideWatts;
@@ -316,7 +322,7 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
 
         if (temperature >= overheatCelsius()) {
             if (delta > 0 && ++overheatTicks >= OVERHEAT_TICKS) {
-                if (!exploded) {
+                if (!exploded && !relayCatches(IndustrialControls.Cause.OVERHEAT, temperature)) {
                     explode(server);
                 }
             } else if (delta <= 0) {
@@ -333,6 +339,15 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
 
     private void serverTick() {
         if (exploded || !(level instanceof ServerLevel server)) {
+            return;
+        }
+
+        // Protection first (tier 4's relay / auto tap / breaker), then the intake overvoltage
+        // judgement on last tick's solve, so a trip opens the intake this same tick.
+        preProtectionTick(server);
+        if (guard().tick(intakeVolts(), primaryVolts(), !isSwitchedOff()) == PowerKitGuard.Verdict.FAIL
+                && !relayCatches(IndustrialControls.Cause.OVERVOLTAGE, intakeVolts())) {
+            explode(server);
             return;
         }
 
@@ -374,6 +389,10 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
             } else {
                 overloadTicks[i] = 0;
             }
+            // Tier 4 sheds an outlet half-way through the grace period instead of faulting the pool.
+            if (overloadTicks[i] >= OVERLOAD_GRACE_TICKS / 2 && shedFor(pool)) {
+                overloadTicks[i] = 0;
+            }
             railFaulted[i] = overloadTicks[i] >= OVERLOAD_GRACE_TICKS;
             if (busVolts[i] < tier().brownoutVolts(pool)) {
                 if (brownoutTicks[i] < BROWNOUT_GRACE_TICKS) {
@@ -388,6 +407,13 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
         }
         nodePowered = anyLive;
 
+        if (grossOverload || anyFaulted) {
+            if (relayCatches(IndustrialControls.Cause.OVERLOAD, getTotalUsageWatts())) {
+                faultTicks = 0;
+                notifyUpdate();
+                return;
+            }
+        }
         if (grossOverload) {
             explode(server);
             return;
@@ -451,11 +477,39 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
 
     protected double primaryResistance() {
         double watts = primaryWatts();
-        double v = primaryVolts();
+        // Sized for the measured intake between the tap and PowerKitGuard.WARN: a regulated converter draws what it bills.
+        double v = guard().loadVolts(primaryVolts());
         double loadResistance = watts <= 0.0
                 ? R_OPEN
                 : (v * v) / watts;
         return primaryInternalResistance() + Math.min(loadResistance, R_OPEN);
+    }
+
+    /** Real watts into the intake (measured volts across the resistance presented). */
+    protected double measuredIntakeWatts() {
+        double v = intakeVolts();
+        return v * v / primaryResistance();
+    }
+
+    public PowerKitGuard guard() {
+        if (guard == null) {
+            guard = new PowerKitGuard();
+        }
+        return guard;
+    }
+
+    /** Tier 4: relay, auto tap, Line Outlet breaker, shedding restore, derate, meter. Runs first each server tick. */
+    protected void preProtectionTick(ServerLevel server) {
+    }
+
+    /** Tier 4: true if the protection relay trips the kit instead of letting {@code cause} destroy it. */
+    protected boolean relayCatches(IndustrialControls.Cause cause, double value) {
+        return false;
+    }
+
+    /** Tier 4: shed an outlet on this overloaded pool; true if one was shed. */
+    protected boolean shedFor(Pool pool) {
+        return false;
     }
 
     protected void explode(ServerLevel server) {
@@ -547,6 +601,8 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
             return;
         }
 
+        PowerKitAudio.sparks(level, worldPosition, guard(), !isSwitchedOff());
+
         boolean faulted = railFaulted[0] || railFaulted[1];
         float load = getWorstLoad();
 
@@ -580,27 +636,37 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
                 .add(getBlockState().getBlock().getName().withStyle(ChatFormatting.WHITE))
                 .forGoggles(tooltip);
 
-        CreateLang.builder()
-                .add(Component.translatable("block.createinteroperable.power_kit.serves")
-                        .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC))
-                .forGoggles(tooltip, 1);
+        if (isPlayerSneaking) {
+            CreateLang.builder()
+                    .add(Component.translatable("block.createinteroperable.power_kit.serves")
+                            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC))
+                    .forGoggles(tooltip, 1);
 
-        CreateLang.builder()
-                .add(Component.translatable(GK + "wiring",
-                        Lang.component("powerkit.cee").withStyle(ChatFormatting.AQUA)))
-                .style(ChatFormatting.GRAY)
-                .forGoggles(tooltip, 1);
+            CreateLang.builder()
+                    .add(Component.translatable(GK + "wiring",
+                            Lang.component("powerkit.cee").withStyle(ChatFormatting.AQUA)))
+                    .style(ChatFormatting.GRAY)
+                    .forGoggles(tooltip, 1);
+        }
 
+        // Problems: a short bold headline always (the goggle box doesn't wrap, so it stays narrow),
+        // the full explanation, wrapped, while sneaking.
         if (networkConflict) {
             CreateLang.builder()
-                    .add(Component.translatable(GK + "network_conflict").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
+                    .add(Component.translatable(GK + "network_conflict_short").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
                     .forGoggles(tooltip, 1);
+            if (isPlayerSneaking) {
+                GoggleText.wrapped(tooltip, Component.translatable(GK + "network_conflict"), ChatFormatting.RED, 1);
+            }
         }
 
         if (isSwitchedOff()) {
             CreateLang.builder()
-                    .add(Component.translatable(GK + "transmission_off").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
+                    .add(Component.translatable(GK + "transmission_off_short").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
                     .forGoggles(tooltip, 1);
+            if (isPlayerSneaking) {
+                GoggleText.wrapped(tooltip, Component.translatable(GK + "transmission_off"), ChatFormatting.RED, 1);
+            }
         }
 
         if (isPlayerSneaking) {
@@ -618,16 +684,22 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
 
+        appendIntakeTapTooltip(tooltip, isPlayerSneaking);
+        guard().appendGoggle(tooltip, isPlayerSneaking, primaryVolts());
+
         railTooltip(tooltip, Pool.LV, GK + "rail_lv", isPlayerSneaking);
         if (tier().servesMediumVoltage()) {
             railTooltip(tooltip, Pool.MV, GK + "rail_mv", isPlayerSneaking);
         }
+        appendGoggleExtras(tooltip, isPlayerSneaking);
 
-        CreateLang.builder()
-                .add(Component.translatable(GK + "total",
-                        Component.literal(Long.toString(Math.round(getTotalUsageWatts()))).withStyle(ChatFormatting.AQUA)))
-                .style(ChatFormatting.GRAY)
-                .forGoggles(tooltip, 1);
+        if (isPlayerSneaking) {
+            CreateLang.builder()
+                    .add(Component.translatable(GK + "total",
+                            Component.literal(Long.toString(Math.round(getTotalUsageWatts()))).withStyle(ChatFormatting.AQUA)))
+                    .style(ChatFormatting.GRAY)
+                    .forGoggles(tooltip, 1);
+        }
 
         if (faultTicks > 0) {
             CreateLang.builder()
@@ -636,8 +708,7 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
                     .style(ChatFormatting.GRAY)
                     .forGoggles(tooltip, 1);
         }
-        appendGoggleExtras(tooltip);
-        appendTemperatureTooltip(tooltip);
+        appendTemperatureTooltip(tooltip, isPlayerSneaking);
 
         if (!isPlayerSneaking) {
             CreateLang.builder()
@@ -647,11 +718,24 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
         return true;
     }
 
-    protected void appendGoggleExtras(List<Component> tooltip) {
+    /** Substation hook: the selected intake tap (sneaking only). Tier 1 has a fixed intake. */
+    protected void appendIntakeTapTooltip(List<Component> tooltip, boolean sneaking) {
     }
 
-    protected void appendTemperatureTooltip(List<Component> tooltip) {
+    /** Substation hook: the Line Outlet line, and on tier 4 the control-panel hint. */
+    protected void appendGoggleExtras(List<Component> tooltip, boolean sneaking) {
+    }
+
+    /**
+     * Core-temperature goggle line (current / overheat limit), shared by every tier.
+     * Colour ramps toward the limit. The short readout only shows it once the core
+     * is past 55&nbsp;% of the limit; sneaking always shows it.
+     */
+    protected void appendTemperatureTooltip(List<Component> tooltip, boolean sneaking) {
         double over = overheatCelsius();
+        if (!sneaking && temperatureC < over * 0.55) {
+            return;
+        }
         ChatFormatting tempColor = temperatureC >= over * 0.8 ? ChatFormatting.RED
                 : temperatureC >= over * 0.55 ? ChatFormatting.GOLD : ChatFormatting.GREEN;
         CreateLang.builder()
@@ -662,6 +746,11 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
                 .forGoggles(tooltip, 1);
     }
 
+    /**
+     * One pool. Short readout: load % and state. Sneaking: load % with watts vs the
+     * soft cap, the bus voltage, and how many appliances are linked / how much of
+     * the draw comes through the outlet pins.
+     */
     private void railTooltip(List<Component> tooltip, Pool pool, String railNameKey, boolean sneaking) {
         int i = pool.ordinal();
         double used = totalWatts(pool);
@@ -677,21 +766,27 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
                 : used > 0 ? Component.translatable(GK + "state_brownout")
                 : Component.translatable(GK + "state_idle");
 
-        Component value = Component.translatable(GK + "rail_value",
-                PowerKitReadout.percent(getRailLoad(pool)), Math.round(used), softCapW, stateSuffix).withStyle(loadColor);
+        Component value = sneaking
+                ? Component.translatable(GK + "rail_value",
+                        PowerKitReadout.percent(getRailLoad(pool)), Math.round(used), softCapW, stateSuffix).withStyle(loadColor)
+                : Component.translatable(GK + "rail_value_short",
+                        PowerKitReadout.percent(getRailLoad(pool)), stateSuffix).withStyle(loadColor);
 
         CreateLang.builder()
                 .add(Component.translatable(GK + "rail", Component.translatable(railNameKey), value))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
 
+        if (!sneaking) {
+            return;
+        }
         CreateLang.builder()
                 .add(Component.translatable(GK + "bus", Component.translatable(railNameKey),
                         Component.literal(Double.toString(Math.round(busVolts[i] * 10.0) / 10.0)).withStyle(ChatFormatting.AQUA)))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
 
-        if (sneaking && (linkedCount[i] > 0 || externalWatts[i] >= 0.5f)) {
+        if (linkedCount[i] > 0 || externalWatts[i] >= 0.5f) {
             CreateLang.builder()
                     .add(Component.translatable(GK + "rail_detail",
                             Component.literal(Integer.toString(linkedCount[i])).withStyle(ChatFormatting.AQUA),
@@ -718,6 +813,7 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
         faultTicks = tag.getInt("FaultTicks");
         temperatureC = tag.getFloat("TemperatureC");
         networkConflict = tag.getBoolean("NetworkConflict");
+        guard().read(tag);
         if (!com.cio.createinteroperable.compat.Mods.REFURBISHED_FURNITURE.present()) {
             readApplianceNbt(tag);
         }
@@ -738,6 +834,7 @@ public class CeeDebRectifierBlockEntity extends SmartBlockEntity implements Appl
         tag.putInt("FaultTicks", faultTicks);
         tag.putFloat("TemperatureC", temperatureC);
         tag.putBoolean("NetworkConflict", networkConflict);
+        guard().write(tag);
         if (!com.cio.createinteroperable.compat.Mods.REFURBISHED_FURNITURE.present()) {
             writeApplianceNbt(tag);
         }

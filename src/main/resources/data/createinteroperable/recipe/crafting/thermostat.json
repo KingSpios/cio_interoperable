@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    { "type": "createinteroperable:climate_blocks_enabled" }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": { "item": "create:brass_sheet" },
+    "C": { "item": "minecraft:comparator" },
+    "Q": { "item": "minecraft:quartz" }
+  },
+  "pattern": [
+    " Q ",
+    "BCB",
+    "   "
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:thermostat"
+  }
+}

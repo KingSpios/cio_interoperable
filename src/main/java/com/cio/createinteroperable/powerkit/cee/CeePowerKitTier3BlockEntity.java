@@ -8,6 +8,7 @@ import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
 import com.cio.createinteroperable.powerkit.PowerKitComputerAccess;
 import com.cio.createinteroperable.powerkit.PowerKitControls;
 import com.cio.createinteroperable.powerkit.PowerKitGeometry;
+import com.cio.createinteroperable.powerkit.PowerKitLabels;
 import com.cio.createinteroperable.powerkit.PowerKitSignalNub;
 import com.cio.createinteroperable.powerkit.cpg.PowerKitTier3BlockEntity;
 import com.google.common.collect.ImmutableList;
@@ -39,22 +40,24 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 /**
- * The CEE-only <b>substation</b> BlockEntity (tier 3 "Commercial", tier 4
+ * The CEE-only <b>substation</b> BlockEntity (tier 2 "Domestic" via
+ * {@link CeePowerKitTier2BlockEntity}, tier 3 "Commercial", tier 4
  * "Industrial") — CEE-only twin of {@link PowerKitTier3BlockEntity}. Same
- * multi-tap intake slider and three-feed layout, driven entirely through
- * {@link DebCeeDevice} instead of Power Grid couplings.
+ * multi-tap intake slider and the same regulated outlets (Line Outlet,
+ * 120&nbsp;V, 12&nbsp;V; none strapped to the intake, all billed onto it),
+ * driven entirely through {@link DebCeeDevice} instead of Power Grid couplings.
  */
 public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity implements PowerKitComputerAccess {
 
     /** Slider: index into {@link DebTier.Substation#modes()}; index 0 is the default tap. */
     private ScrollValueBehaviour intakeMode;
 
-    private float hvFeedWatts;
+    private float lineFeedWatts;
     private float mv120FeedWatts;
     private float intakeVoltsSynced;
 
-    /** Series resistance currently dimming the HV pass-through, split over its two legs. Transient. */
-    private double hvDimmerOhms;
+    /** Selected Line Outlet voltage, an index into {@link DebTier.Substation#lineVolts}; -1 = the tier's default. */
+    private int lineIndex = -1;
     /** The control-panel levers (tier 4 only). Created on first use: the super constructor calls into this class. */
     private PowerKitControls controls;
 
@@ -157,9 +160,74 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
         return sub().modes()[Mth.clamp(index, 0, sub().modes().length - 1)].volts();
     }
 
-    private double hvFeedPower() {
-        return hasHvFeed() && mode().hvFeedLive() && !isSwitchedOff()
-                ? controls().feedPower(PowerKitControls.Lever.HV) : 0.0;
+    // ------------------------------------------------------- Line Outlet
+
+    /** Selected Line Outlet voltage index (the tier's default until someone picks one). */
+    public int lineVoltsIndex() {
+        int count = lineVoltsCount();
+        if (count == 0) {
+            return 0;
+        }
+        return Mth.clamp(lineIndex < 0 ? sub().lineDefault() : lineIndex, 0, count - 1);
+    }
+
+    /** How many voltages the Line Outlet offers: 0 (tier 2), 1 (tier 3, fixed) or more (tier 4). */
+    public int lineVoltsCount() {
+        return sub().lineVolts().length;
+    }
+
+    public double lineVoltsAt(int index) {
+        return sub().lineVoltsAt(index);
+    }
+
+    /** Server side: picks the Line Outlet's voltage (control panel, computers). */
+    public void setLineVoltsIndex(int index) {
+        if (lineVoltsCount() == 0) {
+            return;
+        }
+        int clamped = Mth.clamp(index, 0, lineVoltsCount() - 1);
+        if (clamped != lineVoltsIndex()) {
+            lineIndex = clamped;
+            setChanged();
+            sendData();
+        }
+    }
+
+    /** The Line Outlet's nominal voltage now; 0 without one. */
+    public double lineVolts() {
+        return hasLineOutlet() ? sub().lineVoltsAt(lineVoltsIndex()) : 0.0;
+    }
+
+    /** Tier 4: the Line Outlet is held off (its breaker is open, or the load shedder dropped it). */
+    protected boolean lineBlocked() {
+        return false;
+    }
+
+    /** Tier 4: the load shedder dropped the regulated 120 V feed. */
+    protected boolean mv120Blocked() {
+        return false;
+    }
+
+    /** Watts out of the regulated 120 V feed pins. Client-safe (synced). */
+    public float mv120FeedWatts() {
+        return mv120FeedWatts;
+    }
+
+    /** Converter efficiency to the Line Outlet: lossless only when its voltage equals the intake tap. */
+    protected double lineEfficiency() {
+        return Math.abs(lineVolts() - primaryVolts()) < 0.5 ? 1.0 : STEP_DOWN_EFFICIENCY;
+    }
+
+    /** Regulated Line Outlet EMF: its own voltage, held down to the brownout point (0 while switched off). */
+    protected double lineEmf() {
+        return isSwitchedOff() ? 0.0 : Math.max(0.0, DebTier.regulatedEmf(lineVolts(), intakeVolts(), primaryVolts(),
+                tier().brownoutFraction(), controls().voltageFactor(PowerKitControls.Lever.LINE)));
+    }
+
+    /** The Line Outlet's terminal voltage: its EMF less its own sag. */
+    protected double lineRailVolts() {
+        double current = ceeDevice != null ? ceeDevice.getLineCurrent() : 0.0;
+        return Math.max(0.0, lineEmf() - current * DebTier.FEED_OHMS);
     }
 
     public int modeIndex() {
@@ -274,9 +342,11 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
         return mvFeedEfficiency();
     }
 
+    /** Conversion hardware doing work: the 120 V side above the 120 V tap, plus the Line Outlet whenever its voltage differs from the tap. */
     @Override
     protected double mvStepDownWatts() {
-        return primaryVolts() > 120.0 ? linkedWatts[Pool.MV.ordinal()] + mv120FeedWatts : 0.0;
+        double mv = primaryVolts() > 120.0 ? linkedWatts[Pool.MV.ordinal()] + mv120FeedWatts : 0.0;
+        return mv + (lineEfficiency() < 1.0 ? lineFeedWatts : 0.0);
     }
 
     @Override
@@ -285,50 +355,43 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
     }
 
     /**
-     * Substation layout for the CEE port: HV pass-through strap ({@code [2,3]})
+     * Substation layout for the CEE port: regulated Line Outlet ({@code [2,3]})
      * + regulated 120 V feed ({@code [4,5]}) on the MV pool, regulated 12 V
      * feed ({@code [6,7]}) on the LV pool.
      */
     @Override
     protected void meterFeeds() {
-        double passCurrent = ceeDevice != null ? ceeDevice.getPassCurrent() : 0.0;
-        double hvPower = hvFeedPower();
-        // Watts delivered past the dimmer (its own series drop is not the load's).
-        hvFeedWatts = (float) (hvPower > 0.0
-                ? Math.max(0.0, intakeVolts() * passCurrent - passCurrent * passCurrent * hvDimmerOhms) : 0.0);
-        // A pass-through can't have its voltage scaled, so the HV lever dims it with
-        // a series resistance sized to the load it just saw (applied next tick).
-        hvDimmerOhms = hvPower > 0.0 ? PowerKitControls.dimmerResistance(
-                intakeVolts(), passCurrent, 2 * FEED_PASSTHROUGH_R, hvDimmerOhms, hvPower) : 0.0;
+        double lineCurrent = ceeDevice != null ? ceeDevice.getLineCurrent() : 0.0;
+        lineFeedWatts = (float) (lineRailVolts() * lineCurrent);
 
         double mv120Current = ceeDevice != null ? ceeDevice.getMv120Current() : 0.0;
         mv120FeedWatts = (float) (mvRailVolts() * mv120Current);
 
         float lvWatts = (float) (lvRailVolts() * lvFeedCurrent());
 
-        externalWatts[Pool.MV.ordinal()] = hvFeedWatts + mv120FeedWatts;
+        externalWatts[Pool.MV.ordinal()] = lineFeedWatts + mv120FeedWatts;
         externalWatts[Pool.LV.ordinal()] = lvWatts;
     }
 
     /**
-     * Substation feed topology: {@code [0,1]} intake, {@code [2,3]} HV
-     * pass-through strap (only in taps whose {@code hvFeedLive}), {@code [4,5]}
-     * regulated 120 V feed, {@code [6,7]} regulated 12 V feed. Switched off,
-     * every feed is removed from the circuit.
+     * Substation feed topology: {@code [0,1]} intake, {@code [2,3]} regulated
+     * Line Outlet (tiers 3/4), then the regulated 120 V and 12 V feed pairs.
+     * Switched off (or a lever at OFF), that feed is removed from the circuit.
      */
     @Override
     protected void configureCeeFeeds(DebCeeDevice device) {
         boolean live = !isSwitchedOff();
-        int mvIdx = hasHvFeed() ? 4 : 2;
-        // The dimmer is split over the strap's two legs.
-        device.setPassthrough(hvFeedPower() > 0.0, 2, 3, FEED_PASSTHROUGH_R + hvDimmerOhms / 2.0);
-        device.setMv120Feed(live && poolPowerFactor(Pool.MV) > 0.0, mvIdx, mvIdx + 1, mv120Emf(), sub().mvStepDownResistance());
+        boolean line = hasLineOutlet();
+        int mvIdx = line ? 4 : 2;
+        device.setLineFeed(line && live && !lineBlocked() && controls().feedPower(PowerKitControls.Lever.LINE) > 0.0,
+                2, 3, lineEmf(), DebTier.FEED_OHMS);
+        device.setMv120Feed(live && !mv120Blocked() && poolPowerFactor(Pool.MV) > 0.0, mvIdx, mvIdx + 1, mv120Emf(), sub().mvStepDownResistance());
         device.setLvFeed(live && poolPowerFactor(Pool.LV) > 0.0, mvIdx + 2, mvIdx + 3, stepDownEmf(), tier().stepDownResistance());
     }
 
-    /** true &rarr; the model has the HV pass-through terminal pair (tiers 3/4); the tier-2 Domestic kit does not. */
-    public boolean hasHvFeed() {
-        return true;
+    /** true &rarr; the model has the Line Outlet pin pair (tiers 3/4); the tier-2 Domestic kit does not. */
+    public boolean hasLineOutlet() {
+        return sub().hasLineOutlet();
     }
 
     /** Efficiency of the regulated 120&nbsp;V feed at the current tap: real step-down above 120&nbsp;V, a lossless 1:1 strap at it. */
@@ -336,9 +399,11 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
         return primaryVolts() > 120.0 ? STEP_DOWN_EFFICIENCY : 1.0;
     }
 
+    /** Every outlet is an ideal source: the 120 V feed and the Line Outlet are billed through their own converters. */
     @Override
     protected double reflectedIdealFeedWatts() {
-        return super.reflectedIdealFeedWatts() + mv120FeedWatts / mvFeedEfficiency();
+        return super.reflectedIdealFeedWatts() + mv120FeedWatts / mvFeedEfficiency()
+                + lineFeedWatts / lineEfficiency();
     }
 
     // ---------------------------------------------------- thermal
@@ -346,7 +411,8 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
     @Override
     protected double thermalHeatWatts() {
         return super.thermalHeatWatts()
-                + (1.0 / mvFeedEfficiency() - 1.0) * mv120FeedWatts;
+                + (1.0 / mvFeedEfficiency() - 1.0) * mv120FeedWatts
+                + (1.0 / lineEfficiency() - 1.0) * lineFeedWatts;
     }
 
     @Override
@@ -355,8 +421,9 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
         super.postElectricalTick(server);
     }
 
-    public float getHvFeedWatts() {
-        return hvFeedWatts;
+    /** Line Outlet draw (W). Client-safe (synced). */
+    public float getLineFeedWatts() {
+        return lineFeedWatts;
     }
 
     public String modeLabelText() {
@@ -378,7 +445,7 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
     public java.util.List<ViewerSpec> viewerSpecs() {
         float b = 3.1f;
         return java.util.List.of(
-                new ViewerSpec("HV", Integer.toString(Math.round(getHvFeedWatts())), false, 5f, b),
+                new ViewerSpec("LINE", Integer.toString(Math.round(getLineFeedWatts())), false, 5f, b),
                 new ViewerSpec("12v", pct(getRailLoad(Pool.LV)), isRailFaulted(Pool.LV), 11f, b),
                 new ViewerSpec("TEMP", Math.round(getTemperatureC()) + "°",
                         getTemperatureC() >= overheatCelsius() * 0.8, 5f, b + 4f),
@@ -394,38 +461,53 @@ public class CeePowerKitTier3BlockEntity extends CeeDebRectifierBlockEntity impl
     private static final String GK = "createinteroperable.goggle.power_kit.";
 
     @Override
-    protected void appendGoggleExtras(List<Component> tooltip) {
+    protected void appendIntakeTapTooltip(List<Component> tooltip, boolean sneaking) {
+        if (!sneaking) {
+            return;
+        }
         CreateLang.builder()
                 .add(Component.translatable(GK + "intake_mode",
                         Component.literal(mode().label()).withStyle(ChatFormatting.AQUA)))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
+    }
 
-        if (mode().hvFeedLive()) {
-            CreateLang.builder()
-                    .add(Component.translatable(GK + "hv_feed",
-                            Component.literal(mode().label()).withStyle(ChatFormatting.AQUA),
-                            Component.literal(Integer.toString(Math.round(hvFeedWatts))).withStyle(ChatFormatting.AQUA)))
-                    .style(ChatFormatting.GRAY)
-                    .forGoggles(tooltip, 1);
+    /** The Line Outlet: its voltage; sneaking adds its draw. */
+    @Override
+    protected void appendGoggleExtras(List<Component> tooltip, boolean sneaking) {
+        if (!hasLineOutlet()) {
+            return;
         }
+        Component volts = Component.literal(PowerKitLabels.volts(lineVolts())).withStyle(ChatFormatting.AQUA);
+        Component line = sneaking
+                ? Component.translatable(GK + "line_outlet_detail", volts,
+                        Component.literal(Integer.toString(Math.round(lineFeedWatts))).withStyle(ChatFormatting.AQUA))
+                : Component.translatable(GK + "line_outlet", volts);
+        CreateLang.builder()
+                .add(line)
+                .style(ChatFormatting.GRAY)
+                .forGoggles(tooltip, 1);
     }
 
     @Override
     protected void read(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        hvFeedWatts = tag.getFloat("HvFeedWatts");
+        lineFeedWatts = tag.getFloat("LineFeedWatts");
         mv120FeedWatts = tag.getFloat("Mv120FeedWatts");
         intakeVoltsSynced = tag.getFloat("IntakeVolts");
+        lineIndex = tag.contains("LineVoltsIndex") ? tag.getInt("LineVoltsIndex") : -1;
         controls().read(tag);
     }
 
     @Override
     protected void write(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putFloat("HvFeedWatts", hvFeedWatts);
+        tag.putFloat("LineFeedWatts", lineFeedWatts);
         tag.putFloat("Mv120FeedWatts", mv120FeedWatts);
         tag.putFloat("IntakeVolts", intakeVoltsSynced);
+        if (lineIndex >= 0) {
+            tag.putInt("LineVoltsIndex", lineIndex);
+        }
         controls().write(tag);
     }
 }

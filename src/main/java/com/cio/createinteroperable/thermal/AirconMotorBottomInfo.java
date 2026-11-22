@@ -1,45 +1,55 @@
 package com.cio.createinteroperable.thermal;
 
-import com.cio.createinteroperable.thermal.cpg.AirconMotorBottomBlockEntity;
 import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The handful of read accessors {@link AirconMotorTopBlockEntity} (the fan)
- * and {@link AirconVenterBlockEntity} (the venters) actually need from
- * whichever motor bottom half is paired with/nearby them — implemented by
- * both {@link AirconMotorBottomBlockEntity} (Power Grid-wired) and
- * {@code CeeAirconMotorBottomBlockEntity} (Electro Energetics-wired).
- * <p>
- * This is what makes the fan and venters genuinely electrical-backend-
- * agnostic: neither class references either concrete bottom class (or
- * either mod's own types) directly anymore — they check
- * {@code instanceof AirconMotorBottomInfo} instead. Every method here is a
- * plain primitive-returning accessor, so this interface itself has zero
- * dependency on Power Grid or Electro Energetics and is always safe to
- * reference regardless of which (if either) is actually installed.
+ * What the fan, the venters, the pressure code, the renderer and the settings screen read from an Aircon Motor,
+ * implemented by both the Power Grid and the Electro Energetics block entity. Everything is answered by the shared
+ * {@link AirconMotorUnit}, so this interface itself has no dependency on either electrical mod.
  */
 public interface AirconMotorBottomInfo {
-    /** 0 (unpowered/no voltage) .. 1 (running at the 120 V design optimum) — see {@code AirconMotorBottomBlockEntity#getSmoothedPerformance}. */
-    float getSmoothedPerformance();
+    /**
+     * CEE node id of the middle "Signal/Controls" pin ({@code pin_1_data} in the shared model) that a Peripheral
+     * Cable attaches to, on both families: the CEE side registers it as a real node (see
+     * {@code CeeAirconMotorBottomBlock}), the PG side gets it through a mixin (see
+     * {@code CpgAirconSignalNodeMixin}), same as {@code PowerKitSignalNub} for the Power Kits. Carries nothing
+     * electrically - it's the computer link's own cable, not a wire.
+     */
+    int SIGNAL_NODE = 2;
 
-    /** Whether the slider is on any setting other than Off — the switch's own position, not whether voltage/current is currently present. */
-    boolean isPoweredOn();
+    /** The shared motor logic and state. */
+    AirconMotorUnit unit();
 
-    /** Whether hot_air has genuinely been received back from the venter loop recently — goggle/particle-display information only. */
-    boolean isReceivingHotAirSupply();
+    /** 0 (unpowered) .. 1 (full performance), smoothed — blade speed and pump drive. */
+    default float getSmoothedPerformance() {
+        return unit().getSmoothedPerformance();
+    }
 
-    /** How many °C a venter fed from this motor should treat as its own cooling ceiling right now — the current setting's real effect. */
-    float getSettingDropC();
+    /** Whether the power switch is on. */
+    default boolean isPoweredOn() {
+        return unit().isOn();
+    }
 
-    /** The world face cold_air leaves through right now, or null if this block is not in a valid state. Flips with the slider's flow direction. */
+    /** Whether return air has come back recently — goggle and particle information only. */
+    default boolean isReceivingHotAirSupply() {
+        return unit().isReceivingReturnAir();
+    }
+
+    /** This motor's own face the line's supply air leaves through, if it is the supply end of its line. */
     @Nullable
-    Direction getColdOutSide();
+    default Direction getColdOutSide() {
+        return unit().supplySide();
+    }
 
-    /** The world face hot_air is drawn in through right now, or null if this block is not in a valid state. */
+    /** This motor's own face the line's return air comes in through, if it is the return end of its line. */
     @Nullable
-    Direction getHotInSide();
+    default Direction getHotInSide() {
+        return unit().returnSide();
+    }
 
-    /** The current setting's own relative intensity fraction (Off=0, Low=0.25, Mid=0.5, Max=1) — feeds a venter's own particle speed. */
-    float getSettingIntensityFraction();
+    /** The client-side fan angle, advanced by the renderer. */
+    default AirconBladeSpin getBladeSpin() {
+        return unit().getBladeSpin();
+    }
 }

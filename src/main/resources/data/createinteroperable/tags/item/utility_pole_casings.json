@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "create:andesite_casing",
+      "required": false
+    },
+    {
+      "id": "i_architecture:metal_plate_block",
+      "required": false
+    },
+    {
+      "id": "i_architecture:slightly_rusted_metal_plate_block",
+      "required": false
+    },
+    {
+      "id": "i_architecture:rusted_metal_plate_block",
+      "required": false
+    }
+  ]
+}

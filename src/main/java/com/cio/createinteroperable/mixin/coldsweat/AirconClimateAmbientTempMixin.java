@@ -1,8 +1,7 @@
 package com.cio.createinteroperable.mixin.coldsweat;
 
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.climate.RoomClimates;
 import com.cio.createinteroperable.CreateInteroperable;
-import com.cio.createinteroperable.thermal.SteamHearth;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.common.blockentity.HearthBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -34,19 +33,13 @@ import java.util.Map;
  * one build and lose 100% of the time in another, purely by accident of
  * registration order, never a genuine "which is stronger" resolution.
  * <p>
- * Fixed by making all three effects ADDITIVE deltas (see
- * {@link AirconVenterBlockEntity#getCoolingOffsetMc}/
- * {@link SteamHearth#getWarmingOffsetMc}/
- * {@link #createinteroperable$hearthOffsetMc} — negative, positive, and
- * either respectively) summed here, ONCE, in a single injection: order no
- * longer matters because addition is commutative — a room with several
- * working sources genuinely nets out to whichever pulls harder, exactly like
- * real, independent climate sources sharing one space, rather than any one
- * unconditionally overriding the others. Multiple overlapping sources of the
- * same kind also simply stack (2 BLAZING radiators warm a shared room more
- * than 1) — a deliberate, honest simulation choice, not capped, since
- * nothing in the design brief asked for a cap and a real room really would
- * run hotter with two heaters in it.
+ * Fixed by making every effect an ADDITIVE delta summed here, once, in a
+ * single injection, so order no longer matters. Since the room heat budget
+ * (thermal/climate) CIO's own radiators and venters no longer add a delta
+ * each: every device in one flood-filled room feeds that room's HU budget,
+ * and {@link RoomClimates#offsetCAt} gives the ROOM's offset (plus a small
+ * surface term right at a device). Two heaters in one room raise it by their
+ * combined HU over the room's load, not by two fixed amounts.
  * <p>
  * <b>Cold Sweat's own real Hearth</b> is folded in too, as a deliberately
  * nerfed early-game alternative to our own radiator/venter — it reuses the
@@ -127,6 +120,9 @@ public abstract class AirconClimateAmbientTempMixin {
             CreateInteroperable.LOGGER.info(
                     "[Create: Interoperable] Cold Sweat WorldHelper#getRoughTemperatureAt mixin active (radiator/venter/Hearth ambient deltas now compose additively)");
         }
+        if (!com.cio.createinteroperable.thermal.TemperatureMods.usingColdSweat()) {
+            return; // both temperature mods installed and Legendary Survival Overhaul preferred
+        }
         double totalOffset = createinteroperable$totalOffsetAt(level, pos);
         if (totalOffset != 0.0) {
             cir.setReturnValue(cir.getReturnValue() + totalOffset);
@@ -145,6 +141,9 @@ public abstract class AirconClimateAmbientTempMixin {
     )
     private static void createinteroperable$climateOffsetExact(Level level, BlockPos pos,
                                                                  CallbackInfoReturnable<Double> cir) {
+        if (!com.cio.createinteroperable.thermal.TemperatureMods.usingColdSweat()) {
+            return; // both temperature mods installed and Legendary Survival Overhaul preferred
+        }
         double totalOffset = createinteroperable$totalOffsetAt(level, pos);
         if (totalOffset != 0.0) {
             cir.setReturnValue(cir.getReturnValue() + totalOffset);
@@ -162,37 +161,44 @@ public abstract class AirconClimateAmbientTempMixin {
      * reported performance regression traced to exactly this — the same
      * position (or nearby ones) gets asked about many times within a single
      * tick, and each ask redid a full nearby-chunk block-entity scan from
-     * scratch. Caching by exact {@code BlockPos} for the CURRENT tick only
-     * (cleared the instant the tick — or the level instance, guarding
-     * against two dimensions sharing a tick count — changes) costs nothing
-     * on correctness (never reused across ticks, so it's exactly as live as
-     * before) but turns "N callers asking about the same spot this tick"
-     * into one real scan instead of N.
+     * scratch. Cached per dimension by exact {@code BlockPos} for
+     * {@link #CACHE_TICKS}: something that moves asks about a new block and
+     * gets a fresh answer at once, something standing still costs one scan a
+     * second, and a Hearth changing is noticed within that second.
      */
     @Unique
-    private static Level createinteroperable$cachedLevel = null;
+    private static final int CACHE_TICKS = 20;
     @Unique
-    private static long createinteroperable$cachedTick = Long.MIN_VALUE;
+    private static final Map<Level, Long> createinteroperable$cachedTick =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     @Unique
-    private static final Map<BlockPos, Double> createinteroperable$cache = new HashMap<>();
+    private static final Map<Level, Map<BlockPos, Double>> createinteroperable$caches =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     @Unique
     private static double createinteroperable$totalOffsetAt(Level level, BlockPos pos) {
+        // CIO's own rooms (radiators, venters) come from the room heat budget: one offset per room, plus the small
+        // surface warmth/chill right at a device. Not cached here: RoomClimates answers 0 while CIO reads the
+        // natural temperature, and a cached value would leak the room back into that reading.
+        double roomC = RoomClimates.offsetCAt(level, pos);
+        double roomMc = roomC == 0.0 ? 0.0 : Temperature.convert(roomC, Temperature.Units.C, Temperature.Units.MC, true);
         long gameTime = level.getGameTime();
-        if (level != createinteroperable$cachedLevel || gameTime != createinteroperable$cachedTick) {
-            createinteroperable$cachedLevel = level;
-            createinteroperable$cachedTick = gameTime;
-            createinteroperable$cache.clear();
+        Map<BlockPos, Double> cache = createinteroperable$caches.computeIfAbsent(level, l -> new HashMap<>());
+        Long since = createinteroperable$cachedTick.get(level);
+        if (since == null || gameTime < since || gameTime - since >= CACHE_TICKS) {
+            createinteroperable$cachedTick.put(level, gameTime);
+            cache.clear();
         }
-        Double cached = createinteroperable$cache.get(pos);
+        Double cached = cache.get(pos);
         if (cached != null) {
-            return cached;
+            return cached + roomMc;
         }
-        double totalOffset = createinteroperable$computeOffsetAt(level, pos);
-        createinteroperable$cache.put(pos.immutable(), totalOffset);
-        return totalOffset;
+        double hearthOffset = createinteroperable$computeOffsetAt(level, pos);
+        cache.put(pos.immutable(), hearthOffset);
+        return hearthOffset + roomMc;
     }
 
+    /** Cold Sweat's own Hearths near {@code pos} (nerfed), in MC units. */
     @Unique
     private static double createinteroperable$computeOffsetAt(Level level, BlockPos pos) {
         double totalOffset = 0.0;
@@ -207,17 +213,9 @@ public abstract class AirconClimateAmbientTempMixin {
                 ChunkAccess chunk = level.getChunk(chunkX, chunkZ);
                 for (BlockPos bePos : chunk.getBlockEntitiesPos()) {
                     BlockEntity be = chunk.getBlockEntity(bePos);
-                    double delta;
-                    if (be instanceof AirconVenterBlockEntity venter) {
-                        delta = venter.getCoolingOffsetMc(pos);
-                    } else if (be instanceof SteamHearth radiator) {
-                        delta = radiator.getWarmingOffsetMc(pos);
-                    } else if (be instanceof HearthBlockEntity hearth) {
-                        delta = createinteroperable$hearthOffsetMc(hearth, pos);
-                    } else {
-                        continue;
+                    if (be instanceof HearthBlockEntity hearth) {
+                        totalOffset += createinteroperable$hearthOffsetMc(hearth, pos);
                     }
-                    totalOffset += delta;
                 }
             }
         }

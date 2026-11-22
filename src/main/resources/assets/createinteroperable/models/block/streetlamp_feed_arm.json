@@ -1,0 +1,22 @@
+{
+  "credit": "Streetlight fed by a Utility Pole: the flat metal strap from the head's mount end to the pole post's far face (drawn facing north, like streetlamp_basic; partial model, StreetlightRenderer)",
+  "textures": {
+    "0": "createinteroperable:block/utility_pole/base_utility_door",
+    "particle": "createinteroperable:block/utility_pole/base_utility_door"
+  },
+  "elements": [
+    {
+      "name": "feed_arm",
+      "from": [7, 2.5, -10],
+      "to": [9, 2.8, 0.5],
+      "faces": {
+        "north": {"uv": [0, 1, 2, 2], "texture": "#0"},
+        "east": {"uv": [1, 1, 2, 12], "rotation": 90, "texture": "#0"},
+        "south": {"uv": [0, 1, 2, 2], "texture": "#0"},
+        "west": {"uv": [0, 1, 1, 12], "rotation": 90, "texture": "#0"},
+        "up": {"uv": [0, 1, 2, 11.5], "texture": "#0"},
+        "down": {"uv": [0, 1, 2, 11.5], "texture": "#0"}
+      }
+    }
+  ]
+}

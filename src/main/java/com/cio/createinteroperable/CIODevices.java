@@ -2,11 +2,17 @@ package com.cio.createinteroperable;
 
 import com.cio.createinteroperable.bridge.InteroperableDevice;
 import com.cio.createinteroperable.cee.CeeCompactTransformerDevice;
+import com.cio.createinteroperable.cee.CeeTriPhaseTransformerBlock;
+import com.cio.createinteroperable.cee.CeeTriPhaseTransformerDevice;
 import com.cio.createinteroperable.compat.PnwTerminalDevice;
+import com.cio.createinteroperable.inverter.cee.CouplingRectifierDevice;
 import com.cio.createinteroperable.inverter.cee.InverterDevice;
+import com.cio.createinteroperable.inverter.cee.RectifierDevice;
 import com.cio.createinteroperable.computer.cee.SignalNubDevice;
 import com.cio.createinteroperable.pole.cee.CeeUtilityPoleDevice;
+import com.cio.createinteroperable.letterino.cee.LetterinoDevice;
 import com.cio.createinteroperable.streetlight.cee.CeeStreetlightDevice;
+import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalDevice;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.powerkit.cee.DebCeeDevice;
 import com.cio.createinteroperable.telephone.cee.TelephoneDevice;
@@ -45,6 +51,11 @@ public class CIODevices {
             Mods.POWER_GRID.present() ? DEVICES.register("interoperable", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("interoperable"),
                     ((type, level, pos, sd) -> new InteroperableDevice(level, pos, sd, type)))) : null;
 
+    /** The Electro Energetics half of the CEE Grid-Coupling Rectifier (a Power Grid block too), so gated as INTEROPERABLE. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CouplingRectifierDevice>> COUPLING_RECTIFIER =
+            Mods.POWER_GRID.present() ? DEVICES.register("coupling_rectifier", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("coupling_rectifier"),
+                    ((type, level, pos, sd) -> new CouplingRectifierDevice(level, pos, sd, type)))) : null;
+
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TelephoneDevice>> TELEPHONE =
             DEVICES.register("telephone", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("telephone"),
                     ((type, level, pos, sd) -> new TelephoneDevice(level, pos, sd, type))));
@@ -64,10 +75,33 @@ public class CIODevices {
             DEVICES.register("aircon_motor", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("aircon_motor"),
                     ((type, level, pos, sd) -> new AirconCeeDevice(level, pos, sd, type))));
 
+    /** Electro Energetics side of the CEE Duct Heater: the same single dynamic-resistance load as the motor's. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<AirconCeeDevice>> DUCT_HEATER =
+            DEVICES.register("duct_heater", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("duct_heater"),
+                    ((type, level, pos, sd) -> new AirconCeeDevice(level, pos, sd, type))));
+
     /** Electro Energetics side of the CEE-only Compact Transformer (a 15 kW port of CEE's own Transformer). */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeCompactTransformerDevice>> COMPACT_TRANSFORMER =
             DEVICES.register("compact_transformer", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("compact_transformer"),
                     ((type, level, pos, sd) -> new CeeCompactTransformerDevice(level, pos, sd, type))));
+
+    /** Electro Energetics side of the Compact 3-Phase Transformer (three CEE windings, delta - star, 15 kW). */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeTriPhaseTransformerDevice>> TRI_PHASE_TRANSFORMER =
+            DEVICES.register("tri_phase_transformer", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("tri_phase_transformer"),
+                    ((type, level, pos, sd) -> new CeeTriPhaseTransformerDevice(level, pos, sd, type,
+                            CeeTriPhaseTransformerBlock.Size.COMPACT.maxPower))));
+
+    /** Electro Energetics side of the 3-Phase Transformer: the same windings, 30 kW. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeTriPhaseTransformerDevice>> TRI_PHASE_TRANSFORMER_LARGE =
+            DEVICES.register("tri_phase_transformer_large", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("tri_phase_transformer_large"),
+                    ((type, level, pos, sd) -> new CeeTriPhaseTransformerDevice(level, pos, sd, type,
+                            CeeTriPhaseTransformerBlock.Size.LARGE.maxPower))));
+
+    /** Electro Energetics side of the CEE 3-Phase Transformer: the Compact one's windings in the synchroscope case, 15 kW. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeTriPhaseTransformerDevice>> TRI_PHASE_TRANSFORMER_CEE_STYLE =
+            DEVICES.register("tri_phase_transformer_cee_style", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("tri_phase_transformer_cee_style"),
+                    ((type, level, pos, sd) -> new CeeTriPhaseTransformerDevice(level, pos, sd, type,
+                            CeeTriPhaseTransformerBlock.Size.CEE_STYLE.maxPower))));
 
     /** Electro Energetics side of the CIO Inverter: a micro-ticked three-phase source fed from a DC load, 15 kW. */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<InverterDevice>> INVERTER =
@@ -79,10 +113,45 @@ public class CIODevices {
             DEVICES.register("cee_style_inverter", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("cee_style_inverter"),
                     ((type, level, pos, sd) -> new InverterDevice(level, pos, sd, type, InverterDevice.CEE_STYLE_MAX_POWER))));
 
+    /** The CEE Rectifier: three-phase AC in, DC out &mdash; the inverse of the CEE Inverter, 20 kW. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<RectifierDevice>> RECTIFIER =
+            DEVICES.register("rectifier", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("rectifier"),
+                    ((type, level, pos, sd) -> new RectifierDevice(level, pos, sd, type, RectifierDevice.CEE_MAX_POWER))));
+
+    /** Letterino: a 20 W neon sign block (89-480 V). */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<LetterinoDevice>> LETTERINO =
+            DEVICES.register("letterino", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("letterino"),
+                    ((type, level, pos, sd) -> new LetterinoDevice(level, pos, sd, type))));
+
     /** Electro Energetics side of the CEE Streetlight (a 120 V / 25 W photocell lamp). */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeStreetlightDevice>> STREETLIGHT =
             DEVICES.register("streetlight", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("streetlight"),
                     ((type, level, pos, sd) -> new CeeStreetlightDevice(level, pos, sd, type))));
+
+    /** Electro Energetics side of the Traffic Signal: a 120 V load sized for the lamps it lights. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> TRAFFIC_SIGNAL =
+            DEVICES.register("traffic_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("traffic_signal"),
+                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
+
+    /** The Flaresley Train Signal: the Traffic Light's device (a 120 V load sized for the lenses it lights). */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> FLARESLEY_SIGNAL =
+            DEVICES.register("flaresley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("flaresley_signal"),
+                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
+
+    /** The Searchsley Searchlight Signal: the same signal-head device, one lens. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> SEARCHSLEY_SIGNAL =
+            DEVICES.register("searchsley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("searchsley_signal"),
+                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
+
+    /** The Topsley Indicator Signal: the same signal-head device, one lens. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> TOPSLEY_SIGNAL =
+            DEVICES.register("topsley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("topsley_signal"),
+                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
+
+    /** The Crossingsley Crossing Light: the same signal-head device, two lamps. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> CROSSINGSLEY_SIGNAL =
+            DEVICES.register("crossingsley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("crossingsley_signal"),
+                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
 
     /** CEE-only Mini Double Connector: CEE's own DoubleConnectorDevice (two separate nodes, no bridges) under CIO's type. */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<DoubleConnectorDevice>> MINI_CONNECTOR =
@@ -94,10 +163,16 @@ public class CIODevices {
             DEVICES.register("embedded_connector", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("embedded_connector"),
                     ((type, level, pos, sd) -> new DoubleConnectorDevice(level, pos, sd, type))));
 
+    /** CEE Large Embedded Panel: the same device again, its twenty pins inside a wall box. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<DoubleConnectorDevice>> LARGE_EMBEDDED_PANEL =
+            DEVICES.register("large_embedded_panel", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("large_embedded_panel"),
+                    ((type, level, pos, sd) -> new DoubleConnectorDevice(level, pos, sd, type))));
+
     /** Utility Pole and its extended arms: every pin its own node, bridged only inside the BASE's junction box. */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeUtilityPoleDevice>> UTILITY_POLE =
             DEVICES.register("utility_pole", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("utility_pole"),
                     ((type, level, pos, sd) -> new CeeUtilityPoleDevice(level, pos, sd, type))));
+
 
     /** Inert device for Pantographs &amp; Wires connectors; see {@link PnwTerminalDevice}. */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<PnwTerminalDevice>> PNW_TERMINAL =

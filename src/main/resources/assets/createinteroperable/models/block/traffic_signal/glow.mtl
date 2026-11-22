@@ -1,0 +1,4 @@
+newmtl halo
+map_Kd createinteroperable:block/traffic_signal/halo
+newmtl ray
+map_Kd createinteroperable:block/traffic_signal/ray

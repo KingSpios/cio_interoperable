@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:walls",
+    {
+      "id": "electroenergetics:concrete_pole",
+      "required": false
+    }
+  ]
+}

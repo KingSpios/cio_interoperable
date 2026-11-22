@@ -1,18 +1,23 @@
 package com.cio.createinteroperable.thermal;
 
 import com.cio.createinteroperable.CIOFluids;
+import com.cio.createinteroperable.CIOProperties;
+import com.cio.createinteroperable.CIOValueBox;
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.thermal.coldsweat.ColdSweatChillEffect;
-import com.cio.createinteroperable.compat.Mods;
-import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWarmthEffect;
-import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWorldTemp;
+import com.cio.createinteroperable.thermal.climate.ClimateBalance;
+import com.cio.createinteroperable.thermal.climate.ClimateDevice;
+import com.cio.createinteroperable.thermal.climate.ClimateRoom;
+import com.cio.createinteroperable.thermal.climate.RoomParticles;
+import com.cio.createinteroperable.thermal.climate.RoomClimates;
+import com.cio.createinteroperable.thermal.climate.RoomReadout;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.fan.AirCurrent;
 import com.simibubi.create.content.kinetics.fan.IAirCurrentSource;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
-import net.minecraft.ChatFormatting;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
+import com.simibubi.create.foundation.gui.AllIcons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -24,24 +29,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -49,156 +48,134 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Every venter, chained or solo, draws from its own {@link #coldAirIntake}
- * buffer every tick for TWO separate purposes (see {@link #VENTED_COLD_AIR_PER_CYCLE}'s
- * own doc for why these are kept as two independent consumptions rather than
- * one bigger number): converting {@link #COLD_AIR_CONSUMED_PER_CYCLE} of it
- * into {@link #hotAirOutput} (the "transforms cold_air into hot_air"
- * hot_air-return loop), AND separately venting {@link #VENTED_COLD_AIR_PER_CYCLE}
- * more straight out the BOTTOM face — genuinely destroyed, no output fluid
- * produced, representing the actual cold air blown into the room. Both only
- * happen while the BOTTOM face is unobstructed (see {@link #isBottomObstructed});
- * a blocked bottom "clogs" it, stopping both consumptions, chain relay, and
- * airflow entirely until cleared. Faces (remapped through {@link AirconVenterBlock#rotate}):
+ * An Aircon Venter: a length of duct with a grille. Its two duct ends each have ONE role, never both:
  * <ul>
- *     <li>EAST-relative — the motor-facing side: a {@link DualFluidFaceHandler}
- *     exposing {@link #coldAirIntake} (fill) and {@link #hotAirOutput} (drain)
- *     through the same face.</li>
- *     <li>WEST-relative — plain handler pointing at {@link #hotAirOutput}
- *     (where a further-west neighbor's relayed hot_air lands, whether pushed
- *     by a real Create pipe on a solo venter, or {@link #receiveHotAirPush}
- *     from an active chain neighbor).</li>
+ *   <li>the SUPPLY end takes the line's conditioned air (cold air or hot air, whichever arrives) or steam, and nothing
+ *   else, and never gives anything back;</li>
+ *   <li>the RETURN end gives the spent air back (warm air after cooling, cool air after heating), and only into a pipe
+ *   that holds no other fluid ({@link PipeContents}); it never takes anything in.</li>
  * </ul>
- * Chain membership (see {@link AirconVenterAssembly}) is fully automatic —
- * recomputed fresh every tick from nothing but live world state, not a
- * wrench-triggered event — so any run of up to {@link AirconVenterAssembly#MAX_CHAIN}
- * same-FACING venters placed side by side just works. While active in a
- * chain, each tick also directly pushes cold_air surplus to the WEST
- * neighbor and hot_air surplus to the EAST neighbor — bypassing the public
- * capability entirely, same "no pipe needed between multiblock segments"
- * precedent as {@code RadiatorValveNorthBlockEntity} pushing condensate
- * straight into its cross-linked partner.
+ * Which end supplies: the Create slider on the grille ({@link SupplyMode}: this end, the far end, or automatic). In
+ * automatic, the HVAC line feeding it through its pipes says ({@link #assignSupplyFace}); failing that, the end air last
+ * arrived through; failing that, the model's east end. So hot air only ever goes back up the pipe it is meant to, and
+ * the pipes on a venter never see two fluids from it.
  * <p>
- * Genuinely implements Create's own {@link IAirCurrentSource} (backed by a
- * real {@link AirCurrent}, ticked the same way {@code EncasedFanBlockEntity}
- * does) — the BOTTOM face is always the vent (regardless of the block's own
- * horizontal FACING), blowing a real Create air current straight down:
- * entities caught in it get pushed/blown and hear Create's own real
- * "caught in the wind" sound, all for free from that one interface. On top
- * of Create's own (fixed-rate) particle spawn, {@link #tickExtraParticles}
- * adds explicitly {@link #activity}- and setting-scaled extra particles
- * (a plain vanilla {@link net.minecraft.core.particles.ParticleTypes#CLOUD},
- * NOT Create's own {@code AirFlowParticleData} — see that method's own doc
- * for why), so the stream reads visibly faster/denser the harder this
- * venter is currently working.
+ * Per tick a venter takes up to {@link #DEMAND_PER_TICK} of supply air: half is blown into the room through the grille
+ * (gone), half becomes return air. Cold air cools the room 1 HU per mB, hot air heats it 1 HU per mB, steam heats it
+ * too ({@link #tickSteam}). Warm air blown from high up (a ceiling venter) reaches the room slowly: its heat eases in
+ * over a few seconds per block of height ({@link #heatDescentTau}).
+ * <p>
+ * Venters side by side with the same orientation are one duct ({@link AirconVenterAssembly}): supply and return both
+ * travel on downstream (away from the supply end), and the last venter gives the return out of its far end. An empty
+ * hand shuts a venter ({@link CIOProperties#VENTER_CLOSED}): it takes and blows nothing, only passing air along a duct.
+ * <p>
+ * Also a Create {@link IAirCurrentSource}: the grille blows a real air current (pushes entities) while it works.
  */
-public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCurrentSource, IHaveGoggleInformation {
-    /**
-     * mB of cold_air consumed, and produced ({@link #HOT_AIR_PRODUCED_PER_CYCLE})
-     * of hot_air, per tick — a deliberate 1:2 ratio, not 1:1: per the user's
-     * own numbers, a fixed mass of cold, dense air becomes roughly double
-     * the volume once heated (the same real-world reason a fixed mass of gas
-     * expands when its temperature rises), and it's also what makes the
-     * whole loop self-sustaining once a chain is running — the returning
-     * hot_air stream alone is enough to meaningfully register at the motor
-     * without needing a 1:1 mass-conserving assumption.
-     */
-    private static final int COLD_AIR_CONSUMED_PER_CYCLE = 25;
-    private static final int HOT_AIR_PRODUCED_PER_CYCLE = 50;
-    /**
-     * mB of cold_air consumed AND DESTROYED per cycle, on top of
-     * {@link #COLD_AIR_CONSUMED_PER_CYCLE}'s own hot_air-return conversion —
-     * represents the cold_air actually blown out the BOTTOM vent into the
-     * room (the real cooling effect), as opposed to the portion that's
-     * recirculated back to the motor as hot_air. No output fluid is produced
-     * from this — it's genuinely destroyed, "to symbolize the cold air going
-     * out" per the design request. Same 25 mB figure as the conversion side,
-     * so a fully-supplied venter's real total per-cycle demand is 50 mB, not
-     * 25.
-     */
-    private static final int VENTED_COLD_AIR_PER_CYCLE = 25;
-    /**
-     * Sized off the larger of the two flows ({@link #HOT_AIR_PRODUCED_PER_CYCLE})
-     * at a flat 4 cycles' worth, applied to both tanks for simplicity — see
-     * this class's own "leak, not tank" doc history (shrunk twice already at
-     * the user's own request) for why this stays intentionally tiny rather
-     * than scaling with the motor's own much larger production rate.
-     */
-    private static final int TANK_CAPACITY_MB = HOT_AIR_PRODUCED_PER_CYCLE * 4;
-    /** EMA smoothing factor for {@link #activity} — same anti-flicker reasoning as AirconMotorBottomBlockEntity#EFFICIENCY_SMOOTHING. */
+public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCurrentSource, IHaveGoggleInformation, ClimateDevice {
+    /** mB of supply air a venter takes per tick at full flow: half blown into the room, half turned into return air. */
+    /** mB/t of supply air a venter takes wide open (1 mB = 1 HU/t). */
+    static final int DEMAND_PER_TICK = 50;
+    private static final int BLOWN_PER_TICK = DEMAND_PER_TICK / 2;
+    private static final int TANK_CAPACITY_MB = DEMAND_PER_TICK * 4;
     private static final float ACTIVITY_SMOOTHING = 0.08f;
-    /**
-     * Below this, {@link #activity} is treated as fully stopped — matches
-     * {@code AirconMotorTopBlockEntity#PERFORMANCE_EPSILON} (see its own doc
-     * for why): {@link #activity} is a smoothed EMA that only asymptotically
-     * approaches 0 after the upstream motor loses power, so an exact-zero
-     * check on {@link #getSpeed()} let Create's own native
-     * {@code AirCurrent#tick} (gated on {@code getSpeed() != 0}, a check this
-     * class doesn't control) keep spawning its own particles for several
-     * extra seconds after this class's own hum/particle gate (already using
-     * this same threshold in {@link #tick()}) had gone quiet.
-     */
     private static final float ACTIVITY_EPSILON = 0.01f;
-    /** Cosmetic RPM-like ceiling fed into Create's IAirCurrentSource#getMaxDistance formula — full throttle at activity = 1. */
     private static final float MAX_FAN_SPEED = 128f;
     private static final int AIR_CURRENT_REBUILD_INTERVAL = 8;
     private static final int ENTITY_SEARCH_INTERVAL = 5;
     private static final int EXTRA_PARTICLE_BASE_INTERVAL = 10;
-
-    /**
-     * How stale {@link #lastColdAirFillTick} may be before {@link #isReceivingColdAirSupply}
-     * calls the supply dead. Goggle-display only now (see that method's own
-     * doc) — loosened from 10 to 40 to match Create: Pipes n Physics' own
-     * real, bursty (not smoothly per-tick) delivery cadence, so the goggle
-     * line itself doesn't flicker "no supply" on a genuinely working, if
-     * irregular, pipe.
-     */
     private static final int SUPPLY_GRACE_TICKS = 40;
-    /** Set by {@link #coldAirIntake}'s own overridden {@code fill()} on every tick real cold_air is actually received — see {@link #isReceivingColdAirSupply}. */
-    private long lastColdAirFillTick = Long.MIN_VALUE / 2;
+    /** How long a face the air last came through stays the supply face in automatic, ticks. */
+    private static final int LEARNED_HOLD_TICKS = 200;
+    /** How long a line's word on the supply face holds without being renewed, ticks. */
+    private static final int ASSIGNED_HOLD_TICKS = 60;
 
-    private final FluidTank coldAirIntake = new FluidTank(TANK_CAPACITY_MB) {
+    /** Which duct end is the supply: the slider on the grille. */
+    public enum SupplyMode implements INamedIconOptions {
+        AUTO(AllIcons.I_REFRESH, "venter.supply.auto"),
+        THIS_END(AllIcons.I_MTD_LEFT, "venter.supply.this_end"),
+        FAR_END(AllIcons.I_MTD_RIGHT, "venter.supply.far_end");
+
+        private final AllIcons icon;
+        private final String key;
+
+        SupplyMode(AllIcons icon, String key) {
+            this.icon = icon;
+            this.key = "createinteroperable." + key;
+        }
+
+        @Override
+        public AllIcons getIcon() {
+            return icon;
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return key;
+        }
+    }
+
+    private long lastSupplyTick = Long.MIN_VALUE / 2;
+
+    /** Supply air waiting to be used: cold air or hot air, one at a time. */
+    private final FluidTank supplyTank = new FluidTank(TANK_CAPACITY_MB) {
         @Override
         public boolean isFluidValid(FluidStack stack) {
-            return stack.getFluid() == CIOFluids.COLD_AIR_STILL.get();
-        }
-
-        /**
-         * Tracks genuine incoming supply, not just "do I have a buffer" —
-         * see {@link #isReceivingColdAirSupply}'s own doc for the real bug
-         * this fixes: without this, a venter kept converting (and showing
-         * full activity/particles) off its own up-to-4000mB buffer for a
-         * real ~200 ticks/10s after the actual supply was fully cut,
-         * because the buffer alone doesn't distinguish "still supplied"
-         * from "coasting on what's left".
-         */
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            int filled = super.fill(resource, action);
-            if (filled > 0 && action.execute() && level != null) {
-                lastColdAirFillTick = level.getGameTime();
-            }
-            return filled;
+            return PipeContents.isAir(stack.getFluid());
         }
     };
-    private final FluidTank hotAirOutput = new FluidTank(TANK_CAPACITY_MB) {
+    /** Spent air waiting to go back. */
+    private final FluidTank returnTank = new FluidTank(TANK_CAPACITY_MB) {
         @Override
         public boolean isFluidValid(FluidStack stack) {
-            return stack.getFluid() == CIOFluids.HOT_AIR_STILL.get();
+            return PipeContents.isAir(stack.getFluid());
         }
     };
-    private final DualFluidFaceHandler eastFace = new DualFluidFaceHandler(coldAirIntake, hotAirOutput);
+    /** Steam piped into the supply end: a venter on a steam line is a heater. */
+    private final FluidTank steamIntake = new FluidTank(STEAM_TANK_MB) {
+        @Override
+        public boolean isFluidValid(FluidStack stack) {
+            return stack.getFluid() == CIOFluids.STEAM_STILL.get();
+        }
+    };
+
+    private static final int STEAM_VENTED_PER_TICK = 48;
+    private static final int STEAM_TANK_MB = STEAM_VENTED_PER_TICK * 4;
+    private static final int STEAM_PUFF_INTERVAL_TICKS = 5;
+    private float steamActivity = 0f;
 
     private final AirCurrent airCurrent = new AirCurrent(this);
     private int airCurrentCooldown = 0;
     private int entitySearchCooldown = 0;
 
     private boolean clogged = false;
-    /** 0..1 — how much of {@link #COLD_AIR_CONSUMED_PER_CYCLE} this venter actually used this tick, smoothed. Drives hum/particle intensity and the fake "fan speed" fed to Create's own AirCurrent. */
+    /** 0..1: how much of {@link #DEMAND_PER_TICK} of cold air the venter used, smoothed. */
     private float activity = 0f;
-    /** This row's total length (including self) and this venter's own 0-based position within it, recomputed every tick — see {@link AirconVenterAssembly#computeChainInfo}. */
+    /** 0..1: the same for hot air. */
+    private float hotActivity = 0f;
+    /** Its room's EFFECTS setting (the zone thermostat's), refreshed each second and synced for Create's air-flow particle. */
+    private RoomParticles particles = RoomParticles.FULL;
+    /** Heat that has reached the room so far, HU/t (eases toward what the hot air brings, see {@link #heatDescentTau}). */
+    private float heatDelivered = 0f;
+    /** Air blocks below the grille's open cell down to the floor (for a downward vent), refreshed now and then. */
+    private int dropBlocks = 0;
+    private long dropScanTick = Long.MIN_VALUE / 2;
     private int chainLength = 1;
     private int chainIndexFromWest = 0;
+
+    private ScrollOptionBehaviour<SupplyMode> supplyMode;
+    /** Automatic: the face the feeding line named, and until when. */
+    @Nullable
+    private Direction assignedFace;
+    private long assignedUntil;
+    /** Automatic: the face air last arrived through, and when. */
+    @Nullable
+    private Direction learnedFace;
+    private long learnedTick = Long.MIN_VALUE / 2;
+    /** The supply face as last decided (synced, for the goggles). */
+    @Nullable
+    private Direction supplyFaceSynced;
+
+    private final DuctFace[] ductFaces = new DuctFace[6];
 
     public AirconVenterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -206,52 +183,240 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        // Purely fluid-tick driven — no Create behaviours needed.
+        supplyMode = new ScrollOptionBehaviour<>(SupplyMode.class, Lang.component("venter.supply"), this, supplySlot());
+        behaviours.add(supplyMode);
     }
 
-    /** @return whether the block directly below has any real collision — a solid (or even partial) block "clogs" the vent, per the design conversation. */
-    private boolean isBottomObstructed() {
-        BlockPos belowPos = worldPosition.below();
-        BlockState belowState = level.getBlockState(belowPos);
-        return !belowState.getCollisionShape(level, belowPos).isEmpty();
+    // --- the slider: a small box on the grille, near the model's east (this) end ---
+
+    private static CIOValueBox supplySlot() {
+        return new CIOValueBox(13.0, -0.05, 8.0, Direction.DOWN, 4 / 16f, AirconVenterBlockEntity::orient).fromAnySide();
+    }
+
+    /** A model point (authored grille-down at FACING=NORTH) in the world, for any orientation. */
+    private static Vec3 orient(BlockState state, Vec3 point) {
+        if (!(state.getBlock() instanceof AirconVenterBlock)) {
+            return point;
+        }
+        Direction vent = AirconVenterBlock.ventOf(state);
+        Direction east = AirconVenterBlock.rotate(Direction.EAST, state.getValue(AirconVenterBlock.FACING));
+        Vec3 e = Vec3.atLowerCornerOf(east.getNormal());
+        Vec3 u = Vec3.atLowerCornerOf(vent.getOpposite().getNormal());
+        Vec3 s = e.cross(u);
+        double dx = point.x - 0.5, dy = point.y - 0.5, dz = point.z - 0.5;
+        return new Vec3(0.5, 0.5, 0.5).add(e.scale(dx)).add(u.scale(dy)).add(s.scale(dz));
+    }
+
+    // --- faces ---
+
+    public Direction ventSide() {
+        return AirconVenterBlock.ventOf(getBlockState());
+    }
+
+    private Direction modelEast() {
+        BlockState state = getBlockState();
+        return AirconVenterBlock.rotate(Direction.EAST, state.hasProperty(AirconVenterBlock.FACING) ? state.getValue(AirconVenterBlock.FACING) : Direction.NORTH);
+    }
+
+    private boolean isDuct(Direction side) {
+        Direction east = modelEast();
+        return side == east || side == east.getOpposite();
+    }
+
+    public boolean isClosed() {
+        BlockState state = getBlockState();
+        return state.hasProperty(CIOProperties.VENTER_CLOSED) && state.getValue(CIOProperties.VENTER_CLOSED);
+    }
+
+    /** The air the feeding unit is sending now (true = hot), and until when that word holds. */
+    private boolean assignedHot;
+    private long assignedAirUntil;
+
+    /**
+     * Called by the HVAC line feeding this venter (each second): it is sending {@code hot} air. An empty venter then
+     * knows which way to set its damper (it used to guess cold, and shut on a room that wanted heat), and air of the
+     * other kind still standing in it is stale and goes.
+     */
+    public void assignAir(boolean hot, long gameTime) {
+        assignedHot = hot;
+        assignedAirUntil = gameTime + ASSIGNED_HOLD_TICKS;
+    }
+
+    /** An HVAC unit's purge reached this venter: drop all held air; {@code hot} air comes next. */
+    public void purgeAir(boolean hot, long gameTime) {
+        assignAir(hot, gameTime);
+        supplyTank.setFluid(FluidStack.EMPTY);
+        returnTank.setFluid(FluidStack.EMPTY);
+        if (damper < DAMPER_CLOSED && !isClosed()) {
+            damper = DAMPER_CLOSED; // reopen enough to take the new air straight away; the room decides the rest
+        }
+        setChanged();
+    }
+
+    /** Whether the air this venter works with is hot: what it holds, else what its unit said is coming. */
+    private boolean airIsHot() {
+        if (!supplyTank.isEmpty()) {
+            return PipeContents.same(supplyTank.getFluid().getFluid(), CIOFluids.HOT_AIR_STILL.get());
+        }
+        return level != null && level.getGameTime() < assignedAirUntil && assignedHot;
+    }
+
+    /** Called by the HVAC line feeding this venter (each second): its supply comes through {@code face}. */
+    public void assignSupplyFace(Direction face, long gameTime) {
+        if (isDuct(face)) {
+            assignedFace = face;
+            assignedUntil = gameTime + ASSIGNED_HOLD_TICKS;
+        }
+    }
+
+    /** The duct end the supply comes in through, or null in automatic before anything has been heard. */
+    @Nullable
+    public Direction supplyFace() {
+        SupplyMode mode = supplyMode == null ? SupplyMode.AUTO : supplyMode.get();
+        Direction east = modelEast();
+        if (mode == SupplyMode.THIS_END) {
+            return east;
+        }
+        if (mode == SupplyMode.FAR_END) {
+            return east.getOpposite();
+        }
+        long now = level == null ? 0 : level.getGameTime();
+        if (assignedFace != null && now < assignedUntil && isDuct(assignedFace)) {
+            return assignedFace;
+        }
+        if (learnedFace != null && now - learnedTick < LEARNED_HOLD_TICKS && isDuct(learnedFace)) {
+            return learnedFace;
+        }
+        return null;
+    }
+
+    /** The supply face, or the model's east end when nothing decides it yet. */
+    private Direction supplyFaceOrDefault() {
+        Direction face = supplyFace();
+        return face != null ? face : modelEast();
+    }
+
+    /** The return (downstream) end. */
+    private Direction returnFace() {
+        return supplyFaceOrDefault().getOpposite();
+    }
+
+    private boolean isReceivingSupply() {
+        return level != null && level.getGameTime() - lastSupplyTick <= SUPPLY_GRACE_TICKS;
     }
 
     /**
-     * @return whether cold_air has genuinely been received — a real pipe
-     * fill, or a chain push from an active neighbor, see
-     * {@link #coldAirIntake}'s own overridden {@code fill()} — within the
-     * last {@link #SUPPLY_GRACE_TICKS}.
-     * <p>
-     * Goggle-display information ONLY now — NOT read by {@link #tick()}'s
-     * own conversion math anymore. It originally gated real conversion too
-     * (added when the tank was still 4000mB and could coast on a stale
-     * buffer for a real ~10 seconds after supply genuinely stopped), but a
-     * real report found this gate refusing to convert an ACTIVELY,
-     * continuously piped venter: Create: Pipes n Physics delivers fluid in
-     * periodic bursts, not smoothly every tick, and this gate's grace
-     * window could land between two real deliveries, reading "no supply"
-     * for a genuinely working setup. Since the tank is now only a few
-     * ticks' worth ({@link #TANK_CAPACITY_MB}), it can no longer coast
-     * meaningfully on its own — so the honest fix was to let the tiny
-     * buffer do that job by construction, and demote this to what it's
-     * actually reliable for: telling the player, via goggles, whether a
-     * pipe has delivered anything recently.
+     * Takes supply air or steam in through {@code side}. In automatic before a supply face is known, either end takes
+     * it and becomes the supply end.
      */
-    private boolean isReceivingColdAirSupply() {
-        return level != null && level.getGameTime() - lastColdAirFillTick <= SUPPLY_GRACE_TICKS;
+    private int acceptSupply(Direction side, FluidStack resource, IFluidHandler.FluidAction action) {
+        if (resource.isEmpty() || level == null) {
+            return 0;
+        }
+        Direction supply = supplyFace();
+        if (supply != null ? side != supply : !isDuct(side)) {
+            return 0;
+        }
+        if ((isClosed() || damper < DAMPER_CLOSED) && !relaysOn) {
+            return 0; // shut: the air flows on to the next venter down the pipe
+        }
+        int filled;
+        if (steamIntake.isFluidValid(resource)) {
+            filled = steamIntake.fill(resource, action);
+        } else if (PipeContents.isAir(resource.getFluid())) {
+            filled = supplyTank.fill(resource, action);
+        } else {
+            return 0;
+        }
+        if (filled > 0 && action.execute()) {
+            lastSupplyTick = level.getGameTime();
+            if (supply == null) {
+                learnedFace = side;
+                learnedTick = lastSupplyTick;
+            } else if (side == learnedFace) {
+                learnedTick = lastSupplyTick;
+            }
+        }
+        return filled;
     }
 
-    /**
-     * Writes {@code active} into the {@code ASSEMBLED} blockstate ONLY when
-     * it actually changed — same "always recheck, no-op internally" pattern
-     * used elsewhere in this codebase (e.g. RadiatorValveNorthBlockEntity's
-     * own heat-tier state) — a per-tick recompute (see {@link #tick()})
-     * would otherwise call {@code setBlockAndUpdate} 20x/second per venter,
-     * spamming neighbor updates for a value that's usually stable tick to
-     * tick. Has no visual effect (the blockstate JSON doesn't key off it at
-     * all), it exists purely so goggle info and the push gate below both
-     * read the same settled value.
-     */
+    /** Gives return air out through {@code side}: only the return end, only into a pipe holding no other fluid. */
+    private FluidStack giveReturn(Direction side, int maxDrain, IFluidHandler.FluidAction action) {
+        if (level == null || returnTank.isEmpty() || side != returnFace() || supplyFace() == null) {
+            return FluidStack.EMPTY;
+        }
+        if (PipeContents.carriesOther(level, worldPosition, side, returnTank.getFluid().getFluid())) {
+            return FluidStack.EMPTY;
+        }
+        return returnTank.drain(maxDrain, action);
+    }
+
+    /** One duct end as Create sees it; its role is decided per call. */
+    private final class DuctFace implements IFluidHandler {
+        private final Direction side;
+
+        DuctFace(Direction side) {
+            this.side = side;
+        }
+
+        @Override
+        public int getTanks() {
+            return 2;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return tank == 0 ? supplyTank.getFluid() : returnTank.getFluid();
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return TANK_CAPACITY_MB;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return tank == 0 && (PipeContents.isAir(stack.getFluid()) || steamIntake.isFluidValid(stack));
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return acceptSupply(side, resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            if (returnTank.isEmpty() || !PipeContents.same(resource.getFluid(), returnTank.getFluid().getFluid())) {
+                return FluidStack.EMPTY;
+            }
+            return giveReturn(side, resource.getAmount(), action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return giveReturn(side, maxDrain, action);
+        }
+    }
+
+    @Nullable
+    public IFluidHandler getFluidHandler(@Nullable Direction side) {
+        if (side == null || !(getBlockState().getBlock() instanceof AirconVenterBlock) || !isDuct(side)) {
+            return null;
+        }
+        DuctFace face = ductFaces[side.get3DDataValue()];
+        if (face == null) {
+            face = new DuctFace(side);
+            ductFaces[side.get3DDataValue()] = face;
+        }
+        return face;
+    }
+
+    private boolean isVentObstructed() {
+        BlockPos frontPos = worldPosition.relative(ventSide());
+        BlockState frontState = level.getBlockState(frontPos);
+        return !frontState.getCollisionShape(level, frontPos).isEmpty();
+    }
+
     private void applyChainedState(boolean active) {
         BlockState state = getBlockState();
         if (state.getBlock() instanceof AirconVenterBlock && state.getValue(AirconVenterBlock.ASSEMBLED) != active) {
@@ -259,25 +424,16 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         }
     }
 
+    /** This venter passes air along a duct (it has a chain neighbour downstream): it may take air even while shut. */
+    private boolean relaysOn;
+
     @Override
     public void tick() {
         super.tick();
         if (level == null) {
             return;
         }
-
-        // AirCurrent needs both sides ticking independently off their own
-        // synced state (client for particles/entity-caught sound, server for
-        // the real entity push) — mirrors EncasedFanBlockEntity's own tick(),
-        // not gated behind a single isClientSide check. But NEVER call
-        // airCurrent.tick() while getSpeed() == 0: Create's own
-        // AirCurrent#rebuild only assigns `direction` inside its speed != 0
-        // branch, so at speed 0 it stays null (forever, on a freshly placed
-        // or still-unpowered venter) — and AirCurrent#tick's client-side
-        // particle code dereferences it unconditionally
-        // (direction.getNormal()), a guaranteed NPE. Confirmed by a real
-        // crash log. Create's own EncasedFanBlockEntity dodges this the same
-        // way — never calls airCurrent.tick() at all while getSpeed() == 0.
+        // Never tick the air current at speed 0: Create's AirCurrent#tick dereferences a direction only set while moving.
         if (airCurrentCooldown-- <= 0) {
             airCurrentCooldown = AIR_CURRENT_REBUILD_INTERVAL;
             airCurrent.rebuild();
@@ -285,119 +441,182 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         if (getSpeed() != 0) {
             airCurrent.tick();
         }
-
         if (level.isClientSide) {
             return;
+        }
+        if ((level.getGameTime() + worldPosition.hashCode()) % 20 == 0) {
+            ClimateRoom room = climateRoom();
+            particles = room == null ? RoomParticles.FULL : room.particles(level.getGameTime());
         }
         BlockState state = getBlockState();
         if (!(state.getBlock() instanceof AirconVenterBlock)) {
             return;
         }
-
-        Direction facing = state.getValue(AirconVenterBlock.FACING);
-        AirconVenterAssembly.ChainInfo chainInfo = AirconVenterAssembly.computeChainInfo(level, worldPosition, facing);
+        AirconVenterAssembly.ChainInfo chainInfo = AirconVenterAssembly.computeChainInfo(level, worldPosition, state);
         chainLength = chainInfo.length();
         chainIndexFromWest = chainInfo.indexFromWest();
         boolean chainActive = chainInfo.isActive();
         applyChainedState(chainActive);
+        clogged = isVentObstructed();
+        boolean closed = isClosed();
 
-        clogged = isBottomObstructed();
+        Direction downstream = returnFace();
+        AirconVenterBlockEntity next = chainActive ? chainNeighbour(downstream, state) : null;
+        relaysOn = next != null;
+        Direction supplyNow = supplyFace();
+        if (supplyNow != supplyFaceSynced) {
+            supplyFaceSynced = supplyNow;
+        }
 
-        float instantActivity = 0f;
-        if (!clogged) {
-            // Buffer + headroom alone gate real conversion — NOT
-            // isReceivingColdAirSupply (kept only for goggle display, see
-            // that method's own doc): a real, reported bug traced this
-            // exact gate to refusing to convert a genuinely, continuously
-            // supplied venter, because Create: Pipes n Physics delivers
-            // fluid in periodic bursts, not smoothly every single tick, and
-            // this gate's grace window could land between two real
-            // deliveries. The tank is now small enough on its own (a few
-            // ticks' worth, see TANK_CAPACITY_MB's own doc) that it can no
-            // longer meaningfully "coast" the way the old 4000 mB tank did
-            // — so the extra liveness gate stopped paying for itself and
-            // started actively causing false negatives instead.
-            // 1:2 mass-to-volume ratio, not 1:1 — see COLD_AIR_CONSUMED_PER_CYCLE's
-            // own doc. Headroom is checked in HOT_AIR terms (each mB of cold
-            // consumed needs 2 mB of hot_air headroom), so this never
-            // overfills hotAirOutput.
-            int headroom = hotAirOutput.getCapacity() - hotAirOutput.getFluidAmount();
-            int coldAvailable = Math.min(COLD_AIR_CONSUMED_PER_CYCLE, coldAirIntake.getFluidAmount());
-            int coldConsumed = Math.min(coldAvailable, headroom / 2);
-            int hotProduced = coldConsumed * (HOT_AIR_PRODUCED_PER_CYCLE / COLD_AIR_CONSUMED_PER_CYCLE);
-            if (coldConsumed > 0) {
-                coldAirIntake.drain(coldConsumed, IFluidHandler.FluidAction.EXECUTE);
-                hotAirOutput.fill(new FluidStack(CIOFluids.HOT_AIR_STILL.get(), hotProduced), IFluidHandler.FluidAction.EXECUTE);
+        float instantCold = 0f, instantHot = 0f;
+        if (!supplyTank.isEmpty() && level.getGameTime() < assignedAirUntil
+                && PipeContents.same(supplyTank.getFluid().getFluid(), CIOFluids.HOT_AIR_STILL.get()) != assignedHot) {
+            supplyTank.setFluid(FluidStack.EMPTY); // stale air of the other kind: the unit has turned round
+        }
+        tickDamper();
+        if (!clogged && !closed && !supplyTank.isEmpty()) {
+            FluidStack supply = supplyTank.getFluid();
+            boolean hot = PipeContents.same(supply.getFluid(), CIOFluids.HOT_AIR_STILL.get());
+            // Fractional demand carried over, so a small room's few HU/t are metered exactly.
+            takeCarry = Math.min(takeCarry + DEMAND_PER_TICK * damper, DEMAND_PER_TICK + 1f);
+            int take = Math.min((int) takeCarry, supplyTank.getFluidAmount());
+            takeCarry -= take;
+            // Half the air goes into the room; the other half comes back as return air, if there is room for it.
+            int blown = Math.min(take, Math.round(BLOWN_PER_TICK * damper));
+            int converted = take - blown;
+            Fluid spent = hot ? CIOFluids.COLD_AIR_STILL.get() : CIOFluids.HOT_AIR_STILL.get();
+            int returned = hot ? converted / 2 : converted * 2;
+            if (!returnTank.isEmpty() && !PipeContents.same(returnTank.getFluid().getFluid(), spent)) {
+                returnTank.drain(returnTank.getFluidAmount(), IFluidHandler.FluidAction.EXECUTE); // the old kind: let it go
             }
-            // A SEPARATE consumption, on top of the hot_air-return loop above
-            // — represents the actual cold_air blown out the BOTTOM vent into
-            // the room, gone for good (no output fluid produced from it,
-            // unlike the conversion above). Drained from whatever's left in
-            // the buffer after the conversion's own draw, gated purely by
-            // availability (nothing downstream to overfill, so no headroom
-            // check needed the way the conversion has one).
-            int ventedConsumed = Math.min(VENTED_COLD_AIR_PER_CYCLE, coldAirIntake.getFluidAmount());
-            if (ventedConsumed > 0) {
-                coldAirIntake.drain(ventedConsumed, IFluidHandler.FluidAction.EXECUTE);
+            // Return air the return pipes can't take right now is let out at the grille: it never holds back the air the
+            // room gets (cooling returns twice the air it converts, more than a return pipe carries for many venters).
+            int room = returnTank.getCapacity() - returnTank.getFluidAmount();
+            returned = Math.min(returned, room);
+            int used = blown + converted;
+            if (used > 0) {
+                supplyTank.drain(used, IFluidHandler.FluidAction.EXECUTE);
+                if (returned > 0) {
+                    returnTank.fill(new FluidStack(spent, returned), IFluidHandler.FluidAction.EXECUTE);
+                }
             }
-            // Both halves of the venter's own total per-cycle demand feed
-            // activity now (50 mB total, not 25) — a venter that can only
-            // keep the conversion loop fed but starves the actual room-facing
-            // vent (or vice versa) isn't genuinely at full strength either
-            // way.
-            instantActivity = (coldConsumed + ventedConsumed) / (float) (COLD_AIR_CONSUMED_PER_CYCLE + VENTED_COLD_AIR_PER_CYCLE);
-
-            if (chainActive) {
-                Direction westDir = AirconVenterBlock.rotate(Direction.WEST, facing);
-                Direction eastDir = westDir.getOpposite();
-                pushColdAirTo(worldPosition.relative(westDir), facing);
-                pushHotAirTo(worldPosition.relative(eastDir), facing);
+            float instant = used / (float) DEMAND_PER_TICK;
+            if (hot) {
+                instantHot = instant;
+            } else {
+                instantCold = instant;
             }
         }
-        activity += (instantActivity - activity) * ACTIVITY_SMOOTHING;
+        // A duct: whatever is left (all of it while shut) moves on downstream with the return air.
+        if (next != null) {
+            pushTo(next, supplyTank, downstream);
+            pushTo(next, returnTank, null);
+        }
+        activity += (instantCold - activity) * ACTIVITY_SMOOTHING;
+        hotActivity += (instantHot - hotActivity) * ACTIVITY_SMOOTHING;
+        if (activity < ACTIVITY_EPSILON / 4) {
+            activity = 0f;
+        }
+        if (hotActivity < ACTIVITY_EPSILON / 4) {
+            hotActivity = 0f;
+        }
+        tickHeatDescent();
+        tickSteam(state, closed, next, downstream);
 
-        // Same cadence as AirconMotorBottomBlockEntity's own periodic
-        // notifyUpdate() call — without this, `activity` only ever reaches
-        // the client via whatever incidental sync happens to fire (chunk
-        // load, block placement, etc.), never on every real change. That's
-        // a real, confirmed bug: getSpeed()/getAirFlowDirection() (read on
-        // BOTH sides — see #tick's own airCurrent.tick() call above, which
-        // runs before the isClientSide return below) end up gating Create's
-        // own native AIR_FLOW particle spawn off the CLIENT's stale copy of
-        // `activity`, which can freeze at whatever nonzero value it last
-        // happened to sync at and simply never decay back down once the
-        // upstream motor turns off or is removed — the venter keeps visibly
-        // "blowing" forever even though the server's own activity (and
-        // every server-authoritative effect gated on it, e.g. tickExtraParticles
-        // below) has already correctly dropped to 0.
+        if (level instanceof ServerLevel roomLevel) {
+            tickRoom(roomLevel);
+        }
         if ((level.getGameTime() & 3) == 0) {
             notifyUpdate();
         }
-
-        if (activity > ACTIVITY_EPSILON && level instanceof ServerLevel serverLevel) {
+        float blowing = Math.max(activity, hotActivity);
+        if (blowing > ACTIVITY_EPSILON && level instanceof ServerLevel serverLevel) {
             if (entitySearchCooldown-- <= 0) {
                 entitySearchCooldown = ENTITY_SEARCH_INTERVAL;
                 airCurrent.findEntities();
             }
-            tickHum(activity);
-            tickExtraParticles(serverLevel, activity);
-            if (Mods.COLD_SWEAT.present()) {
-                tickHearthEffect(serverLevel);
-            }
+            tickHum(blowing);
+            tickExtraParticles(serverLevel, blowing, hotActivity > activity);
         }
     }
 
+    @Nullable
+    private AirconVenterBlockEntity chainNeighbour(Direction toward, BlockState self) {
+        BlockPos pos = worldPosition.relative(toward);
+        if (!AirconVenterAssembly.sameOrientation(level.getBlockState(pos), self)) {
+            return null;
+        }
+        return level.getBlockEntity(pos) instanceof AirconVenterBlockEntity venter ? venter : null;
+    }
+
     /**
-     * Plain vanilla-server-broadcast sound, NOT
-     * {@code org.patryk3211.powergrid.utility.sound.SoundScapes} — this
-     * class registers unconditionally and must work whether the nearby
-     * motor is Power Grid- or Electro Energetics-wired (or PG is entirely
-     * absent), so it can never reference a PG type at all. See
-     * {@code AirconMotorTopBlockEntity#tickHum}'s own doc for the full
-     * reasoning and why this is throttled rather than called every tick.
-     * Represents the venter's own running noise, on top of whatever Create's
-     * real AirCurrent sound does for anyone standing in the stream.
+     * Moves what is in {@code tank} into the next venter of the duct: supply air into its supply (the next venter is
+     * fed through the face towards this one), return air into its return air.
      */
+    private void pushTo(AirconVenterBlockEntity next, FluidTank tank, @Nullable Direction downstream) {
+        if (tank.isEmpty()) {
+            return;
+        }
+        FluidStack stack = tank.getFluid().copy();
+        int moved;
+        if (downstream != null) {
+            next.assignSupplyFace(downstream.getOpposite(), level.getGameTime());
+            moved = next.supplyTank.fill(stack, IFluidHandler.FluidAction.EXECUTE);
+            if (moved > 0) {
+                next.lastSupplyTick = level.getGameTime();
+            }
+        } else {
+            if (!next.returnTank.isEmpty() && !PipeContents.same(next.returnTank.getFluid().getFluid(), stack.getFluid())) {
+                return;
+            }
+            moved = next.returnTank.fill(stack, IFluidHandler.FluidAction.EXECUTE);
+        }
+        if (moved > 0) {
+            tank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    // --- warm air from above takes its time ---
+
+    /**
+     * Heat from hot air eases into the room over {@code 20 + 40 x height} ticks, height = the air blocks under a
+     * downward grille down to the floor (a few seconds for a ceiling venter, almost at once for a floor or wall one).
+     * Cold air sinks, so cooling is never delayed. Steam heat is not delayed either (it is let out like a loose pipe).
+     */
+    private double heatDescentTau() {
+        return 20.0 + 40.0 * dropBlocks;
+    }
+
+    private void tickHeatDescent() {
+        long now = level.getGameTime();
+        if (now - dropScanTick >= 100) {
+            dropScanTick = now;
+            dropBlocks = 0;
+            if (ventSide() == Direction.DOWN) {
+                BlockPos below = worldPosition.below();
+                for (int i = 0; i < 8; i++) {
+                    BlockState s = level.getBlockState(below);
+                    if (!s.getCollisionShape(level, below).isEmpty()) {
+                        break;
+                    }
+                    dropBlocks++;
+                    below = below.below();
+                }
+                dropBlocks = Math.max(0, dropBlocks - 1); // standing room: the first blocks under the grille don't count
+            }
+        }
+        float arriving = hotActivity * DEMAND_PER_TICK;
+        heatDelivered += (float) ((arriving - heatDelivered) / heatDescentTau());
+        if (arriving <= 0f && heatDelivered < 0.05f) {
+            heatDelivered = 0f;
+        }
+    }
+
+    /** Whether warm air from this venter is still on its way down (for the goggles). */
+    public boolean heatStillSinking() {
+        return hotActivity * DEMAND_PER_TICK - heatDelivered > 1f && dropBlocks > 0;
+    }
+
     private void tickHum(float activity) {
         if (level == null || (level.getGameTime() & 19) != 0) {
             return;
@@ -407,210 +626,385 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         level.playSound(null, worldPosition, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, volume, pitch);
     }
 
-    /**
-     * Create's own AirCurrent#tick already spawns its real AIR_FLOW particle
-     * client-side at a fixed, config-driven rate — that alone doesn't scale
-     * with THIS source's own activity. This adds explicit, activity- AND
-     * setting-scaled extra particles, denser (via {@code activity}, real
-     * throughput) and FASTER via {@link #currentSettingFraction()} (Low/Mid/
-     * Max), so the stream visibly blows harder on Max than Low even at
-     * identical real throughput — same "setting is a separate cosmetic
-     * dimension from real activity" idea
-     * {@code AirconMotorBottomBlockEntity#smoothedHumIntensity} already uses
-     * for the motor's own hum.
-     * <p>
-     * <b>Deliberately a plain vanilla {@link ParticleTypes#CLOUD}, NOT
-     * Create's own {@code AirFlowParticleData}</b> (what this used before,
-     * and what {@code AirconMotorTopBlockEntity}'s own base air-flow layer
-     * still uses) — confirmed by reading Create's real
-     * {@code AirFlowParticle} source: its {@code tick()} completely IGNORES
-     * whatever velocity is passed to {@code sendParticles} and instead
-     * recomputes its own motion every tick from
-     * {@code source.getAirCurrent()}'s real {@code direction}/{@code maxDistance}/
-     * {@code pushing} — so the {@code fallSpeed} below was never actually
-     * doing anything through that particle type. Worse, that same
-     * {@code tick()} calls {@code remove()} outright the moment the
-     * particle's position isn't inside {@code airCurrent.bounds.inflate(0.25f)},
-     * which this class's own spawn point (Y+0.05, still technically inside
-     * the block's own cell, not below its bottom face) doesn't reliably
-     * satisfy — a real, confirmed cause of "no particles visible at all,"
-     * not just "wrong speed." A plain {@code SimpleParticleType} like CLOUD
-     * has no such self-driving logic — it genuinely obeys the count=0/
-     * literal-velocity convention (same as {@code SteamOutletBlockEntity#tickSteamParticles}
-     * elsewhere in this codebase), so {@code fallSpeed} now actually controls
-     * how fast it falls.
-     */
-    private void tickExtraParticles(ServerLevel serverLevel, float activity) {
+    /** Vanilla particles blown out of the grille, denser and faster with the flow (Create's own air-flow particle ignores velocity). */
+    private void tickExtraParticles(ServerLevel serverLevel, float activity, boolean warm) {
         long ticksSinceEpoch = serverLevel.getGameTime() + worldPosition.hashCode();
         int interval = Math.max(1, Math.round(EXTRA_PARTICLE_BASE_INTERVAL / Math.max(activity, 0.05f)));
         if (ticksSinceEpoch % interval != 0) {
             return;
         }
-        int count = 1 + Math.round(activity * 3);
-        double fallSpeed = 0.03 + activity * 0.08 * currentSettingFraction();
+        int count = RoomParticles.scaled(1 + Math.round(activity * 3), particles.venters, serverLevel.random);
+        double speed = 0.03 + activity * 0.06;
+        Direction vent = ventSide();
         for (int i = 0; i < count; i++) {
-            double x = worldPosition.getX() + 0.5 + (serverLevel.random.nextDouble() - 0.5) * 0.4;
-            double y = worldPosition.getY() + 0.05;
-            double z = worldPosition.getZ() + 0.5 + (serverLevel.random.nextDouble() - 0.5) * 0.4;
-            serverLevel.sendParticles(ParticleTypes.CLOUD, x, y, z, 0, 0.0, -fallSpeed, 0.0, 1.0);
+            double x = worldPosition.getX() + 0.5 + vent.getStepX() * 0.45 + (vent.getStepX() == 0 ? (serverLevel.random.nextDouble() - 0.5) * 0.4 : 0);
+            double y = worldPosition.getY() + 0.5 + vent.getStepY() * 0.45 + (vent.getStepY() == 0 ? (serverLevel.random.nextDouble() - 0.5) * 0.4 : 0);
+            double z = worldPosition.getZ() + 0.5 + vent.getStepZ() * 0.45 + (vent.getStepZ() == 0 ? (serverLevel.random.nextDouble() - 0.5) * 0.4 : 0);
+            serverLevel.sendParticles(warm ? ParticleTypes.WHITE_ASH : ParticleTypes.CLOUD, x, y, z, 0,
+                    vent.getStepX() * speed, vent.getStepY() * speed, vent.getStepZ() * speed, 1.0);
         }
     }
 
     /**
-     * @return whether {@code neighborPos} is a genuine chain neighbor to
-     * relay into — just "a venter, same FACING" now, no ASSEMBLED check of
-     * its own: the CALLER already gates on its own {@code chainActive}
-     * before ever reaching here (see {@link #tick()}), and deliberately
-     * doesn't also require the neighbor to be active — an over-long row's
-     * boundary member (index {@link AirconVenterAssembly#MAX_CHAIN} - 1)
-     * still hands off into the first excluded member beyond it, which then
-     * simply doesn't relay any further itself (it just never calls this push
-     * again on its own turn, since ITS OWN {@code chainActive} is false).
+     * Heating with steam: burns up to {@link #STEAM_VENTED_PER_TICK} of piped steam and lets it out through the grille
+     * like a loose pipe end, then hands what is left down the duct. A clogged or shut vent burns nothing.
      */
-    private boolean isChainNeighbor(BlockPos neighborPos, Direction facing) {
-        BlockState neighborState = level.getBlockState(neighborPos);
-        return neighborState.getBlock() instanceof AirconVenterBlock
-                && neighborState.getValue(AirconVenterBlock.FACING) == facing;
+    private void tickSteam(BlockState state, boolean closed, @Nullable AirconVenterBlockEntity next, Direction downstream) {
+        float instant = 0f;
+        if (!clogged && !closed) {
+            FluidStack burnt = steamIntake.drain(STEAM_VENTED_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
+            instant = burnt.getAmount() / (float) STEAM_VENTED_PER_TICK;
+        }
+        if (next != null && !steamIntake.isEmpty()) {
+            int moved = next.steamIntake.fill(steamIntake.getFluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+            steamIntake.drain(moved, IFluidHandler.FluidAction.EXECUTE);
+        }
+        steamActivity += (instant - steamActivity) * ACTIVITY_SMOOTHING;
+        if (instant > 0f && steamActivity < ACTIVITY_EPSILON) {
+            steamActivity = ACTIVITY_EPSILON * 2;
+        }
+        if (steamActivity > ACTIVITY_EPSILON && level instanceof ServerLevel serverLevel
+                && (serverLevel.getGameTime() + worldPosition.hashCode()) % STEAM_PUFF_INTERVAL_TICKS == 0
+                && RoomParticles.scaled(1, particles.venters, serverLevel.random) > 0) {
+            CIOOpenPipeEffects.ventAt(serverLevel, worldPosition, ventSide(), steamActivity);
+        }
     }
 
-    private void pushColdAirTo(BlockPos neighborPos, Direction facing) {
-        if (!isChainNeighbor(neighborPos, facing) || !(level.getBlockEntity(neighborPos) instanceof AirconVenterBlockEntity neighbor)) {
+    public boolean isVentingSteam() {
+        return steamActivity > ACTIVITY_EPSILON;
+    }
+
+    // --- Damper: one set temperature for every venter on a line ---
+
+    private static final float DAMPER_CLOSED = 0.01f;
+    private static final float DAMPER_SMOOTHING = 0.1f;
+    private static final int THERMOSTAT_HOLD_TICKS = 60;
+
+    private float damper = 1f;
+    private float takeCarry;
+    private float thermostatC = Float.NaN;
+    private long thermostatUntil = 0;
+
+    /** Called by the line that feeds this venter while it runs AUTO: every venter on one line works to one set temperature. */
+    public void assignThermostat(float setpointC, long gameTime) {
+        thermostatC = setpointC;
+        thermostatUntil = gameTime + THERMOSTAT_HOLD_TICKS;
+    }
+
+    // --- Metering: the room's exact need, from its thermostat or worked out here (see RoomDemand) ---
+
+    /** Outside air to let in and conditioned air to take, HU/t each, signed (+ heat); and until when. */
+    private double meterOutsideHU, meterAirHU;
+    private long meterUntil;
+    /** The metering came from a thermostat (else this venter works it out itself for its unit's AUTO). */
+    private boolean meterFromThermostat;
+
+    /**
+     * Called by the room's thermostat each second with this venter's share of the room's plan
+     * ({@link RoomDemand.Plan#outsidePerVenter()}, {@link RoomDemand.Plan#airPerVenter()}): it lets in exactly that
+     * much outside air and takes exactly that much conditioned air, when the air its unit makes is that kind.
+     */
+    public void meter(double outsideHU, double airHU, long until) {
+        meterOutsideHU = outsideHU;
+        meterAirHU = airHU;
+        meterUntil = until;
+        meterFromThermostat = true;
+    }
+
+    /** Whether this venter can take part in a room's plan: open and not blocked. */
+    public boolean canMeter() {
+        return !clogged && !isClosed();
+    }
+
+    private boolean metered() {
+        return level != null && level.getGameTime() < meterUntil;
+    }
+
+    /**
+     * The conditioned air this venter is asking for, HU/t, signed (+ heat, - cooling); 0 when nothing meters it. The
+     * HVAC unit feeding it makes the sum of its venters' calls.
+     */
+    public double callHU() {
+        if (!metered() || !canMeter()) {
+            return 0.0;
+        }
+        return meterAirHU;
+    }
+
+    // --- TURBO: the room's plan closes in faster (RoomDemand#gain); it never overrides the plan ---
+
+    /** "There" for TURBO's readouts and the time estimates, C. */
+    public static final float TURBO_BAND_C = 0.25f;
+    private long boostUntil;
+
+    /** Called by the unit feeding this venter each second: its TURBO setting (any number = on), or NaN when off. */
+    public void boost(float setpointC, long gameTime) {
+        boostUntil = Float.isNaN(setpointC) ? 0 : gameTime + THERMOSTAT_HOLD_TICKS;
+    }
+
+    /** TURBO is on at the unit feeding it: its room's plan runs at the TURBO speed. */
+    public boolean turboOn() {
+        return level != null && level.getGameTime() < boostUntil;
+    }
+
+    /** Whether TURBO has this venter (nearly) wide open right now. */
+    public boolean isBoosting() {
+        return turboOn() && canMeter() && damper >= 0.95f;
+    }
+
+    /** How long warm air from this venter takes to reach the room below it, ticks (0 for a floor or wall venter). */
+    public double heatLagTicks() {
+        return dropBlocks > 0 ? heatDescentTau() : 0.0;
+    }
+
+    /** No thermostat: a unit in AUTO set a temperature; work out this venter's share of its room's plan itself. */
+    private void selfMeter() {
+        if (level == null || (metered() && meterFromThermostat) || level.getGameTime() >= thermostatUntil
+                || Float.isNaN(thermostatC) || (level.getGameTime() + worldPosition.hashCode()) % 20 != 0) {
             return;
         }
-        int amount = Math.min(COLD_AIR_CONSUMED_PER_CYCLE, coldAirIntake.getFluidAmount());
-        FluidStack drained = coldAirIntake.drain(amount, IFluidHandler.FluidAction.EXECUTE);
-        if (!drained.isEmpty()) {
-            neighbor.receiveColdAirPush(drained.getAmount());
-        }
-    }
-
-    private void pushHotAirTo(BlockPos neighborPos, Direction facing) {
-        if (!isChainNeighbor(neighborPos, facing) || !(level.getBlockEntity(neighborPos) instanceof AirconVenterBlockEntity neighbor)) {
+        ClimateRoom room = climateRoom();
+        if (room == null) {
             return;
         }
-        int amount = Math.min(HOT_AIR_PRODUCED_PER_CYCLE, hotAirOutput.getFluidAmount());
-        FluidStack drained = hotAirOutput.drain(amount, IFluidHandler.FluidAction.EXECUTE);
-        if (!drained.isEmpty()) {
-            neighbor.receiveHotAirPush(drained.getAmount());
+        RoomDemand.Plan plan = RoomDemand.plan(room, thermostatC, room.temperatureC(), false, level.getGameTime());
+        meterOutsideHU = plan.outsidePerVenter();
+        meterAirHU = plan.airPerVenter();
+        meterUntil = thermostatUntil;
+        meterFromThermostat = false;
+    }
+
+    // --- Computers: a damper limit, and opening / closing by hand ---
+
+    /** At most this open (0..1), set by a computer through a thermostat; NaN = no limit. Saved. */
+    private float remoteLimit = Float.NaN;
+
+    public float getRemoteLimit() {
+        return remoteLimit;
+    }
+
+    /** A computer's damper limit, 0..1, or NaN to hand control back. */
+    public void setRemoteLimit(float limit) {
+        remoteLimit = Float.isNaN(limit) ? Float.NaN : Mth.clamp(limit, 0f, 1f);
+        setChanged();
+    }
+
+    /** Shuts or opens the venter (as an empty-hand click does). */
+    public void setClosed(boolean closed) {
+        BlockState state = getBlockState();
+        if (level != null && !level.isClientSide && state.hasProperty(CIOProperties.VENTER_CLOSED)
+                && state.getValue(CIOProperties.VENTER_CLOSED) != closed) {
+            level.setBlockAndUpdate(worldPosition, state.setValue(CIOProperties.VENTER_CLOSED, closed));
         }
     }
 
-    /** Called by an assembled EAST neighbor's own tick (its "west push") — see {@link #pushColdAirTo}. */
-    void receiveColdAirPush(int mb) {
-        if (mb > 0) {
-            coldAirIntake.fill(new FluidStack(CIOFluids.COLD_AIR_STILL.get(), mb), IFluidHandler.FluidAction.EXECUTE);
+    /** What the venter is blowing: "cold", "hot", "steam" or "none". */
+    public String airKind() {
+        if (steamActivity > ACTIVITY_EPSILON) {
+            return "steam";
         }
+        if (hotActivity > ACTIVITY_EPSILON) {
+            return "hot";
+        }
+        return activity > ACTIVITY_EPSILON ? "cold" : "none";
     }
 
-    /** Called by an assembled WEST neighbor's own tick (its "east push") — see {@link #pushHotAirTo}. */
-    void receiveHotAirPush(int mb) {
-        if (mb > 0) {
-            hotAirOutput.fill(new FluidStack(CIOFluids.HOT_AIR_STILL.get(), mb), IFluidHandler.FluidAction.EXECUTE);
-        }
+    // --- Ventilation: outside air for free when it moves the room toward the setting ---
+
+    private double ventilationHU;
+    private boolean ventilatingSynced;
+
+    public boolean isVentilating() {
+        return Math.abs(ventilationHU) > 0.05;
     }
 
-    /** How often (in ticks) the "trapped room" flood-fill is recomputed — matches RadiatorValveNorthBlockEntity's own Steam Hearth cadence. */
-    private static final int ROOM_RECOMPUTE_INTERVAL_TICKS = 100;
-    /** Same cap as the Steam Hearth — matches real Cold Sweat's own default {@code hearth_max_volume}. */
-    private static final int ROOM_MAX_SIZE = 1000;
-    /** Cube (Chebyshev) distance beyond which the room never extends. */
-    private static final int ROOM_MAX_RANGE = 20;
-    /** Matches Cold Sweat's own Hearth cadence for re-applying its mob effect to everyone still inside. */
-    private static final int CHILL_APPLY_INTERVAL_TICKS = 20;
-    /** Reapplied every {@link #CHILL_APPLY_INTERVAL_TICKS}, so this only needs to outlast one interval — once the venter stops reapplying (clogged, or activity drops to 0), the effect simply expires within this window on its own, matching "if the venter is no longer working, the effect vanishes." */
-    private static final int CHILL_DURATION_TICKS = 60;
-    /** Standing this close to the venter always counts, even outside the flood-filled room (e.g. right at its BOTTOM vent). */
-    private static final double NEAR_VENTER_RADIUS = 3.0;
-    /** Below this {@link #activity}, the venter isn't meaningfully "working" for Hearth purposes — matches the same gate #tick already uses for hum/particles. */
+    /** Outside air let in, HU/t signed: exactly the metered amount, while open (see {@link RoomDemand}). */
+    private double ventilationHU(@Nullable ClimateRoom room) {
+        if (room == null || !metered() || !canMeter() || Double.isNaN(room.naturalC())) {
+            return 0.0;
+        }
+        return meterOutsideHU;
+    }
+
+    /** Called by every HVAC line whose supply pipes reach this venter, each second. */
+    public void rememberMotor(BlockPos motor, long gameTime) {
+        motors.put(motor.immutable(), gameTime + THERMOSTAT_HOLD_TICKS);
+    }
+
+    /** The lead motors of the HVAC units whose supply pipes reach this venter, and until when each claim holds. */
+    private final Map<BlockPos, Long> motors = new HashMap<>();
+    private long thermostatControlledUntil;
+    private boolean thermostatControlled;
+
+    /** The lead motor of the line feeding this venter (within the last few seconds), else null. Server side. */
+    @Nullable
+    public BlockPos feedingMotor() {
+        List<BlockPos> all = feedingMotors();
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /** Every unit feeding this venter right now (several units may share one supply network). Server side. */
+    public List<BlockPos> feedingMotors() {
+        if (level == null || motors.isEmpty()) {
+            return List.of();
+        }
+        long now = level.getGameTime();
+        motors.values().removeIf(until -> until <= now);
+        return List.copyOf(motors.keySet());
+    }
+
+    public void markThermostat(long until) {
+        thermostatControlledUntil = until;
+    }
+
+    public boolean isThermostatControlled() {
+        return thermostatControlled;
+    }
+
+    /**
+     * Metered (a thermostat, or the unit's AUTO): opens exactly as far as the conditioned air this venter is asked for
+     * ({@link #meterAirHU} / {@link #DEMAND_PER_TICK}), and shuts when its room needs the other kind of air than its unit
+     * makes: then the room is left to the outside air and its own drift. Not metered (a unit on manual COOL / HEAT):
+     * wide open.
+     */
+    private void tickDamper() {
+        selfMeter();
+        float target = 1f;
+        if (metered()) {
+            boolean hot = airIsHot();
+            boolean wanted = hot ? meterAirHU > 0 : meterAirHU < 0;
+            target = wanted ? Mth.clamp((float) (Math.abs(meterAirHU) / DEMAND_PER_TICK), 0f, 1f) : 0f;
+        }
+        if (!Float.isNaN(remoteLimit)) {
+            target = Math.min(target, remoteLimit);
+        }
+        if (isClosed()) {
+            target = 0f;
+            damper = 0f;
+        }
+        damper += (target - damper) * DAMPER_SMOOTHING;
+    }
+
+    public float getDamper() {
+        return damper;
+    }
+
+    // --- Room heat budget (thermal/climate) ---
+
     private static final float WORKING_ACTIVITY_THRESHOLD = 0.01f;
-    /**
-     * How often (in ticks) {@link #currentDropC()} re-scans for a nearby
-     * motor's current Low/Mid/Max setting. Doesn't need to be instant —
-     * matches the general "settle within about a second" feel every other
-     * periodic scan in this feature already uses.
-     */
-    private static final int DROP_C_SCAN_INTERVAL_TICKS = 20;
-    /** How many chunks out to look for a motor whose setting should drive this venter's own cooling degree — same emergent, non-hardcoded "no stored link" approach {@code AirconMotorBottomBlockEntity#totalCooledRoomSize} already uses in the opposite direction. */
-    private static final int MOTOR_SCAN_CHUNK_RADIUS = 2;
-    /** Used when no motor is found within {@link #MOTOR_SCAN_CHUNK_RADIUS} chunks — a fair, non-extreme middle value (matches AirconMotorBottomBlockEntity's own Mid setting) rather than silently defaulting to either "barely cooling" or "always maximum". */
-    private static final float DEFAULT_DROP_C = 12f;
-    /** Used when no motor is found — matches {@link #DEFAULT_DROP_C}'s own "fair Mid-like middle" reasoning, same value as {@code AirconMotorBottomBlockEntity}'s own Mid entry in {@code SETTING_HUM_FRACTION}. */
-    private static final float DEFAULT_SETTING_FRACTION = 0.5f;
-    /** Cold sinks — the cooled room never extends more than this many blocks ABOVE the venter's own Y (no cap going down at all), the deliberate opposite of the Steam Hearth's "never below the radiator's own floor" rule. Tightened from 10 to 2, then to 0 per user feedback — cold air sinks, so the room is the venter's own layer and everything below it, nothing above. */
-    private static final int MAX_RISE_ABOVE_VENTER = 0;
 
-    private float cachedDropC = DEFAULT_DROP_C;
-    private float cachedSettingFraction = DEFAULT_SETTING_FRACTION;
-    private long dropCComputedAtTick = -DROP_C_SCAN_INTERVAL_TICKS;
+    private Set<BlockPos> roomCells = Set.of();
+    private RoomReadout readout = RoomReadout.NONE;
+
+    private boolean isWorking() {
+        return !clogged && !isClosed() && (activity > WORKING_ACTIVITY_THRESHOLD || hotActivity > WORKING_ACTIVITY_THRESHOLD);
+    }
+
+    /** HU/t of cooling right now: every mB of cold air the venter takes in (smoothed) is 1 HU out of the room. */
+    public double coolingHU() {
+        return clogged || isClosed() ? 0.0 : activity * DEMAND_PER_TICK;
+    }
+
+    /** HU/t of heating right now: hot air that has reached the room, plus steam vented. */
+    public double heatingHU() {
+        return clogged || isClosed() ? 0.0 : heatDelivered + steamActivity * STEAM_VENTED_PER_TICK;
+    }
+
+    @Override
+    public List<BlockPos> climateSeeds() {
+        BlockPos front = worldPosition.relative(ventSide());
+        if (level != null && !clogged && level.isLoaded(front)) {
+            return List.of(worldPosition, front);
+        }
+        return List.of(worldPosition);
+    }
+
+    @Override
+    public BlockPos climateAnchor() {
+        return worldPosition;
+    }
 
     /**
-     * How often (in ticks) {@link #tickWaterFreeze} scans the room for water
-     * to progress toward ice — deliberately much shorter than
-     * {@link #ROOM_RECOMPUTE_INTERVAL_TICKS} (the room's own shape barely
-     * changes tick to tick, but "-25°C onwards means near-instant freezing"
-     * needs a genuinely short response time, not one gated behind a 5s
-     * structural recompute). Reuses the existing {@link #roomCache} between
-     * its own recomputes — this only re-checks fluid state at already-known
-     * room positions, not a fresh flood-fill.
+     * Only the outlet cell spreads the room: the venter's own block (its back, its sides, the face opposite its outlet)
+     * seals like the wall or ceiling it is set into, so the pipe space behind it never joins the room. With no outlet
+     * cell (clogged, unloaded) the block itself spreads, or the room would be empty.
      */
+    @Override
+    public boolean climateSeedSpreads(BlockPos seed) {
+        return !seed.equals(worldPosition) || climateSeeds().size() < 2;
+    }
+
+    @Override
+    public double surfaceOffsetC(BlockPos pos) {
+        if (isRemoved() || clogged || isClosed()) {
+            return 0.0;
+        }
+        double net = steamActivity + hotActivity - activity;
+        if (Math.abs(net) < 0.01) {
+            return 0.0;
+        }
+        double distance = Vec3.atCenterOf(pos).distanceTo(Vec3.atCenterOf(worldPosition));
+        if (distance >= ClimateBalance.SURFACE_RADIUS) {
+            return 0.0;
+        }
+        return ClimateBalance.SURFACE_MAX_C * Mth.clamp(net, -1.0, 1.0) * (1.0 - distance / ClimateBalance.SURFACE_RADIUS);
+    }
+
+    /** Client: the share of Create's air-flow particles this venter's grille shows (its zone thermostat's EFFECTS tab). */
+    public float airFlowParticleShare() {
+        return particles.venters;
+    }
+
+    @Nullable
+    public ClimateRoom climateRoom() {
+        return level == null ? null : RoomClimates.roomOf(level, this);
+    }
+
+    private void tickRoom(ServerLevel serverLevel) {
+        ventilationHU = ventilationHU(climateRoom());
+        ClimateRoom room = RoomClimates.report(serverLevel, this, heatingHU() - coolingHU() + ventilationHU);
+        roomCells = room.cells();
+        if (serverLevel.getGameTime() % ClimateBalance.STEP_TICKS == 0) {
+            readout = RoomReadout.of(room);
+        }
+        if (TemperatureMods.present()) {
+            tickWaterFreeze(serverLevel, room);
+        }
+    }
+
+    // --- Water freezing: the cooling mirror of the radiators' RoomMelt ---
+
     private static final int FREEZE_SCAN_INTERVAL_TICKS = 5;
-    /** Real seconds of continuous sub-0°C exposure a water source needs right at (just below) 0°C — "10-ish seconds of exposure" per the design request. */
     private static final double FREEZE_SECONDS_AT_ZERO_C = 10.0;
-    /** Real seconds required at {@link #FREEZE_COLDEST_C} and colder — "near-instant" without being a literal same-tick snap. */
     private static final double FREEZE_SECONDS_AT_MIN = 0.5;
-    /** °C at/below which freezing is already at its fastest ({@link #FREEZE_SECONDS_AT_MIN}) — matches "-25°C onwards" from the design request exactly. */
     private static final double FREEZE_COLDEST_C = -25.0;
 
-    /** Accumulated exposure ticks per water-source position currently mid-freeze — see {@link #tickWaterFreeze}. Positions are pruned the instant they stop being a water source (removed by hand, already frozen, room reshaped) or the room warms back to/above 0°C. */
     private final Map<BlockPos, Integer> freezeExposureTicks = new HashMap<>();
     private long freezeScanComputedAtTick = -FREEZE_SCAN_INTERVAL_TICKS;
 
-    /**
-     * @return how many ticks of continuous sub-0°C exposure a water source
-     * needs at {@code roomC} before turning to ice — {@link #FREEZE_SECONDS_AT_ZERO_C}
-     * right at 0°C, scaling linearly down to {@link #FREEZE_SECONDS_AT_MIN}
-     * by {@link #FREEZE_COLDEST_C} and colder. {@code roomC >= 0} never
-     * freezes at all (returns {@link Integer#MAX_VALUE}).
-     */
     private static int freezeRequiredTicks(double roomC) {
-        if (roomC >= 0.0) {
+        if (!(roomC < 0.0)) {
             return Integer.MAX_VALUE;
         }
         double coldness = Mth.clamp((float) (roomC / FREEZE_COLDEST_C), 0f, 1f);
-        double requiredSeconds = FREEZE_SECONDS_AT_ZERO_C
-                - coldness * (FREEZE_SECONDS_AT_ZERO_C - FREEZE_SECONDS_AT_MIN);
+        double requiredSeconds = FREEZE_SECONDS_AT_ZERO_C - coldness * (FREEZE_SECONDS_AT_ZERO_C - FREEZE_SECONDS_AT_MIN);
         return Math.max(1, (int) Math.round(requiredSeconds * 20.0));
     }
 
-    /**
-     * Turns water source blocks in {@link #roomCache} to ice once they've
-     * accumulated enough sub-0°C exposure (see {@link #freezeRequiredTicks}).
-     * Reuses the room shape as-is between its own {@link #ROOM_RECOMPUTE_INTERVAL_TICKS}
-     * recomputes — this only re-checks each cached position's CURRENT fluid
-     * state, so a position that already froze (or was drained/filled by a
-     * player) is picked up on this method's own next pass, not stale until
-     * the next structural flood-fill. Called from {@link #tickHearthEffect},
-     * so it inherits that method's own {@link #isWorking()} gate — no
-     * separate check needed here.
-     */
-    private void tickWaterFreeze(ServerLevel serverLevel) {
+    private void tickWaterFreeze(ServerLevel serverLevel, ClimateRoom room) {
         long gameTime = serverLevel.getGameTime();
         if (gameTime - freezeScanComputedAtTick < FREEZE_SCAN_INTERVAL_TICKS) {
             return;
         }
-        int elapsedTicks = freezeScanComputedAtTick < 0 ? FREEZE_SCAN_INTERVAL_TICKS
-                : (int) (gameTime - freezeScanComputedAtTick);
+        int elapsedTicks = freezeScanComputedAtTick < 0 ? FREEZE_SCAN_INTERVAL_TICKS : (int) (gameTime - freezeScanComputedAtTick);
         freezeScanComputedAtTick = gameTime;
-
-        if (insideTempC >= 0.0 || roomCache.isEmpty()) {
-            if (!freezeExposureTicks.isEmpty()) {
-                freezeExposureTicks.clear();
-            }
+        int requiredTicks = freezeRequiredTicks(room.temperatureC());
+        if (requiredTicks == Integer.MAX_VALUE) {
+            freezeExposureTicks.clear();
             return;
         }
-        int requiredTicks = freezeRequiredTicks(insideTempC);
         Set<BlockPos> stillWater = new HashSet<>();
-        for (BlockPos pos : roomCache) {
+        for (BlockPos pos : room.waterSources()) {
             FluidState fluid = serverLevel.getFluidState(pos);
             if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) {
                 continue;
@@ -619,6 +1013,7 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
             int exposure = freezeExposureTicks.getOrDefault(pos, 0) + elapsedTicks;
             if (exposure >= requiredTicks) {
                 serverLevel.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
+                room.noteBlockChange();
             } else {
                 freezeExposureTicks.put(pos, exposure);
             }
@@ -626,371 +1021,20 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         freezeExposureTicks.keySet().retainAll(stillWater);
     }
 
-    /**
-     * @return how many °C this venter's own cooling counts as "full
-     * strength" right now — no longer a flat constant. Per the user's own
-     * redesign: the motor's Low/Mid/Max setting no longer throttles HOW MUCH
-     * cold_air it produces (that's now a flat rate regardless of setting,
-     * specifically so a venter's own buffer never runs dry and the room's
-     * temperature stops "bouncing" from starvation) — instead the setting
-     * now determines HOW COLD that cold_air effectively is once a venter
-     * processes it. Looked up from a nearby {@link AirconMotorBottomInfo}'s
-     * own {@code getSettingDropC()} — checked via that interface, not either
-     * concrete bottom class, so a Power Grid AND an Electro Energetics motor
-     * both drive this identically (see {@link AirconMotorBottomInfo}'s own
-     * doc) — same "no stored link, just scan nearby chunks" approach used
-     * throughout this feature, cached and refreshed only every
-     * {@link #DROP_C_SCAN_INTERVAL_TICKS}. Falls back to {@link #DEFAULT_DROP_C}
-     * if no motor is found nearby at all, rather than silently cooling not
-     * at all.
-     */
-    private float currentDropC() {
-        if (level == null) {
-            return cachedDropC;
-        }
-        long gameTime = level.getGameTime();
-        if (gameTime - dropCComputedAtTick < DROP_C_SCAN_INTERVAL_TICKS) {
-            return cachedDropC;
-        }
-        dropCComputedAtTick = gameTime;
-        ChunkPos centerChunk = new ChunkPos(worldPosition);
-        for (int x = -MOTOR_SCAN_CHUNK_RADIUS; x <= MOTOR_SCAN_CHUNK_RADIUS; x++) {
-            for (int z = -MOTOR_SCAN_CHUNK_RADIUS; z <= MOTOR_SCAN_CHUNK_RADIUS; z++) {
-                int chunkX = centerChunk.x + x;
-                int chunkZ = centerChunk.z + z;
-                if (!level.hasChunk(chunkX, chunkZ)) {
-                    continue;
-                }
-                ChunkAccess chunk = level.getChunk(chunkX, chunkZ);
-                for (BlockPos bePos : chunk.getBlockEntitiesPos()) {
-                    if (chunk.getBlockEntity(bePos) instanceof AirconMotorBottomInfo motor) {
-                        cachedDropC = motor.getSettingDropC();
-                        cachedSettingFraction = motor.getSettingIntensityFraction();
-                        return cachedDropC;
-                    }
-                }
-            }
-        }
-        cachedDropC = DEFAULT_DROP_C;
-        cachedSettingFraction = DEFAULT_SETTING_FRACTION;
-        return cachedDropC;
-    }
-
-    /**
-     * @return the nearby motor's own {@code getSettingIntensityFraction()}
-     * (Off=0, Low=0.25, Mid=0.5, Max=1) — refreshed on the exact same cadence
-     * and by the exact same scan as {@link #currentDropC()} (calling this
-     * first as a side effect, rather than re-scanning independently), used
-     * to scale {@link #tickExtraParticles}'s own particle speed so Low/Mid/
-     * Max visibly changes how hard the vent appears to be blowing, not just
-     * how cold the room ends up.
-     */
-    private float currentSettingFraction() {
-        currentDropC();
-        return cachedSettingFraction;
-    }
-
-    /** Cached "trapped room" set — see {@link #tickHearthEffect}. Empty until first computed. Seeded from just this one block — unlike the Steam Hearth's multi-segment run, a venter chain is at most 5 adjacent blocks, well within reach of a single flood-fill seed. */
-    private Set<BlockPos> roomCache = Set.of();
-    private long roomCacheComputedAtTick = -ROOM_RECOMPUTE_INTERVAL_TICKS;
-    /** This tick's cooling delta, in Cold Sweat's own "MC" temperature unit (always &lt;= 0) — see {@link #tickHearthEffect} for how it's derived and {@code AirconClimateAmbientTempMixin} for where it's summed with every other nearby source. 0 by default (never read while {@link #isWorking()} is false, which gates every reader). */
-    private double coolingOffsetMc = 0.0;
-    /** A point just past the room's own boundary — see {@link #computeRoom}'s own doc for how it's picked. Null if no rejected boundary cell was found at all. */
-    @Nullable
-    private BlockPos outsideReferencePos = null;
-    /** This tick's real interior/exterior readings (°C), refreshed on the same cadence as {@link #roomCache} — see {@link RoomClimateComparison}. NaN until first computed. */
-    private double insideTempC = Double.NaN;
-    private double outsideTempC = Double.NaN;
-
-    /** @return whether this venter is currently doing real work — gates both the Hearth-style cooling below and {@link #isCoolingAt}. */
-    private boolean isWorking() {
-        return !clogged && activity > WORKING_ACTIVITY_THRESHOLD;
-    }
-
-    /**
-     * The cooling mirror of {@code RadiatorValveNorthBlockEntity#tickHearthEffect}
-     * — same flood-fill-through-open-space "trapped room" mechanic (heat/cold
-     * stays trapped by walls, escapes through any opening to the sky), same
-     * periodic recompute, same real Cold Sweat mob effect applied directly to
-     * every entity found inside (see {@link ColdSweatChillEffect}) rather than
-     * a plain distance-based {@code BlockTemp} radius — genuinely "refrigerates
-     * the player" the way the real Hearth warms one, just negated. Only
-     * reachable at all while {@link #isWorking()} (checked by the caller too,
-     * redundantly, on purpose — this method is also the one place the
-     * per-tick reapplication actually happens).
-     */
-    private void tickHearthEffect(ServerLevel serverLevel) {
-        if (!isWorking()) {
-            return;
-        }
-        long gameTime = serverLevel.getGameTime();
-        if (gameTime - roomCacheComputedAtTick >= ROOM_RECOMPUTE_INTERVAL_TICKS) {
-            roomCache = computeRoom(serverLevel);
-            roomCacheComputedAtTick = gameTime;
-            // Same cadence as the room itself — Cold Sweat's own
-            // getRoughTemperatureAt is already internally cached (~10s), so
-            // there's no benefit to re-sampling more often than the room
-            // shape itself gets re-walked. Only meaningful once Cold Sweat
-            // is present (this whole method is only ever called from #tick
-            // behind that same check).
-            insideTempC = ColdSweatWorldTemp.getWorldTemperatureC(serverLevel, worldPosition);
-            outsideTempC = outsideReferencePos != null
-                    ? ColdSweatWorldTemp.getWorldTemperatureC(serverLevel, outsideReferencePos)
-                    : insideTempC;
-        }
-        // A pure SUBTRACTIVE delta, not a computed absolute target: "at Low
-        // it drops the current world temperature by 6°C" is applied as -6°C
-        // on top of whatever the ambient reading already is at the moment
-        // AirconClimateAmbientTempMixin runs. This matters once a radiator
-        // and a venter can ever overlap the same position — two independent,
-        // order-independent deltas (this one negative, the radiator's
-        // positive) compose additively into one real number instead of one
-        // flatly overwriting whatever the other already wrote. See
-        // AirconClimateAmbientTempMixin's own doc.
-        // ColdSweatWorldTemp.celsiusToMc (not a direct Temperature.convert
-        // call here) — this class loads unconditionally regardless of Cold
-        // Sweat being installed, so it can never reference a Cold-Sweat-only
-        // type directly; see that class's own doc for the isolation
-        // reasoning. Harmless to compute even without Cold Sweat present —
-        // nothing reads coolingOffsetMc unless a Cold-Sweat-only mixin asks.
-        // (C<->MC conversion has no additive offset — see celsiusToMc's own
-        // doc — so calling it on a plain delta is exactly correct, not an
-        // approximation.)
-        // <p>
-        // Deliberately NOT scaled by `activity` anymore (fixed 2026-09-21,
-        // a real reported bug: "Low/Mid settings show zero temperature
-        // change, only Max works"). Root cause: `activity` reflects REAL
-        // pipe throughput, which can genuinely sit well below 1.0 even with
-        // ample production, if the actual pump/pipe setup can't quite
-        // deliver a full 25 mB/t to this exact venter. At Max's 24°C, even
-        // a suppressed activity (say 0.15) still clears
-        // RoomClimateComparison's fixed 2°C minimum gap (24 x 0.15 = 3.6°C)
-        // — but the SAME suppression on Low's 6°C (6 x 0.15 = 0.9°C) or
-        // Mid's 12°C (1.8°C) falls under that same fixed threshold, making
-        // weaker settings silently invisible for a reason that has nothing
-        // to do with the setting itself. Matches
-        // RadiatorValveNorthBlockEntity's own precedent — its own tier-based
-        // °C add is likewise NOT scaled by heatFraction, just gated by
-        // isWorking() — once a venter is genuinely working at all, it
-        // delivers its full rated setting, the same way a real AC compressor
-        // that's cycling delivers its set temperature rather than a
-        // fraction of it proportional to how saturated the refrigerant line
-        // happens to be.
-        coolingOffsetMc = ColdSweatWorldTemp.celsiusToMc(-(double) currentDropC());
-
-        // Genuinely below 0°C, not just "colder than outside" — a real
-        // freezing effect on the room's own water, independent of the
-        // MIN_DELTA_C/chillLivable-style comparisons below (those gate the
-        // player-felt chill status; this is a real physical consequence of
-        // the room's own absolute temperature).
-        tickWaterFreeze(serverLevel);
-
-        tickRoomAirParticles(serverLevel);
-        if (gameTime % CHILL_APPLY_INTERVAL_TICKS != 0) {
-            return;
-        }
-        // "A venter cooling an already-scorching desert room down a few
-        // degrees shouldn't grant a chill effect if it's still 35°C" — see
-        // RoomClimateComparison's own doc — still true, but this is now ONLY
-        // consulted for the cosmetic status icon below (showStatusIcon), not
-        // for whether the real temperature change happens at all. Gating the
-        // real change itself here was the actual bug (see ColdSweatChillEffect's
-        // own doc, "third fix"): the SimpleTempModifier this call ends up
-        // adding is the ONLY thing that ever touches a player's own felt/HUD
-        // temperature (Cold Sweat's position-ambient cache, patched by
-        // AirconClimateAmbientTempMixin, is a completely separate system that
-        // Cold Sweat's own per-player trait computation never reads) — so
-        // skipping this call at Low/Mid in a room that hadn't reached the
-        // "comfortable" band yet meant the player's own number never moved,
-        // not just that it didn't also feel refreshing.
-        boolean livable = RoomClimateComparison.chillLivable(insideTempC, outsideTempC);
-        // The REAL delta (already computed above, negative), not an
-        // abstract tier number — see ColdSweatChillEffect's own doc for why
-        // this replaced an abstract amplifier. Applied to every entity found
-        // (players AND mobs alike, whichever happen to currently be in the
-        // room) — Cold Sweat stores each entity's own modifier on that
-        // entity's own capability (confirmed by reading its real
-        // EntityTempManager source), so this is already correct with any
-        // number of concurrent players: each one gets their own independent
-        // modifier from their own presence in the room, nothing shared or
-        // keyed globally.
-        AABB searchArea = new AABB(worldPosition).inflate(ROOM_MAX_RANGE);
-        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, searchArea)) {
-            boolean nearVenter = entity.position().closerThan(Vec3.atCenterOf(worldPosition), NEAR_VENTER_RADIUS);
-            boolean inRoom = roomCache.contains(entity.blockPosition()) || roomCache.contains(entity.blockPosition().above());
-            if (nearVenter || inRoom) {
-                ColdSweatChillEffect.apply(entity, coolingOffsetMc, CHILL_DURATION_TICKS, livable);
-            }
-        }
-    }
-
-    /**
-     * @return whether {@code pos} is inside this venter's currently-cooled
-     * room right now — used by {@code AirconClimateAmbientTempMixin} to
-     * decide whether {@link #getCoolingOffsetMc} should contribute to that
-     * position's combined delta at all.
-     */
-    public boolean isCoolingAt(BlockPos pos) {
-        if (!isWorking()) {
-            return false;
-        }
-        boolean nearVenter = pos.closerThan(worldPosition, NEAR_VENTER_RADIUS);
-        boolean inRoom = roomCache.contains(pos) || roomCache.contains(pos.above());
-        return nearVenter || inRoom;
-    }
-
-    /**
-     * @return the (always &lt;= 0) ambient-temperature delta, in Cold
-     * Sweat's "MC" unit, this venter currently subtracts at {@code pos} —
-     * 0 if {@link #isCoolingAt} is false. Deliberately a pure additive
-     * delta, not an absolute target — see {@link #tickHearthEffect}'s own
-     * doc for why, and {@code AirconClimateAmbientTempMixin} for where every
-     * nearby venter's and radiator's own delta gets summed into one real,
-     * order-independent result.
-     */
-    public double getCoolingOffsetMc(BlockPos pos) {
-        return isCoolingAt(pos) ? coolingOffsetMc : 0.0;
-    }
-
-    /**
-     * @return how many blocks this venter is currently cooling (0 while not
-     * working) — fed into {@code AirconMotorBottomBlockEntity}'s own wattage
-     * formula ("even more wattage depending on how many blocks are being
-     * cooled"), same nearby-scan approach that class already uses, not a
-     * stored link.
-     */
     public int getCooledRoomSize() {
-        return isWorking() ? roomCache.size() : 0;
+        return isWorking() ? readout.airBlocks() : 0;
     }
 
-    /**
-     * Same ambient particle drift as the Steam Hearth's own trapped room (see
-     * {@code RadiatorValveNorthBlockEntity#tickHearthAirParticles}), just the
-     * real {@code cold_air} particle instead of {@code warm_air} — makes the
-     * whole cooled room read as cold, not just wherever the player happens to
-     * be standing.
-     */
-    private void tickRoomAirParticles(ServerLevel serverLevel) {
-        if (roomCache.isEmpty()) {
-            return;
-        }
-        RoomClimateComparison.RoomParticle particle = RoomClimateComparison.particleFor(insideTempC, outsideTempC);
-        if (particle == RoomClimateComparison.RoomParticle.NONE) {
-            return;
-        }
-        int count = Math.max(1, roomCache.size() / 100);
-        List<BlockPos> cells = new ArrayList<>(roomCache);
-        for (int i = 0; i < count; i++) {
-            BlockPos pos = cells.get(serverLevel.random.nextInt(cells.size()));
-            double x = pos.getX() + serverLevel.random.nextDouble();
-            double y = pos.getY() + serverLevel.random.nextDouble();
-            double z = pos.getZ() + serverLevel.random.nextDouble();
-            double xMotion = serverLevel.random.nextDouble() / 20 - 0.025;
-            double zMotion = serverLevel.random.nextDouble() / 20 - 0.025;
-            if (particle == RoomClimateComparison.RoomParticle.COLD) {
-                ColdSweatChillEffect.spawnAirParticle(serverLevel, x, y, z, xMotion, zMotion);
-            } else {
-                ColdSweatWarmthEffect.spawnAirParticle(serverLevel, x, y, z, xMotion, zMotion);
-            }
-        }
-    }
-
-    /**
-     * Breadth-first flood-fill through open, passable, non-sky-exposed space
-     * — see {@code RadiatorValveNorthBlockEntity#computeRoom}, this is the
-     * same algorithm, seeded from just this block. Cold sinks: never expands
-     * above {@code worldPosition.getY() + MAX_RISE_ABOVE_VENTER} (no cap
-     * downward at all) — the deliberate opposite of the Steam Hearth's own
-     * "never below the radiator's floor" rule, so a ground-floor venter
-     * cools its own floor (and everything below, in a multi-story build)
-     * without reaching any higher than the venter itself, while a top-floor venter
-     * reaches every floor beneath it with no limit.
-     * <p>
-     * Also picks {@link #outsideReferencePos} as a side effect — see
-     * {@code RadiatorValveNorthBlockEntity#computeRoom}'s own doc for the
-     * exact mechanism (every cell the BFS rejects right at the boundary is
-     * recorded for free, one is picked at random, and the reference point is
-     * 5 more blocks further in that same outward direction).
-     */
-    private Set<BlockPos> computeRoom(ServerLevel serverLevel) {
-        Set<BlockPos> room = new HashSet<>();
-        Deque<BlockPos> frontier = new ArrayDeque<>();
-        List<BoundaryStep> boundarySteps = new ArrayList<>();
-        room.add(worldPosition);
-        frontier.add(worldPosition);
-        int ceilingY = worldPosition.getY() + MAX_RISE_ABOVE_VENTER;
-
-        while (!frontier.isEmpty() && room.size() < ROOM_MAX_SIZE) {
-            BlockPos current = frontier.poll();
-            for (Direction direction : Direction.values()) {
-                BlockPos next = current.relative(direction);
-                if (room.contains(next)) {
-                    continue;
-                }
-                if (!withinRoomRange(next) || next.getY() > ceilingY) {
-                    boundarySteps.add(new BoundaryStep(next, direction));
-                    continue;
-                }
-                BlockState state = serverLevel.getBlockState(next);
-                if (state.canOcclude() && !state.isAir()) {
-                    boundarySteps.add(new BoundaryStep(next, direction));
-                    continue;
-                }
-                if (serverLevel.canSeeSky(next)) {
-                    boundarySteps.add(new BoundaryStep(next, direction));
-                    continue;
-                }
-                room.add(next);
-                frontier.add(next);
-            }
-        }
-
-        outsideReferencePos = boundarySteps.isEmpty() ? null
-                : boundarySteps.get(serverLevel.random.nextInt(boundarySteps.size())).outward(OUTSIDE_REFERENCE_DISTANCE);
-        return room;
-    }
-
-    /** How far past a rejected boundary cell {@link #outsideReferencePos} sits — "5 blocks outside the limits" per the design conversation. */
-    private static final int OUTSIDE_REFERENCE_DISTANCE = 5;
-
-    /** A boundary cell the flood-fill rejected, plus the direction it was reached from — see {@link #computeRoom}'s own doc. */
-    private record BoundaryStep(BlockPos pos, Direction direction) {
-        BlockPos outward(int extraDistance) {
-            return pos.relative(direction, extraDistance);
-        }
-    }
-
-    private boolean withinRoomRange(BlockPos pos) {
-        int dx = Math.abs(pos.getX() - worldPosition.getX());
-        int dy = Math.abs(pos.getY() - worldPosition.getY());
-        int dz = Math.abs(pos.getZ() - worldPosition.getZ());
-        return Math.max(dx, Math.max(dy, dz)) <= ROOM_MAX_RANGE;
+    public double getOutsideTempC() {
+        ClimateRoom room = climateRoom();
+        return room != null ? room.naturalC() : Double.NaN;
     }
 
     public boolean isClogged() {
         return clogged;
     }
 
-    @Nullable
-    public IFluidHandler getFluidHandler(@Nullable Direction side) {
-        if (side == null) {
-            return null;
-        }
-        BlockState state = getBlockState();
-        if (!(state.getBlock() instanceof AirconVenterBlock)) {
-            return null;
-        }
-        Direction facing = state.getValue(AirconVenterBlock.FACING);
-        if (side == AirconVenterBlock.rotate(Direction.EAST, facing)) {
-            return eastFace;
-        }
-        if (side == AirconVenterBlock.rotate(Direction.WEST, facing)) {
-            return hotAirOutput;
-        }
-        return null;
-    }
-
-    // --- IAirCurrentSource — the BOTTOM face is always the vent, regardless of this block's own horizontal FACING. ---
+    // --- IAirCurrentSource: blows out of the vent face ---
 
     @Override
     @Nullable
@@ -1011,23 +1055,19 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
 
     @Override
     public float getSpeed() {
-        // Snapped to exactly 0 below the epsilon (see ACTIVITY_EPSILON's own
-        // doc) so Create's own native AirCurrent#tick stops spawning its own
-        // particles on the same timeline as this class's own hum/particles,
-        // instead of trailing for several extra seconds on a
-        // barely-nonzero activity value.
-        return activity <= ACTIVITY_EPSILON ? 0f : activity * MAX_FAN_SPEED;
+        float blowing = Math.max(activity, hotActivity);
+        return blowing <= ACTIVITY_EPSILON ? 0f : blowing * MAX_FAN_SPEED;
     }
 
     @Override
     public Direction getAirflowOriginSide() {
-        return Direction.DOWN;
+        return ventSide();
     }
 
     @Override
     @Nullable
     public Direction getAirFlowDirection() {
-        return getSpeed() > 0 ? Direction.DOWN : null;
+        return getSpeed() > 0 ? ventSide() : null;
     }
 
     @Override
@@ -1037,111 +1077,107 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        Lang.translate("thermal.ac_vent_venter")
-                .style(ChatFormatting.WHITE)
-                .forGoggles(tooltip);
-
+        ThermalTooltip.title(tooltip, "thermal.ac_vent_venter");
         boolean overLimit = chainLength > AirconVenterAssembly.MAX_CHAIN;
         boolean relaying = chainLength >= 2 && chainIndexFromWest < AirconVenterAssembly.MAX_CHAIN;
-        Lang.translate("thermal.chain")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(chainLength)
-                        .add(chainLength == 1 ? Lang.translate("thermal.working_alone")
-                                : overLimit ? Lang.translate("thermal.exceeds", AirconVenterAssembly.MAX_CHAIN) : Lang.translate("thermal.relaying"))
-                        .style(overLimit ? ChatFormatting.RED : chainLength >= 2 ? ChatFormatting.GREEN : ChatFormatting.GRAY))
-                .forGoggles(tooltip, 1);
-
         if (overLimit && !relaying) {
-            Lang.translate("thermal.warning")
-                    .style(ChatFormatting.RED)
-                    .add(Lang.translate("thermal.chain_too_long", AirconVenterAssembly.MAX_CHAIN)
-                            .style(ChatFormatting.RED))
-                    .forGoggles(tooltip, 1);
+            ThermalTooltip.problem(tooltip, "thermal.tip.vent.chain");
         }
-
-        Lang.translate("thermal.function")
-                .style(ChatFormatting.GRAY)
-                .add(Lang.translate("thermal.cold_air_in_hot_air_out_1_2").style(ChatFormatting.DARK_AQUA))
-                .forGoggles(tooltip, 1);
-
-        Lang.translate("thermal.clogged")
-                .style(ChatFormatting.GRAY)
-                .add(Lang.translate(clogged ? "thermal.yes_bottom_face_obstructed" : "thermal.no")
-                        .style(clogged ? ChatFormatting.RED : ChatFormatting.GREEN))
-                .forGoggles(tooltip, 1);
-
-        Lang.translate("thermal.activity")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(Math.round(activity * 100)).add(Lang.translate("unit.percent")).style(ChatFormatting.GREEN))
-                .forGoggles(tooltip, 1);
-
-        int totalColdDemand = COLD_AIR_CONSUMED_PER_CYCLE + VENTED_COLD_AIR_PER_CYCLE;
-        Lang.translate("thermal.cold_air_in")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(Math.round(totalColdDemand * activity))
-                        .add(Lang.translate("thermal.of_mb_t", totalColdDemand))
-                        .style(ChatFormatting.BLUE))
-                .forGoggles(tooltip, 1);
-        CreateLang.builder()
-                .add(Lang.translate("thermal.cold_split", COLD_AIR_CONSUMED_PER_CYCLE, VENTED_COLD_AIR_PER_CYCLE)
-                        .style(ChatFormatting.DARK_GRAY))
-                .forGoggles(tooltip, 1);
-        CreateLang.builder()
-                .add(CreateLang.number(coldAirIntake.getFluidAmount())
-                        .add(Lang.translate("thermal.of_mb_buffered", coldAirIntake.getCapacity()))
-                        .style(ChatFormatting.DARK_GRAY))
-                .forGoggles(tooltip, 1);
-
-        Lang.translate("thermal.hot_air_out")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(Math.round(HOT_AIR_PRODUCED_PER_CYCLE * activity))
-                        .add(Lang.translate("thermal.of_mb_t", HOT_AIR_PRODUCED_PER_CYCLE))
-                        .style(ChatFormatting.GOLD))
-                .forGoggles(tooltip, 1);
-        CreateLang.builder()
-                .add(CreateLang.number(hotAirOutput.getFluidAmount())
-                        .add(Lang.translate("thermal.of_mb_buffered", hotAirOutput.getCapacity()))
-                        .style(ChatFormatting.DARK_GRAY))
-                .forGoggles(tooltip, 1);
-
-        boolean receivingSupply = isReceivingColdAirSupply();
-        Lang.translate("thermal.cold_air_pipe")
-                .style(ChatFormatting.GRAY)
-                .add(Lang.translate(receivingSupply ? "thermal.delivering" : "thermal.nothing_recently_received")
-                        .style(receivingSupply ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY))
-                .forGoggles(tooltip, 1);
-
-        if (Mods.COLD_SWEAT.present()) {
-            Lang.translate("thermal.cooling_strength")
-                    .style(ChatFormatting.GRAY)
-                    .add(CreateLang.number(currentDropC()).add(Lang.translate("thermal.max_from_motor")).style(ChatFormatting.LIGHT_PURPLE))
-                    .forGoggles(tooltip, 1);
-            if (isWorking()) {
-                Lang.translate("thermal.cooling")
-                        .style(ChatFormatting.GRAY)
-                        .add(Lang.translate("thermal.n_blocks", getCooledRoomSize()).style(ChatFormatting.LIGHT_PURPLE))
-                        .forGoggles(tooltip, 1);
-            }
+        if (isClosed()) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermal.tip.vent.closed");
+            return true;
         }
-
+        if (clogged) {
+            ThermalTooltip.problem(tooltip, "thermal.tip.vent.blocked");
+        }
+        if (ventilatingSynced) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.COLD, "thermal.tip.vent.fresh");
+        } else if (hotActivity > 0.01f) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.WARM, hotActivity < 0.5f ? "thermal.tip.vent.warm_gentle" : "thermal.tip.vent.warm_strong");
+        } else if (activity > 0.01f) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.COLD, activity < 0.5f ? "thermal.tip.vent.gentle" : "thermal.tip.vent.strong");
+        } else if (!isReceivingSupply()) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.HINT, "thermal.tip.vent.no_air");
+        } else {
+            ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermal.tip.vent.resting");
+        }
+        if (steamActivity > 0.01f) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.WARM, "thermal.tip.vent.steam");
+        }
+        if (!isPlayerSneaking) {
+            ThermalTooltip.sneakHint(tooltip);
+            return true;
+        }
+        if (hotActivity > 0.01f && sinkingSynced) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.HINT, "thermal.tip.vent.sinking");
+        }
+        if (supplyFaceSyncedClient != null) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.HINT,
+                    supplyFaceSyncedClient == modelEast() ? "thermal.tip.vent.supply_this" : "thermal.tip.vent.supply_far");
+        }
+        if (damper < 0.99f) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.HINT, "thermal.tip.vent.damper");
+        }
+        if (thermostatControlled) {
+            ThermalTooltip.followingThermostat(tooltip);
+        }
+        readout.addGoggleLines(tooltip);
         return true;
     }
+
+    /** Client copies for the goggles. */
+    @Nullable
+    private Direction supplyFaceSyncedClient;
+    private boolean sinkingSynced;
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.put("ColdAirIntake", coldAirIntake.writeToNBT(registries, new CompoundTag()));
-        tag.put("HotAirOutput", hotAirOutput.writeToNBT(registries, new CompoundTag()));
+        tag.put("SupplyTank", supplyTank.writeToNBT(registries, new CompoundTag()));
+        tag.put("ReturnTank", returnTank.writeToNBT(registries, new CompoundTag()));
         tag.putBoolean("Clogged", clogged);
         tag.putFloat("Activity", activity);
+        tag.putFloat("HotActivity", hotActivity);
+        tag.putFloat("HeatDelivered", heatDelivered);
+        tag.put("SteamIntake", steamIntake.writeToNBT(registries, new CompoundTag()));
+        tag.putFloat("SteamActivity", steamActivity);
+        tag.putFloat("Damper", damper);
+        if (!Float.isNaN(remoteLimit)) {
+            tag.putFloat("RemoteLimit", remoteLimit);
+        }
+        tag.putBoolean("Ventilating", isVentilating());
+        tag.putBoolean("Thermostat", level != null && level.getGameTime() < thermostatControlledUntil);
+        if (clientPacket) {
+            Direction face = supplyFaceSynced;
+            tag.putByte("SupplyFace", (byte) (face == null ? -1 : face.get3DDataValue()));
+            tag.putBoolean("Sinking", heatStillSinking());
+            tag.putByte("Particles", (byte) particles.ordinal());
+            readout.write(tag);
+        }
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        coldAirIntake.readFromNBT(registries, tag.getCompound("ColdAirIntake"));
-        hotAirOutput.readFromNBT(registries, tag.getCompound("HotAirOutput"));
+        // Old venters kept their air as ColdAirIntake / HotAirOutput: that air is simply let go.
+        supplyTank.readFromNBT(registries, tag.getCompound("SupplyTank"));
+        returnTank.readFromNBT(registries, tag.getCompound("ReturnTank"));
         clogged = tag.getBoolean("Clogged");
         activity = tag.getFloat("Activity");
+        hotActivity = tag.getFloat("HotActivity");
+        heatDelivered = tag.getFloat("HeatDelivered");
+        steamIntake.readFromNBT(registries, tag.getCompound("SteamIntake"));
+        steamActivity = tag.getFloat("SteamActivity");
+        damper = tag.contains("Damper") ? tag.getFloat("Damper") : 1f;
+        remoteLimit = tag.contains("RemoteLimit") ? tag.getFloat("RemoteLimit") : Float.NaN;
+        thermostatControlled = tag.getBoolean("Thermostat");
+        ventilatingSynced = tag.getBoolean("Ventilating");
+        if (clientPacket) {
+            int face = tag.contains("SupplyFace") ? tag.getByte("SupplyFace") : -1;
+            supplyFaceSyncedClient = face < 0 ? null : Direction.from3DDataValue(face);
+            sinkingSynced = tag.getBoolean("Sinking");
+            particles = RoomParticles.byId(tag.getByte("Particles"));
+            readout = RoomReadout.read(tag);
+        }
     }
 }

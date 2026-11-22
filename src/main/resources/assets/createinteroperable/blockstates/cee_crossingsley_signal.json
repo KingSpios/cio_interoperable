@@ -1,0 +1,1096 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/body_lower_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_off_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_red_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_yellow_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "bottom": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/crossingsley/lens_lower_bottom_white_dim_right",
+    "y": 270
+   }
+  }
+ ]
+}

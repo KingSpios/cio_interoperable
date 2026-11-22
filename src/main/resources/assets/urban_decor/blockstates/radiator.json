@@ -1,0 +1,194 @@
+{
+  "variants": {
+    "facing=north,vertical=false,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_freezing",
+      "uvlock": false
+    },
+    "facing=north,vertical=false,heat_level=cold": {
+      "model": "urban_decor:block/radiator",
+      "uvlock": false
+    },
+    "facing=north,vertical=false,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_warm",
+      "uvlock": false
+    },
+    "facing=north,vertical=false,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_hot",
+      "uvlock": false
+    },
+    "facing=north,vertical=false,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_blazing",
+      "uvlock": false
+    },
+    "facing=north,vertical=true,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_freezing",
+      "uvlock": false
+    },
+    "facing=north,vertical=true,heat_level=cold": {
+      "model": "urban_decor:block/radiator_vertical",
+      "uvlock": false
+    },
+    "facing=north,vertical=true,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/vertical_warm",
+      "uvlock": false
+    },
+    "facing=north,vertical=true,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/vertical_hot",
+      "uvlock": false
+    },
+    "facing=north,vertical=true,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_blazing",
+      "uvlock": false
+    },
+    "facing=south,vertical=false,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_freezing",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=false,heat_level=cold": {
+      "model": "urban_decor:block/radiator",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=false,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_warm",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=false,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_hot",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=false,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_blazing",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=true,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_freezing",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=true,heat_level=cold": {
+      "model": "urban_decor:block/radiator_vertical",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=true,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/vertical_warm",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=true,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/vertical_hot",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=south,vertical=true,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_blazing",
+      "uvlock": false,
+      "y": 180
+    },
+    "facing=west,vertical=false,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_freezing",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=false,heat_level=cold": {
+      "model": "urban_decor:block/radiator",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=false,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_warm",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=false,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_hot",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=false,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_blazing",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=true,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_freezing",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=true,heat_level=cold": {
+      "model": "urban_decor:block/radiator_vertical",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=true,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/vertical_warm",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=true,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/vertical_hot",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=west,vertical=true,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_blazing",
+      "uvlock": false,
+      "y": 270
+    },
+    "facing=east,vertical=false,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_freezing",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=false,heat_level=cold": {
+      "model": "urban_decor:block/radiator",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=false,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_warm",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=false,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_hot",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=false,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/horizontal_blazing",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=true,heat_level=freezing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_freezing",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=true,heat_level=cold": {
+      "model": "urban_decor:block/radiator_vertical",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=true,heat_level=warm": {
+      "model": "createinteroperable:block/urban_radiator/vertical_warm",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=true,heat_level=hot": {
+      "model": "createinteroperable:block/urban_radiator/vertical_hot",
+      "uvlock": false,
+      "y": 90
+    },
+    "facing=east,vertical=true,heat_level=blazing": {
+      "model": "createinteroperable:block/urban_radiator/vertical_blazing",
+      "uvlock": false,
+      "y": 90
+    }
+  }
+}

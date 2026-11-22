@@ -1,0 +1,6 @@
+{
+  "providers": [
+    {"type": "ttf", "file": "createinteroperable:letterino/thin.ttf", "size": 24, "oversample": 4},
+    {"type": "reference", "id": "minecraft:default"}
+  ]
+}

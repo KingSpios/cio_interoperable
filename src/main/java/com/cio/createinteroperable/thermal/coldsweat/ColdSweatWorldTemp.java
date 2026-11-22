@@ -1,10 +1,24 @@
 package com.cio.createinteroperable.thermal.coldsweat;
 
 import com.cio.createinteroperable.compat.Mods;
+import com.momosoftworks.coldsweat.api.registry.BlockTempRegistry;
+import com.momosoftworks.coldsweat.api.temperature.modifier.BlockTempModifier;
+import com.momosoftworks.coldsweat.api.temperature.modifier.FrigidnessTempModifier;
+import com.momosoftworks.coldsweat.api.temperature.modifier.TempModifier;
+import com.momosoftworks.coldsweat.api.temperature.modifier.WarmthTempModifier;
 import com.momosoftworks.coldsweat.api.util.Temperature;
+import com.momosoftworks.coldsweat.common.block.HearthBottomBlock;
 import com.momosoftworks.coldsweat.util.world.WorldHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * The ONLY reference in this codebase to Cold Sweat's own real ambient-world-
@@ -105,5 +119,78 @@ public final class ColdSweatWorldTemp {
      */
     public static double celsiusToMc(double celsiusC) {
         return Temperature.convert(celsiusC, Temperature.Units.C, Temperature.Units.MC, true);
+    }
+
+    /**
+     * Cold Sweat's habitable world-temperature range as the player configured it ({@code ConfigSettings.MIN_TEMP} /
+     * {@code MAX_TEMP}, kept in MC units; checked with javap against 2.4.3.1), in degrees C: {@code {min, max}}.
+     * The Aircon Motor's default thermostat setting is picked inside it.
+     */
+    public static double[] habitableRangeC() {
+        double min = com.momosoftworks.coldsweat.config.ConfigSettings.MIN_TEMP.get();
+        double max = com.momosoftworks.coldsweat.config.ConfigSettings.MAX_TEMP.get();
+        return new double[] {
+                Temperature.convert(min, Temperature.Units.MC, Temperature.Units.C, true),
+                Temperature.convert(max, Temperature.Units.MC, Temperature.Units.C, true)};
+    }
+
+    // --- the room model's split reading, the same shape as LsoWorldTemp: outside vs block heat ---
+
+    /**
+     * Cold Sweat's world temperature at {@code pos} WITHOUT block heat or Hearth insulation, C: its own WORLD
+     * modifier chain (biome, time, altitude, weather, depth...) on its dummy player, minus every
+     * {@code BlockTempModifier} (additive with a clamp; checked in 2.4.3.1). Uncached, so never the 8-block
+     * segment cache's stale value. This is a room's {@code naturalC}: a radiator, furnace or Hearth in the room must
+     * not raise the "outside" the room's devices and thermostat measure against (that was a feedback loop).
+     */
+    public static double outsideTemperatureC(Level level, BlockPos pos) {
+        Player dummy = placedDummy(level, pos);
+        return Temperature.convert(Temperature.apply(0, dummy, Temperature.Trait.WORLD, outsideChain(dummy), true),
+                Temperature.Units.MC, Temperature.Units.C, true);
+    }
+
+    /**
+     * What Cold Sweat's block heat (furnaces, campfires, lava, ice...) and its real Hearth's insulation add at
+     * {@code pos}, C (negative near cold blocks). The expensive part (a block scan), so CIO samples it only when a
+     * room's heat sources change or on the slow natural refresh. Never added to an entity's offset: Cold Sweat
+     * already gives every entity its block heat by distance itself, as LSO does.
+     */
+    public static double blockInfluenceC(Level level, BlockPos pos) {
+        Player dummy = placedDummy(level, pos);
+        List<TempModifier> outside = outsideChain(dummy);
+        List<TempModifier> full = new ArrayList<>(Temperature.getModifiers(dummy, Temperature.Trait.WORLD));
+        WorldHelper.InsulationSnapshot insulation = WorldHelper.getInsulationAt(level, pos, 2);
+        if (insulation.cooling() > 0) {
+            full.add(new FrigidnessTempModifier(insulation.cooling()));
+        }
+        if (insulation.heating() > 0) {
+            full.add(new WarmthTempModifier(insulation.heating()));
+        }
+        double withBlocks = Temperature.apply(0, dummy, Temperature.Trait.WORLD, full, true);
+        double without = Temperature.apply(0, dummy, Temperature.Trait.WORLD, outside, true);
+        return Temperature.convert(withBlocks - without, Temperature.Units.MC, Temperature.Units.C, true);
+    }
+
+    /** A test for "Cold Sweat has block heat for this block, or it is a Hearth", remembering each state. Good for one room scan. */
+    public static Predicate<BlockState> newSourceProbe() {
+        Map<BlockState, Boolean> known = new IdentityHashMap<>();
+        return state -> known.computeIfAbsent(state,
+                s -> s.getBlock() instanceof HearthBottomBlock || !BlockTempRegistry.getBlockTempsFor(s).isEmpty());
+    }
+
+    private static Player placedDummy(Level level, BlockPos pos) {
+        Player dummy = WorldHelper.getDummyPlayer(level);
+        dummy.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        return dummy;
+    }
+
+    private static List<TempModifier> outsideChain(Player dummy) {
+        List<TempModifier> outside = new ArrayList<>();
+        for (TempModifier modifier : Temperature.getModifiers(dummy, Temperature.Trait.WORLD)) {
+            if (!(modifier instanceof BlockTempModifier)) {
+                outside.add(modifier);
+            }
+        }
+        return outside;
     }
 }

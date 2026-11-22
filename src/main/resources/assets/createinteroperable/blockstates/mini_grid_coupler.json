@@ -1,0 +1,216 @@
+{
+  "variants": {
+    "burnt=false,enabled=true,facing=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body"
+    },
+    "burnt=false,enabled=true,facing=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "y": 180
+    },
+    "burnt=false,enabled=true,facing=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "y": 90
+    },
+    "burnt=false,enabled=true,facing=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "y": -90
+    },
+    "burnt=false,enabled=true,facing=down,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": 90
+    },
+    "burnt=false,enabled=true,facing=down,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": 90,
+      "y": 90
+    },
+    "burnt=false,enabled=true,facing=down,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": 90,
+      "y": 180
+    },
+    "burnt=false,enabled=true,facing=down,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": 90,
+      "y": 270
+    },
+    "burnt=false,enabled=true,facing=up,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": -90,
+      "y": 180
+    },
+    "burnt=false,enabled=true,facing=up,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": -90,
+      "y": 270
+    },
+    "burnt=false,enabled=true,facing=up,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": -90
+    },
+    "burnt=false,enabled=true,facing=up,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body",
+      "x": -90,
+      "y": 90
+    },
+    "burnt=true,enabled=true,facing=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt"
+    },
+    "burnt=true,enabled=true,facing=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "y": 180
+    },
+    "burnt=true,enabled=true,facing=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "y": 90
+    },
+    "burnt=true,enabled=true,facing=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "y": -90
+    },
+    "burnt=true,enabled=true,facing=down,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": 90
+    },
+    "burnt=true,enabled=true,facing=down,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": 90,
+      "y": 90
+    },
+    "burnt=true,enabled=true,facing=down,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": 90,
+      "y": 180
+    },
+    "burnt=true,enabled=true,facing=down,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": 90,
+      "y": 270
+    },
+    "burnt=true,enabled=true,facing=up,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": -90,
+      "y": 180
+    },
+    "burnt=true,enabled=true,facing=up,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": -90,
+      "y": 270
+    },
+    "burnt=true,enabled=true,facing=up,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": -90
+    },
+    "burnt=true,enabled=true,facing=up,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt",
+      "x": -90,
+      "y": 90
+    },
+    "burnt=false,enabled=false,facing=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off"
+    },
+    "burnt=false,enabled=false,facing=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "y": 180
+    },
+    "burnt=false,enabled=false,facing=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "y": 90
+    },
+    "burnt=false,enabled=false,facing=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "y": -90
+    },
+    "burnt=false,enabled=false,facing=down,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": 90
+    },
+    "burnt=false,enabled=false,facing=down,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": 90,
+      "y": 90
+    },
+    "burnt=false,enabled=false,facing=down,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": 90,
+      "y": 180
+    },
+    "burnt=false,enabled=false,facing=down,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": 90,
+      "y": 270
+    },
+    "burnt=false,enabled=false,facing=up,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": -90,
+      "y": 180
+    },
+    "burnt=false,enabled=false,facing=up,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": -90,
+      "y": 270
+    },
+    "burnt=false,enabled=false,facing=up,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": -90
+    },
+    "burnt=false,enabled=false,facing=up,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_off",
+      "x": -90,
+      "y": 90
+    },
+    "burnt=true,enabled=false,facing=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off"
+    },
+    "burnt=true,enabled=false,facing=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "y": 180
+    },
+    "burnt=true,enabled=false,facing=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "y": 90
+    },
+    "burnt=true,enabled=false,facing=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "y": -90
+    },
+    "burnt=true,enabled=false,facing=down,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": 90
+    },
+    "burnt=true,enabled=false,facing=down,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": 90,
+      "y": 90
+    },
+    "burnt=true,enabled=false,facing=down,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": 90,
+      "y": 180
+    },
+    "burnt=true,enabled=false,facing=down,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": 90,
+      "y": 270
+    },
+    "burnt=true,enabled=false,facing=up,top=north": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": -90,
+      "y": 180
+    },
+    "burnt=true,enabled=false,facing=up,top=east": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": -90,
+      "y": 270
+    },
+    "burnt=true,enabled=false,facing=up,top=south": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": -90
+    },
+    "burnt=true,enabled=false,facing=up,top=west": {
+      "model": "createinteroperable:block/mini_grid_coupler/body_burnt_off",
+      "x": -90,
+      "y": 90
+    }
+  }
+}

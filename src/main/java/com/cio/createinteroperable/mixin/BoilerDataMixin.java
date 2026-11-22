@@ -5,13 +5,10 @@ import com.cio.createinteroperable.thermal.RemoteEngineLedger;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import com.cio.createinteroperable.thermal.SteamOutletBlock;
 import com.simibubi.create.content.fluids.tank.BoilerData;
-import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.nbt.CompoundTag;
@@ -24,12 +21,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Makes Create's real Fluid Tank/Boiler recognize our Steam Outlet as an
- * "attached engine," exactly like a real Steam Engine or Steam Whistle
+ * "attached engine" (since the room heat budget, through the ledger below, at
+ * the share of an engine its steam is actually worth), exactly like a real Steam Engine or Steam Whistle
  * (BoilerData#evaluate itself hardcodes {@code AllBlocks.STEAM_ENGINE.has(...)}
  * / {@code AllBlocks.STEAM_WHISTLE.has(...)} checks with no registry or tag
  * to extend — confirmed by reading the real source — so there is no
@@ -103,6 +103,13 @@ public abstract class BoilerDataMixin implements RemoteEngineLedger {
     @Unique
     private int createinteroperable$syncedCount;
 
+    @Unique
+    private int createinteroperable$syncedPipeCount;
+
+    /** Which ledger entries are Steam Outlets (not pipe engines); server side. */
+    @Unique
+    private final Set<BlockPos> createinteroperable$outletKeys = new HashSet<>();
+
     /** How many pipe-fed engines are currently counted in {@code attachedEngines}. Saved and synced with the boiler. */
     @Unique
     private int createinteroperable$appliedRemote;
@@ -120,9 +127,28 @@ public abstract class BoilerDataMixin implements RemoteEngineLedger {
     }
 
     @Override
-    public void createinteroperable$setSyncedRemote(float load, int count) {
+    public void createinteroperable$putOutletShare(BlockPos outletPos, float share, long gameTime) {
+        createinteroperable$putRemoteShare(outletPos, share, gameTime);
+        createinteroperable$outletKeys.add(outletPos.immutable());
+    }
+
+    @Override
+    public int createinteroperable$pipeEngineCount() {
+        createinteroperable$prune();
+        int count = createinteroperable$syncedPipeCount;
+        for (BlockPos key : createinteroperable$remoteShares.keySet()) {
+            if (!createinteroperable$outletKeys.contains(key)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public void createinteroperable$setSyncedRemote(float load, int count, int pipeEngineCount) {
         createinteroperable$syncedLoad = load;
         createinteroperable$syncedCount = count;
+        createinteroperable$syncedPipeCount = pipeEngineCount;
     }
 
     @Override
@@ -154,6 +180,7 @@ public abstract class BoilerDataMixin implements RemoteEngineLedger {
         long now = createinteroperable$now;
         createinteroperable$remoteSeen.values().removeIf(seen -> now - seen > EXPIRY_TICKS);
         createinteroperable$remoteShares.keySet().retainAll(createinteroperable$remoteSeen.keySet());
+        createinteroperable$outletKeys.retainAll(createinteroperable$remoteSeen.keySet());
     }
 
     @Inject(method = "tick(Lcom/simibubi/create/content/fluids/tank/FluidTankBlockEntity;)V", at = @At("HEAD"))
@@ -190,7 +217,7 @@ public abstract class BoilerDataMixin implements RemoteEngineLedger {
     @Inject(method = "addToGoggleTooltip", require = 1, at = @At("RETURN"))
     private void createinteroperable$pipeEngineLine(List<Component> tooltip, boolean isPlayerSneaking, int boilerSize,
                                                     CallbackInfoReturnable<Boolean> cir) {
-        int count = createinteroperable$remoteEngineCount();
+        int count = createinteroperable$pipeEngineCount();
         if (!cir.getReturnValueZ() || count == 0) {
             return;
         }
@@ -240,41 +267,12 @@ public abstract class BoilerDataMixin implements RemoteEngineLedger {
             return;
         }
 
-        BlockPos controllerPos = controller.getBlockPos();
-        FluidTankBlockEntityAccessor accessor = (FluidTankBlockEntityAccessor) controller;
-        int width = accessor.createinteroperable$getWidth();
-        int height = accessor.createinteroperable$getHeight();
-
-        int outlets = 0;
-        for (int yOffset = 0; yOffset < height; yOffset++) {
-            for (int xOffset = 0; xOffset < width; xOffset++) {
-                for (int zOffset = 0; zOffset < width; zOffset++) {
-                    BlockPos pos = controllerPos.offset(xOffset, yOffset, zOffset);
-                    BlockState tankState = level.getBlockState(pos);
-                    if (!FluidTankBlock.isTank(tankState)) {
-                        continue;
-                    }
-                    // Steam Outlets only ever sit directly on top of a tank
-                    // cell now (see SteamOutletBlock#canSurvive) — no FACING
-                    // check needed, since a SteamOutletBlock found straight
-                    // up from a tank cell can only exist there because it's
-                    // surviving on THIS tank cell. Interior tank cells never
-                    // match here: their "up" neighbor is another tank block,
-                    // not open air an Outlet could occupy.
-                    BlockPos abovePos = pos.above();
-                    BlockState aboveState = level.getBlockState(abovePos);
-                    if (aboveState.getBlock() instanceof SteamOutletBlock) {
-                        outlets++;
-                    }
-                }
-            }
-        }
-
-        // Create just recounted from scratch, so no pipe engines are in it any more.
+        // Create just recounted from scratch, so no remote draws are in it any more. Steam Outlets are among
+        // them: each reports the steam it actually makes through the ledger (putOutletShare).
         int pipeEngines = createinteroperable$remoteEngineCount();
-        this.attachedEngines += outlets + pipeEngines;
+        this.attachedEngines += pipeEngines;
         createinteroperable$appliedRemote = pipeEngines;
-        if (outlets > 0 || pipeEngines > 0) {
+        if (pipeEngines > 0) {
             cir.setReturnValue(true);
         }
     }

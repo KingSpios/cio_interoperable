@@ -52,6 +52,11 @@ public enum Mods {
      */
     COLD_SWEAT(Id.COLD_SWEAT),
     /**
+     * Legendary Survival Overhaul, the other temperature mod the climate blocks work with
+     * (see {@link com.cio.createinteroperable.thermal.TemperatureMods}).
+     */
+    LEGENDARY_SURVIVAL(Id.LEGENDARY_SURVIVAL),
+    /**
      * Iden's Decor. Gates CIO's Electric variants of Iden's buttons / switches
      * and the swapped-in Iden telephone, which reuse Iden's own blockstate
      * models and are crafted from Iden's items. CIO never compiles against
@@ -80,7 +85,14 @@ public enum Mods {
      * {@link com.cio.createinteroperable.computer}). It requires CC: Tweaked and
      * Electro Energetics itself.
      */
-    CC_CEE_ADDON(Id.CC_CEE_ADDON);
+    CC_CEE_ADDON(Id.CC_CEE_ADDON),
+    /**
+     * Dramatic Doors. Only bug fixes for its tall Create sliding doors on contraptions (see
+     * {@link DramaticDoorsTallDoors}); CIO never compiles against its classes.
+     */
+    DRAMATIC_DOORS(Id.DRAMATIC_DOORS),
+    /** TownTopia. Behind a config switch that is off by default (see {@link TowntopiaDoors}). */
+    TOWNTOPIA(Id.TOWNTOPIA);
 
     /**
      * Mod ids as compile-time constants, for module {@code REQUIRES} strings.
@@ -93,6 +105,7 @@ public enum Mods {
         public static final String REFURBISHED_FURNITURE = "refurbished_furniture";
         /** Confirmed via Cold Sweat's own {@code ColdSweat.MOD_ID}. */
         public static final String COLD_SWEAT = "cold_sweat";
+        public static final String LEGENDARY_SURVIVAL = "legendarysurvivaloverhaul";
         public static final String IDEN_DECOR = "iden_decor";
         public static final String IMMERSIVE_VEHICLES = "mts";
         public static final String PANTOGRAPHS_AND_WIRES = "pantographsandwires";
@@ -102,6 +115,10 @@ public enum Mods {
         public static final String CC_TWEAKED = "computercraft";
         /** Confirmed via the addon jar's own neoforge.mods.toml. */
         public static final String CC_CEE_ADDON = "computercraft_cee_addon";
+        /** Confirmed via the Roofino mod list ("Dramatic Doors 1.21.1-3.3.2 (dramaticdoors)"). */
+        public static final String DRAMATIC_DOORS = "dramaticdoors";
+        /** Confirmed via TownTopia 0.1.3's own neoforge.mods.toml. */
+        public static final String TOWNTOPIA = "towntopia";
 
         private Id() {
         }

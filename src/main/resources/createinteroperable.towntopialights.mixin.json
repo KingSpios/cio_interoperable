@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.towntopialights",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.towntopialights.TowntopiaLightsMixinPlugin",
+  "mixins": [
+    "ThoughtIconInvoker",
+    "ThoughtIconExtendMixin",
+    "MemoryTopicInvoker",
+    "MemoryTopicExtendMixin",
+    "VillagerBrainLightsMixin",
+    "TowntopiaKitchenStoveMixin",
+    "TowntopiaCookStoveMixin",
+    "TowntopiaCampfiresMixin"
+  ],
+  "minVersion": "0.8"
+}

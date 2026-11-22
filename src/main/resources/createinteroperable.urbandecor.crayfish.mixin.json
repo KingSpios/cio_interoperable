@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.urbandecor",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.crayfish.CrayfishMixinPlugin",
+  "mixins": [
+    "UrbanFurnaceBlockEntityMixin",
+    "UrbanOvenBlockEntityMixin",
+    "UrbanSpeakerBlockEntityMixin",
+    "UrbanColdBlockEntityMixin"
+  ],
+  "client": [],
+  "minVersion": "0.8"
+}

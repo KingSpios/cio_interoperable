@@ -403,45 +403,17 @@ public class AirconMotorTopBlockEntity extends SmartBlockEntity implements IAirC
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        Lang.translate("thermal.ac_unit_fan_top")
-                .style(ChatFormatting.WHITE)
-                .forGoggles(tooltip);
-
+        ThermalTooltip.title(tooltip, "thermal.ac_unit_fan_top");
         BlockState state = getBlockState();
-        boolean assembled = state.getBlock() instanceof AirconMotorTopBlock
-                && state.getValue(AirconMotorTopBlock.ASSEMBLED);
-        Lang.translate("thermal.assembled")
-                .style(ChatFormatting.GRAY)
-                .add(Lang.translate(assembled ? "thermal.yes" : "thermal.no")
-                        .style(assembled ? ChatFormatting.GREEN : ChatFormatting.RED))
-                .forGoggles(tooltip, 1);
-
-        float performance = getPerformance();
-        Lang.translate("thermal.performance")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(Math.round(performance * 100))
-                        .add(Lang.translate("unit.percent"))
-                        .style(ChatFormatting.GREEN))
-                .forGoggles(tooltip, 1);
-
-        Lang.translate("thermal.airflow")
-                .style(ChatFormatting.GRAY)
-                .add(Lang.translate(performance > 0f ? "thermal.venting_hot_air" : "thermal.idle")
-                        .style(performance > 0f ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY))
-                .forGoggles(tooltip, 1);
-
+        boolean assembled = state.getBlock() instanceof AirconMotorTopBlock && state.getValue(AirconMotorTopBlock.ASSEMBLED);
+        boolean running = getPerformance() > 0f;
         if (!assembled) {
-            Lang.translate("thermal.requires")
-                    .style(ChatFormatting.GRAY)
-                    .add(Lang.translate("thermal.wrench_together_with_an_ac_unit_moto").style(ChatFormatting.RED))
-                    .forGoggles(tooltip, 1);
-        } else if (performance <= 0f) {
-            Lang.translate("thermal.requires")
-                    .style(ChatFormatting.GRAY)
-                    .add(Lang.translate("thermal.power_at_the_ac_unit_motor_bottom").style(ChatFormatting.RED))
-                    .forGoggles(tooltip, 1);
+            ThermalTooltip.problem(tooltip, "thermal.tip.fan.needs_motor");
+        } else if (running) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.WARM, "thermal.tip.fan.running");
+        } else {
+            ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermal.tip.fan.idle");
         }
-
         return true;
     }
 }

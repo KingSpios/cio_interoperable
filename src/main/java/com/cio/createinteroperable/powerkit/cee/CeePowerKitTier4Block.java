@@ -2,6 +2,7 @@ package com.cio.createinteroperable.powerkit.cee;
 
 import com.cio.createinteroperable.modules.ElectroEnergeticsModule;
 import com.cio.createinteroperable.powerkit.PowerKitGeometry;
+import com.cio.createinteroperable.powerkit.PowerKitLabels;
 import com.cio.createinteroperable.powerkit.PowerKitPanel;
 import com.cio.createinteroperable.powerkit.PowerKitSignalNub;
 import com.cio.createinteroperable.powerkit.PowerKitSwitch;
@@ -53,14 +54,14 @@ public class CeePowerKitTier4Block extends CeeDebRectifierBlock {
         return NODES;
     }
 
-    private static final String[] OUTLETS = {"HV", "120V", "12V"};
+    private static final String[] OUTLETS = {PowerKitLabels.LINE, "120V", "12V"};
 
     @Override
     protected String[] outletsNorth() {
         return OUTLETS;
     }
 
-    /** Intake (0/1) and HV Feed (2/3) nubs are 2&times;1&times;2 px; the 120 V / 12 V ones 1 px. */
+    /** Intake (0/1) and Line Outlet (2/3) nubs are 2&times;1&times;2 px; the 120 V / 12 V ones 1 px. */
     private static final Vec3 NUB_2X1X2 = new Vec3(2 / 16.0, 1 / 16.0, 2 / 16.0);
 
     @Override
@@ -90,5 +91,18 @@ public class CeePowerKitTier4Block extends CeeDebRectifierBlock {
     @Override
     public BlockEntityType<? extends CeeDebRectifierBlockEntity> getBlockEntityType() {
         return ElectroEnergeticsModule.CEE_DEB_RECTIFIER_TIER4_BE.get();
+    }
+
+    /** Comparator: the busiest pool's load (15 at its soft cap), 0 while off or tripped. */
+    @Override
+    protected boolean hasAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(net.minecraft.world.level.block.state.BlockState state,
+                                        net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof com.cio.createinteroperable.powerkit.PowerKitPanel panel
+                ? panel.comparatorSignal() : 0;
     }
 }

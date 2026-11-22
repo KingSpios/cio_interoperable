@@ -3,10 +3,9 @@ package com.cio.createinteroperable.thermal;
 import com.cio.createinteroperable.CIOFluids;
 import com.cio.createinteroperable.CIOParticles;
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.compat.Mods;
-import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWarmthEffect;
+import com.cio.createinteroperable.thermal.climate.ClimateBalance;
+import com.cio.createinteroperable.thermal.climate.SpotWarmth;
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.tank.BoilerData;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -20,15 +19,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -212,16 +207,33 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
             level.setBlockAndUpdate(worldPosition, state.setValue(SteamOutletBlock.OPEN, shouldBeOpen));
         }
 
+        // Steam is made on demand: only what the buffer has room for (what the pipes took since last tick), at most
+        // the valve's share of what the boiler can make. What it makes is reported to the boiler as that many
+        // engines' worth (steamPerEngine mB/t = one engine), so heating takes power from the boiler's engines.
         float valvePosition = pointer.getValue();
-        if (valvePosition > 0) {
-            FluidTankBlockEntity controller = getBoilerController();
-            if (controller != null) {
-                double availablePerTick = availableSteamPerTick(controller);
-                int produced = (int) Math.round(availablePerTick * valvePosition);
+        FluidTankBlockEntity controller = getBoilerController();
+        int produced = 0;
+        if (controller != null && controller.boiler != null) {
+            if (valvePosition > 0) {
+                double capacity = availableSteamPerTick(controller) * valvePosition;
+                int space = steamTank.getCapacity() - steamTank.getFluidAmount();
+                produced = (int) Math.min(space, Math.floor(capacity + carry));
+                carry = Math.max(0, capacity + carry - Math.floor(capacity + carry));
                 if (produced > 0) {
                     steamTank.fill(new FluidStack(CIOFluids.STEAM_STILL.get(), produced), IFluidHandler.FluidAction.EXECUTE);
+                } else {
+                    carry = 0;
                 }
             }
+            drawSmoothed += (produced - drawSmoothed) * DRAW_SMOOTHING;
+            ((RemoteEngineLedger) controller.boiler).createinteroperable$putOutletShare(worldPosition,
+                    (float) (drawSmoothed / ClimateBalance.steamPerEngine()), level.getGameTime());
+        } else {
+            drawSmoothed = 0;
+        }
+        if (level.getGameTime() % 20 == 0 && Math.abs(drawSmoothed - drawSynced) > 0.25) {
+            drawSynced = drawSmoothed;
+            sendData();
         }
 
         if (level instanceof ServerLevel serverLevel) {
@@ -269,41 +281,21 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
         SteamOpenEndScanner.scanAndVent(serverLevel, worldPosition.above(), pointer.getValue());
     }
 
-    /**
-     * The real total SU a Steam Engine attached to this exact boiler would
-     * generate right now, mapped 1:1 to mB of steam per tick at 100% valve —
-     * literally the same formula Create's own boiler goggle tooltip shows as
-     * "Capacity Provided" (see {@code BoilerData#addToGoggleTooltip}, read
-     * directly rather than re-derived by guesswork):
-     * <pre>
-     * totalSU = efficiency * 16 * max(boilerLevel, attachedEngines) * steamEngineCapacity
-     * </pre>
-     * where {@code boilerLevel} is the boiler's actual (heat/water/size-capped)
-     * heat tier and {@code steamEngineCapacity} is
-     * {@link BlockStressValues#getCapacity} for the real Steam Engine block —
-     * queried live, not hardcoded, so this tracks any datapack change to that
-     * value automatically. Divided by {@code attachedEngines} (which counts
-     * THIS block too, via BoilerDataMixin) so multiple Outlets/Engines sharing
-     * one boiler split its total output instead of each independently
-     * claiming the whole thing. Pipe-fed Steam Engines (see
-     * {@link SteamEngineNetwork}) are in {@code attachedEngines} too, counted
-     * here at their real fractional load (see
-     * {@link RemoteEngineLedger#createinteroperable$effectiveEngines}).
-     */
-    /**
-     * Looked up by resource location straight from the vanilla block registry
-     * rather than Create's own {@code AllBlocks.STEAM_ENGINE} (a Registrate
-     * {@code BlockEntry}) — {@code create-slim} (this project's compile-time
-     * Create dependency, see build.gradle) strips Registrate's own classes
-     * out entirely, confirmed by a real compile failure ("class file for
-     * com.tterrag.registrate.util.entry.BlockEntry not found") the moment
-     * this called {@code AllBlocks.STEAM_ENGINE.get()} directly. A plain
-     * registry lookup needs nothing beyond vanilla's own {@code Block} type,
-     * sidestepping the whole issue instead of adding Registrate as a new
-     * dependency just for one field access.
-     */
-    private static final ResourceLocation STEAM_ENGINE_ID = ResourceLocation.fromNamespaceAndPath("create", "steam_engine");
+    /** How fast the reported draw follows the steam actually made, per tick (about a second to settle). */
+    private static final double DRAW_SMOOTHING = 0.05;
+    /** Steam made per tick (smoothed), mB/t: what this outlet costs the boiler, in engines once divided by steamPerEngine. */
+    private double drawSmoothed = 0;
+    /** Fraction of a mB carried to the next tick, so a small fractional capacity still produces on average. */
+    private double carry = 0;
+    /** The draw last sent to clients (goggles). */
+    private double drawSynced = 0;
 
+    /**
+     * The most steam this outlet can make per tick at a fully open valve: {@code ClimateBalance.steamPerEngine()} for
+     * each heat level the boiler can actually run at (heat, water and size capped), times the boiler's engine
+     * efficiency, which already counts every engine, pipe engine and outlet drawing from it (this one at the share its
+     * own steam is worth). A passive boiler gives one engine's worth at Create's passive efficiency.
+     */
     private static double availableSteamPerTick(FluidTankBlockEntity controller) {
         BoilerData boiler = controller.boiler;
         if (boiler == null || !boiler.isActive() || boiler.attachedEngines <= 0) {
@@ -314,13 +306,18 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
         if (efficiency <= 0) {
             return 0;
         }
+        int steamPerEngine = ClimateBalance.steamPerEngine();
+        if (boiler.isPassive(boilerSize)) {
+            return steamPerEngine * efficiency;
+        }
         int boilerLevel = Math.min(boiler.activeHeat,
                 Math.min(boiler.getMaxHeatLevelForWaterSupply(), boiler.getMaxHeatLevelForBoilerSize(boilerSize)));
-        float engines = ((RemoteEngineLedger) boiler).createinteroperable$effectiveEngines();
-        Block steamEngine = BuiltInRegistries.BLOCK.get(STEAM_ENGINE_ID);
-        double totalSU = efficiency * 16 * Math.max(boilerLevel, engines)
-                * BlockStressValues.getCapacity(steamEngine);
-        return totalSU / engines;
+        return (double) steamPerEngine * boilerLevel * efficiency;
+    }
+
+    /** Steam made per tick right now (smoothed), mB/t. */
+    public double getSteamDrawPerTick() {
+        return drawSmoothed;
     }
 
     /**
@@ -367,8 +364,7 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
      */
     private static final int LEAK_DRAIN_MB_PER_TICK = 48;
 
-    /** How strongly (and how long) a leak point warms anyone standing right on it — reapplied every puff (see the pressure-scaled interval in {@link #tickSteamParticles}), so the duration only needs a little slack over the slowest (LOW_INTERVAL_TICKS) cadence. */
-    private static final int LEAK_WARMTH_AMPLIFIER = 1;
+    /** How long a leak point warms anyone standing right on it (SpotWarmth) — reapplied every puff (see the pressure-scaled interval in {@link #tickSteamParticles}), so the duration only needs a little slack over the slowest (LOW_INTERVAL_TICKS) cadence. */
     private static final int LEAK_WARMTH_DURATION_TICKS = 20;
     /** How far from the leak point "standing on it" reaches. */
     private static final double LEAK_WARMTH_RADIUS = 2.0;
@@ -436,16 +432,9 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
             serverLevel.sendParticles(underwater ? ParticleTypes.BUBBLE : CIOParticles.RADIATOR_SMOKE.get(),
                     x, y, z, 0, 0.0, riseSpeed, 0.0, 1.0);
         }
-        if (Mods.COLD_SWEAT.present()) {
-            applyLeakWarmth(serverLevel, leakPos);
-        }
-    }
-
-    /** Warms whoever's standing right on the leak — same real Cold Sweat WARMTH effect the Radiator's Hearth-style mechanic uses (see ColdSweatWarmthEffect), just localized to this one spot instead of a whole room. */
-    private static void applyLeakWarmth(ServerLevel serverLevel, BlockPos leakPos) {
-        AABB area = new AABB(leakPos).inflate(LEAK_WARMTH_RADIUS);
-        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, area)) {
-            ColdSweatWarmthEffect.apply(entity, LEAK_WARMTH_AMPLIFIER, LEAK_WARMTH_DURATION_TICKS, true);
+        if (TemperatureMods.present()) {
+            // Both temperature mods read this on top of the room (Cold Sweat via RoomClimateEffects' one application).
+            SpotWarmth.warm(serverLevel, new AABB(leakPos).inflate(LEAK_WARMTH_RADIUS), SpotWarmth.STEAM_JET_C, LEAK_WARMTH_DURATION_TICKS);
         }
     }
 
@@ -517,76 +506,25 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
      */
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        // A proper title line: Create's own containedFluidTooltip() unconditionally
-        // opens with its generic "Fluid Container Info:" header (create.gui.goggles
-        // .fluid_container — no parameter to override or suppress it), which is all
-        // a player would otherwise see, reading as an unnamed generic tank rather
-        // than a Steam Outlet. Create's goggle overlay has no automatic block-name
-        // header of its own (GoggleOverlayRenderer renders exactly and only what
-        // addToGoggleTooltip populates) — so the name has to be added explicitly.
-        Lang.translate("thermal.steam_outlet")
-                .style(ChatFormatting.WHITE)
-                .forGoggles(tooltip);
-        added |= containedFluidTooltip(tooltip, isPlayerSneaking, steamTank);
-
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        ThermalTooltip.title(tooltip, "thermal.steam_outlet");
         FluidTankBlockEntity controller = getBoilerController();
-        boolean boilerActive = controller != null && controller.boiler != null && controller.boiler.isActive();
-        Lang.translate("thermal.boiler")
-                .style(ChatFormatting.GRAY)
-                .add(Lang.translate(boilerActive ? "thermal.active" : "thermal.inactive")
-                        .style(boilerActive ? ChatFormatting.GREEN : ChatFormatting.RED))
-                .forGoggles(tooltip, 1);
-
-        if (boilerActive) {
-            float efficiency = Mth.clamp(controller.boiler.getEngineEfficiency(controller.getTotalTankSize()), 0, 1);
-            Lang.translate("thermal.efficiency")
-                    .style(ChatFormatting.GRAY)
-                    .add(CreateLang.number(Math.round(efficiency * 100))
-                            .add(Lang.translate("unit.percent"))
-                            .style(ChatFormatting.GOLD))
-                    .forGoggles(tooltip, 1);
-
-            double availablePerTick = availableSteamPerTick(controller);
-            Lang.translate("thermal.available")
-                    .style(ChatFormatting.GRAY)
-                    .add(CreateLang.number(Math.round(availablePerTick))
-                            .add(Lang.translate("unit.su_per_mb_per_tick"))
-                            .style(ChatFormatting.AQUA))
-                    .forGoggles(tooltip, 1);
-
-            int output = (int) Math.round(availablePerTick * pointer.getValue());
-            boolean bufferFull = steamTank.getFluidAmount() >= steamTank.getCapacity();
-            Lang.translate("thermal.output")
-                    .style(ChatFormatting.GRAY)
-                    .add(CreateLang.number(output)
-                            .add(Lang.translate("unit.mb_per_tick")).add(bufferFull ? Lang.translate("thermal.buffer_full") : Lang.empty())
-                            .style(bufferFull ? ChatFormatting.RED : ChatFormatting.AQUA))
-                    .forGoggles(tooltip, 1);
-
-            int pipeEngines = ((RemoteEngineLedger) controller.boiler).createinteroperable$remoteEngineCount();
-            if (pipeEngines > 0) {
-                Lang.translate("thermal.pipe_steam_engines")
-                        .style(ChatFormatting.GRAY)
-                        .add(CreateLang.number(pipeEngines).style(ChatFormatting.GOLD))
-                        .forGoggles(tooltip, 1);
+        if (controller == null || controller.boiler == null || !controller.boiler.isActive()) {
+            ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermal.tip.steam.boiler_silent");
+        } else {
+            double available = availableSteamPerTick(controller) * pointer.getValue();
+            if (drawSmoothed < 0.5) {
+                ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermal.tip.steam.idle");
+            } else if (available > 0 && drawSmoothed / available < 0.5) {
+                ThermalTooltip.line(tooltip, ThermalTooltip.WARM, "thermal.tip.steam.hissing");
+            } else {
+                ThermalTooltip.line(tooltip, ThermalTooltip.WARM, "thermal.tip.steam.rushing");
             }
-
             if (isOverstressed(controller)) {
-                Lang.translate("thermal.overstressed")
-                        .style(ChatFormatting.RED)
-                        .add(Lang.translate("thermal.too_many_engines_for_this_boiler_s_h").style(ChatFormatting.RED))
-                        .forGoggles(tooltip, 1);
+                ThermalTooltip.problem(tooltip, "thermal.tip.steam.overstressed");
             }
         }
-
-        Lang.translate("thermal.valve")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(Math.round(pointer.getValue() * 100))
-                        .add(Lang.translate("unit.percent"))
-                        .style(ChatFormatting.AQUA))
-                .forGoggles(tooltip, 1);
-
+        ThermalTooltip.valve(tooltip, pointer.getValue());
         return true;
     }
 
@@ -595,6 +533,7 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
         super.write(tag, registries, clientPacket);
         tag.put("SteamTank", steamTank.writeToNBT(registries, new CompoundTag()));
         tag.put("Pointer", pointer.writeNBT());
+        tag.putDouble("SteamDraw", drawSmoothed);
     }
 
     @Override
@@ -602,5 +541,6 @@ public class SteamOutletBlockEntity extends KineticBlockEntity {
         super.read(tag, registries, clientPacket);
         steamTank.readFromNBT(registries, tag.getCompound("SteamTank"));
         pointer.readNBT(tag.getCompound("Pointer"), clientPacket);
+        drawSmoothed = tag.getDouble("SteamDraw");
     }
 }

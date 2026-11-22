@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.ccee",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.ccee.CceeCpgMixinPlugin",
+  "mixins": [
+    "CpgPeripheralSourceMixin",
+    "CpgPowerKitSignalNodeMixin",
+    "CpgAirconSignalNodeMixin"
+  ],
+  "minVersion": "0.8"
+}

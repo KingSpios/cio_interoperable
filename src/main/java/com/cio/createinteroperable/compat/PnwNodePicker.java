@@ -62,7 +62,7 @@ public final class PnwNodePicker {
                 }
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     BlockPos pos = be.getBlockPos();
-                    if (!PnwCeeNodes.isCantilever(be.getBlockState().getBlock()) || pos.distManhattan(center) > SEARCH_RADIUS * 3) {
+                    if (pos.distManhattan(center) > SEARCH_RADIUS * 3 || !PnwCeeNodes.hasContactTip(level, pos, be.getBlockState())) {
                         continue;
                     }
                     for (Map.Entry<Integer, Vec3> node : PnwCeeNodes.nodePositions(level, pos, be.getBlockState()).entrySet()) {
@@ -83,6 +83,6 @@ public final class PnwNodePicker {
     public static boolean isCantileverNode(InWorldNode node) {
         Level level = Minecraft.getInstance().level;
         return level != null && node.id() < PnwCeeNodes.DERIVED_ID_BASE && PnwCeeNodes.isChunkPresent(level, node.sourcePos())
-                && PnwCeeNodes.isCantilever(level.getBlockState(node.sourcePos()).getBlock());
+                && PnwCeeNodes.hasContactTip(level, node.sourcePos(), level.getBlockState(node.sourcePos()));
     }
 }

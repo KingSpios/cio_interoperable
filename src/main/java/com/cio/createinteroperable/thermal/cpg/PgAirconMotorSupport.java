@@ -35,4 +35,28 @@ public final class PgAirconMotorSupport {
             ElectricBlock.refreshConnectionEntities(level, pos);
         }
     }
+
+    /**
+     * A motor that just became a follower (its pins vanished): every PG wire on it comes off, as when a block is
+     * broken. Caller must already have confirmed {@code Mods.POWER_GRID.present()}.
+     */
+    public static void dropWiresIfPgBottom(Level level, BlockPos pos, Block block) {
+        if (!(block instanceof AirconMotorBottomBlock) || !(level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.base.ElectricBlockEntity be)) {
+            return;
+        }
+        org.patryk3211.powergrid.electricity.base.ElectricBehaviour behaviour = be.getElectricBehaviour();
+        if (behaviour == null) {
+            return;
+        }
+        var connections = behaviour.getConnections();
+        for (var endpoint : java.util.List.copyOf(connections.keySet())) {
+            var wires = connections.remove(endpoint);
+            if (wires != null) {
+                for (var wire : java.util.List.copyOf(wires)) {
+                    wire.endpointRemoved(endpoint);
+                }
+            }
+        }
+        behaviour.refreshConnectionEntities();
+    }
 }

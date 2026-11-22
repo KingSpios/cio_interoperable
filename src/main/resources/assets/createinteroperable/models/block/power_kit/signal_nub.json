@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "0": "computercraft_cee_addon:block/data_connector",
+    "particle": "computercraft_cee_addon:block/data_connector"
+  },
+  "elements": [
+    {
+      "name": "signal_nub",
+      "from": [0, 0, 0],
+      "to": [1, 1, 1],
+      "faces": {
+        "north": {"uv": [6, 0, 7, 1], "texture": "#0"},
+        "east": {"uv": [10, 8, 11, 9], "texture": "#0"},
+        "south": {"uv": [6, 0, 7, 1], "texture": "#0"},
+        "west": {"uv": [10, 14, 11, 15], "texture": "#0"},
+        "up": {"uv": [10, 12, 11, 13], "texture": "#0"},
+        "down": {"uv": [15, 10, 16, 11], "texture": "#0"}
+      }
+    }
+  ]
+}

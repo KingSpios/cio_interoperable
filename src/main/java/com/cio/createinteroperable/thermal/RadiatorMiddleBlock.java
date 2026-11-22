@@ -41,8 +41,8 @@ import java.util.Map;
 public class RadiatorMiddleBlock extends Block implements IBE<RadiatorMiddleBlockEntity> {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     /** Drives the {@code #0} pipe sub-texture only — kept in sync with the run's tier, see RadiatorValveNorthBlockEntity. */
-    public static final EnumProperty<BrassHeaterBlock.HeatLevel> HEAT_LEVEL =
-            EnumProperty.create("heat_level", BrassHeaterBlock.HeatLevel.class);
+    public static final EnumProperty<HeatLevel> HEAT_LEVEL =
+            EnumProperty.create("heat_level", HeatLevel.class);
     /** See {@link RadiatorValveNorthBlock#HEAT_WARM} — same Cold-Sweat-only mirror booleans, unlisted in this block's blockstate JSON. */
     public static final BooleanProperty HEAT_WARM = BooleanProperty.create("heat_warm");
     public static final BooleanProperty HEAT_HOT = BooleanProperty.create("heat_hot");
@@ -63,7 +63,7 @@ public class RadiatorMiddleBlock extends Block implements IBE<RadiatorMiddleBloc
 
     public RadiatorMiddleBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.Z).setValue(HEAT_LEVEL, BrassHeaterBlock.HeatLevel.COLD)
+        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.Z).setValue(HEAT_LEVEL, HeatLevel.COLD)
                 .setValue(HEAT_WARM, false).setValue(HEAT_HOT, false).setValue(HEAT_BLAZING, false));
     }
 

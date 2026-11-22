@@ -48,7 +48,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * that cantilever's contact wire tip. Mast and generic block nodes can share a block
  * with other junctions, so they get a CEE node id derived deterministically
  * from the PnW node UUID; that survives restarts without any stored mapping.
- * Mid-span catenary nodes have no fixed block and are not mirrored.</p>
+ * Headspan droppers and mid-span catenary joints sit in air; they get a derived
+ * id keyed on their PnW id and position.</p>
  *
  * <p><b>Ownership.</b> CEE persists its connections but this bridge's state is
  * in memory. After a restart (or a PnW {@code updateEdge}) an existing CEE
@@ -63,6 +64,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PnwCeeWireBridge {
     private static final ResourceLocation ENERGY_WIRE = ResourceLocation.fromNamespaceAndPath("pantographsandwires", "energy_wire");
     private static final ResourceLocation CATENARY_WIRE = ResourceLocation.fromNamespaceAndPath("pantographsandwires", "catenary_wire");
+    /** Spanish Cantilevers add-on (spanishcantilevers): rigid tunnel catenary profile. */
+    private static final ResourceLocation SPANISH_RIGID_CATENARY = ResourceLocation.fromNamespaceAndPath("spanishcantilevers", "rigid_catenary");
     private static final double LENGTH_EPSILON = 0.01;
     private static final int MONITOR_INTERVAL = 10;
     private static final int REPAIR_INTERVAL = 600;
@@ -383,6 +386,15 @@ public final class PnwCeeWireBridge {
             case "LatticeMastNodeData":
             case "GenericBlockNodeData":
                 return new Endpoint(new InWorldNode(derivedId((UUID) call(node, "getId")), block), position, raw, position);
+            case "CatenaryHeadspanConnectionNodeData":
+            case "CatenaryWireConnectorNodeData":
+                // Mid-air junctions: a headspan dropper (contact wires hung from a
+                // cross-span between two masts) or a catenary-to-catenary joint. The
+                // CEE node sits in the air block that holds it; CEE only validates
+                // the source block for its own catenary holders, as with mast nodes.
+                // The position is part of the id, so a re-adjusted dropper gets a
+                // fresh node instead of keeping a stale saved position.
+                return new Endpoint(new InWorldNode(derivedId((UUID) call(node, "getId"), position), block), position, raw, position);
             default:
                 if (WARNED.add(kind)) {
                     CreateInteroperable.LOGGER.warn("PnW node kind {} has no fixed block; wires attached to it are not mirrored into CEE.", kind);
@@ -406,6 +418,15 @@ public final class PnwCeeWireBridge {
         return PnwCeeNodes.DERIVED_ID_BASE + Math.floorMod(id.hashCode(), 1 << 29);
     }
 
+    /** As {@link #derivedId(UUID)}, also keyed on the position rounded to 1/64 block. */
+    private static int derivedId(UUID id, Vec3 position) {
+        int hash = id.hashCode();
+        hash = 31 * hash + (int) Math.round(position.x * 64);
+        hash = 31 * hash + (int) Math.round(position.y * 64);
+        hash = 31 * hash + (int) Math.round(position.z * 64);
+        return PnwCeeNodes.DERIVED_ID_BASE + Math.floorMod(hash, 1 << 29);
+    }
+
     /**
      * The CEE wire type whose stats stand in for each PnW wire: the feeder is a
      * heavily insulated cable, the overhead contact wire is bare copper (whose
@@ -417,12 +438,25 @@ public final class PnwCeeWireBridge {
                 && Math.abs(current.length - length) < LENGTH_EPSILON;
     }
 
+    /**
+     * Whether a CEE wire of this type could be one of the bridge's mirrors
+     * (including legacy copper contact mirrors). Anything else between two PnW
+     * nodes, such as an iron rail or bus, was strung by a player and is real.
+     */
+    public static boolean isMirrorType(WireType type) {
+        return type == CEEWireTypes.HEAVILY_INSULATED.get()
+                || type == PnwCeeWireTypes.CONTACT_WIRE.get()
+                || type == CEEWireTypes.COPPER.get();
+    }
+
     private static WireType wireTypeFor(Object edge) throws ReflectiveOperationException {
         Object id = call(call(edge, "getType"), "getRegistryId");
         if (ENERGY_WIRE.equals(id)) {
             return CEEWireTypes.HEAVILY_INSULATED.get();
         }
-        if (CATENARY_WIRE.equals(id)) {
+        if (CATENARY_WIRE.equals(id) || SPANISH_RIGID_CATENARY.equals(id)) {
+            // Spanish Cantilevers' rigid tunnel profile is a taut contact line in
+            // PnW's catenary graph, attached at the support's contact tip like a wire.
             return PnwCeeWireTypes.CONTACT_WIRE.get();
         }
         return null;

@@ -2,6 +2,8 @@ package com.cio.createinteroperable.modules;
 
 import com.cio.createinteroperable.CIOCreativeTab;
 import com.cio.createinteroperable.CreateInteroperable;
+import com.cio.createinteroperable.bridge.CouplingRectifierBlock;
+import com.cio.createinteroperable.bridge.CouplingRectifierBlockEntity;
 import com.cio.createinteroperable.bridge.InteroperableCeeAssembledBlock;
 import com.cio.createinteroperable.bridge.InteroperableCeeKeystoneBlock;
 import com.cio.createinteroperable.bridge.InteroperableCoreAssembledBlock;
@@ -142,6 +144,14 @@ public final class BridgeModule {
                     .strength(2.0f, 6.0f)
                     .noOcclusion()));
 
+    // CEE Grid-Coupling Rectifier: the CEE Rectifier with its DC out on Power Grid terminals.
+    public static final DeferredBlock<CouplingRectifierBlock> COUPLING_RECTIFIER = BLOCKS.register("cee_coupling_rectifier",
+            () -> new CouplingRectifierBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0f, 6.0f)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()));
+
     public static final DeferredBlock<TelephoneBlock> TELEPHONE = BLOCKS.register("telephone",
             () -> new TelephoneBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
@@ -185,6 +195,11 @@ public final class BridgeModule {
                     (pos, state) -> new MiniGridCouplerBlockEntity(BridgeModule.MINI_GRID_COUPLER_BE.get(), pos, state),
                     BridgeModule.MINI_GRID_COUPLER.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CouplingRectifierBlockEntity>> COUPLING_RECTIFIER_BE =
+            BLOCK_ENTITIES.register("cee_coupling_rectifier", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new CouplingRectifierBlockEntity(BridgeModule.COUPLING_RECTIFIER_BE.get(), pos, state),
+                    BridgeModule.COUPLING_RECTIFIER.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TelephoneBlockEntity>> TELEPHONE_BE =
             BLOCK_ENTITIES.register("telephone", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new TelephoneBlockEntity(BridgeModule.TELEPHONE_BE.get(), pos, state),
@@ -216,6 +231,9 @@ public final class BridgeModule {
     public static final DeferredItem<BlockItem> MINI_GRID_COUPLER_ITEM = ITEMS.registerSimpleBlockItem(
             "mini_grid_coupler", BridgeModule.MINI_GRID_COUPLER);
 
+    public static final DeferredItem<BlockItem> COUPLING_RECTIFIER_ITEM = ITEMS.registerSimpleBlockItem(
+            "cee_coupling_rectifier", BridgeModule.COUPLING_RECTIFIER);
+
     public static final DeferredItem<BlockItem> TELEPHONE_ITEM = ITEMS.registerSimpleBlockItem(
             "telephone", BridgeModule.TELEPHONE);
 
@@ -224,9 +242,14 @@ public final class BridgeModule {
         BLOCK_ENTITIES.register(modEventBus);
         ITEMS.register(modEventBus);
 
-        CIOCreativeTab.add(CIOCreativeTab.Section.BRIDGE, DOUBLE_COUPLER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.BRIDGE, MINI_GRID_COUPLER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.BRIDGE, TELEPHONE_ITEM);
+        // The manual's "right now" notes read both mods' generator settings through this (see GeneratorBalance.RateSource).
+        com.cio.createinteroperable.generation.GeneratorBalance.setRateSource(
+                new com.cio.createinteroperable.generation.interop.GeneratorRates());
+
+        CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, DOUBLE_COUPLER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, MINI_GRID_COUPLER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, COUPLING_RECTIFIER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, TELEPHONE_ITEM);
 
         if (FMLEnvironment.dist.isClient()) {
             BridgeModuleClient.register(modEventBus);

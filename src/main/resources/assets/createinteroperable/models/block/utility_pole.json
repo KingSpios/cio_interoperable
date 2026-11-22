@@ -1,0 +1,6 @@
+{
+  "loader": "createinteroperable:utility_pole",
+  "textures": {
+    "particle": "createinteroperable:block/utility_pole/oak_tree16"
+  }
+}

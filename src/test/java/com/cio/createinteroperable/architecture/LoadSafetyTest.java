@@ -81,12 +81,14 @@ class LoadSafetyTest {
         OPTIONAL_NAMESPACES.put("com/mrcrayfish/furniture/refurbished/", "refurbished_furniture");
         OPTIONAL_NAMESPACES.put("com/mrcrayfish/framework/", "framework");
         OPTIONAL_NAMESPACES.put("com/momosoftworks/coldsweat/", "cold_sweat");
+        OPTIONAL_NAMESPACES.put("sfiomn/legendarysurvivaloverhaul/", "legendarysurvivaloverhaul");
         OPTIONAL_NAMESPACES.put("de/devin/pipesnphysics/", "pipesnphysics");
         OPTIONAL_NAMESPACES.put("de/maxhenkel/voicechat/", "voicechat");
         OPTIONAL_NAMESPACES.put("minecrafttransportsimulator/", "mts");
         OPTIONAL_NAMESPACES.put("dev/architectury/", "architectury");
         OPTIONAL_NAMESPACES.put("dan200/computercraft/", "computercraft");
         OPTIONAL_NAMESPACES.put("com/newclear/ccceaddon/", "computercraft_cee_addon");
+        OPTIONAL_NAMESPACES.put("com/alex/test/", "towntopia");
     }
 
     /** Core classes loaded on every install (besides the auto-detected ones). Nested classes included. */
@@ -99,15 +101,17 @@ class LoadSafetyTest {
             "cpg", Set.of("powergrid"),
             "cee", Set.of("electroenergetics"),
             "coldsweat", Set.of("cold_sweat"),
+            "lso", Set.of("legendarysurvivaloverhaul"),
             "interop", Set.of("powergrid", "electroenergetics"),
             "bridge", Set.of("powergrid", "electroenergetics"),
-            "ccee", Set.of("computercraft", "computercraft_cee_addon", "electroenergetics"));
+            "ccee", Set.of("computercraft", "computercraft_cee_addon", "electroenergetics"),
+            "towntopia", Set.of("towntopia"));
 
     /**
      * Feature packages whose own top level is shared by every variant (the
      * mod-specific variants live in sub-packages), so it may need no optional mod.
      */
-    private static final Set<String> NEUTRAL_FEATURE_PACKAGES = Set.of("telephone", "thermal", "powerkit", "experimental", "pole", "streetlight", "embedded", "computer", "goggles", "radio");
+    private static final Set<String> NEUTRAL_FEATURE_PACKAGES = Set.of("telephone", "thermal", "powerkit", "experimental", "pole", "streetlight", "embedded", "computer", "goggles", "radio", "letterino", "generation");
 
     /**
      * Feature packages whose sub-packages are neutral too unless named after a mod

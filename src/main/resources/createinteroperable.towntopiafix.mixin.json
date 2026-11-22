@@ -1,0 +1,10 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.towntopiafix",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.towntopiafix.TowntopiaFixMixinPlugin",
+  "client": [
+    "VillagerLabelsLookMixin"
+  ],
+  "minVersion": "0.8"
+}

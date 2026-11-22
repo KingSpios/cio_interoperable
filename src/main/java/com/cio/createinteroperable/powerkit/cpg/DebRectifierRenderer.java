@@ -31,8 +31,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *       so the wrench-link node box and connection lines draw like a native
  *       Crayfish electrical block;</li>
  *   <li>draws the face readouts &mdash; tier&nbsp;1 a spinning needle, tier&nbsp;2
- *       three text plates, tier&nbsp;3 five (HV, temperature, 120&nbsp;V,
- *       12&nbsp;V, usage) &mdash; only while an inlet is delivering power. Grey
+ *       three text plates, tier&nbsp;3 five (Line Outlet watts, temperature,
+ *       120&nbsp;V, 12&nbsp;V, usage) &mdash; only while an inlet is delivering power. Grey
  *       non-emissive label on the top row, emissive value below. Tiny-fitted-text
  *       technique from {@code TelephoneRenderer}.</li>
  * </ol>

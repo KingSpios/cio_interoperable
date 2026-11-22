@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.telephone.cee;
 
+import com.cio.createinteroperable.pole.PoleAppliance;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.CIOValueBox;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
@@ -155,7 +156,8 @@ public class CeeTelephoneBlockEntity extends SmartBlockEntity implements IHaveHo
             // breakers — the phone that dialed out never does.
             ceeDevice.setAnswered(core.callOutputsClosed());
         }
-        core.serverTick(ceeDevice != null ? Math.abs(ceeDevice.getLastVoltage()) : 0.0);
+        double own = ceeDevice != null ? Math.abs(ceeDevice.getLastVoltage()) : 0.0;
+        core.serverTick(PoleAppliance.voltsAcross(server, worldPosition, own, TelephoneBlockEntity.COIL_RESISTANCE));
         if (core.isExploded()) {
             return;
         }
@@ -192,7 +194,8 @@ public class CeeTelephoneBlockEntity extends SmartBlockEntity implements IHaveHo
 
     @Override
     public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        core.addToTooltip(tooltip);
+        core.addToTooltip(tooltip, isPlayerSneaking);
+        com.cio.createinteroperable.pole.PoleFedClient.addLine(level, worldPosition, tooltip);
         return true;
     }
 

@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.modules;
 
+import com.cio.createinteroperable.thermal.AirconMotorBottomRenderer;
 import com.cio.createinteroperable.pole.client.StreetSignRenderer;
 import com.cio.createinteroperable.telephone.TelephoneRenderer;
 import com.cio.createinteroperable.powerkit.cpg.DebRectifierRenderer;
@@ -8,6 +9,7 @@ import com.cio.createinteroperable.cpg.spectral.SpectralBulbRenderer;
 import com.cio.createinteroperable.cpg.spectral.client.SpectralFixtureModel;
 import com.cio.createinteroperable.CreateInteroperable;
 import com.cio.createinteroperable.powerkit.client.PowerKitPaintModel;
+import com.cio.createinteroperable.embedded.EmbeddedLayout;
 import com.cio.createinteroperable.embedded.client.EmbeddedConnectorModel;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -33,6 +35,7 @@ final class PowerGridModuleClient {
         // Shares the generic TelephoneRenderer<T> with the other two phones
         // (info-plate text only, nothing protocol-specific).
         event.registerBlockEntityRenderer(PowerGridModule.CPG_TELEPHONE_BE.get(), TelephoneRenderer::new);
+        event.registerBlockEntityRenderer(PowerGridModule.CPG_LETTERINO_BE.get(), com.cio.createinteroperable.letterino.LetterinoRenderer::new);
         // Street sign text and paint (the plate itself is part of the pole model).
         event.registerBlockEntityRenderer(PowerGridModule.CPG_UTILITY_POLE_BE.get(), StreetSignRenderer::new);
         // Tier viewers / needle gauge, plus (only with Crayfish installed) the
@@ -46,13 +49,17 @@ final class PowerGridModuleClient {
         // The Streetlight's glow, shared with the CEE one (init() registers its PartialModels before Flywheel bakes).
         StreetlightRenderer.init();
         event.registerBlockEntityRenderer(PowerGridModule.CPG_STREETLIGHT_BE.get(), StreetlightRenderer::new);
+        // The Aircon Motor's fan blades and hot-intake tab (PartialModels, so before Flywheel bakes).
+        AirconMotorBottomRenderer.init();
+        event.registerBlockEntityRenderer(PowerGridModule.AIRCON_MOTOR_BOTTOM_BE.get(), AirconMotorBottomRenderer::new);
         // The UV / IR Bulbs' fixture models and Factory Light rays (PartialModels, so before Flywheel bakes).
         SpectralBulbRenderer.init();
     }
 
     /** The Embedded Connector draws its walls from the block its casing copies; PG's Factory Light and Ceiling Tile Lamp get the UV / IR Bulbs' coloured lens. */
     private static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        EmbeddedConnectorModel.wrap(event.getModels(), PowerGridModule.CPG_EMBEDDED_CONNECTOR.get());
+        EmbeddedConnectorModel.wrap(event.getModels(), PowerGridModule.CPG_EMBEDDED_CONNECTOR.get(), EmbeddedLayout.SMALL);
+        EmbeddedConnectorModel.wrap(event.getModels(), PowerGridModule.CPG_LARGE_EMBEDDED_PANEL.get(), EmbeddedLayout.LARGE);
         SpectralFixtureModel.wrap(event.getModels(), event.getTextureGetter());
         // the Domestic / Commercial kits take their paint (body box: the tier 1 sheet / the white tier 3 one)
         PowerKitPaintModel.wrap(event.getModels(), event.getTextureGetter(), PowerGridModule.DEB_RECTIFIER.get(),
@@ -62,7 +69,7 @@ final class PowerGridModuleClient {
     }
 
     private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register(EmbeddedConnectorModel::color, PowerGridModule.CPG_EMBEDDED_CONNECTOR.get());
+        event.register(EmbeddedConnectorModel::color, PowerGridModule.CPG_EMBEDDED_CONNECTOR.get(), PowerGridModule.CPG_LARGE_EMBEDDED_PANEL.get());
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {

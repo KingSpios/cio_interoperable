@@ -1,6 +1,8 @@
 package com.cio.createinteroperable;
 
+import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockItem;
 import com.cio.createinteroperable.copycat.CopycatPipeCasingItem;
+import com.cio.createinteroperable.manual.ManualItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -19,9 +21,6 @@ public class CIOItems {
     public static final DeferredItem<BlockItem> STEAM_OUTLET = ITEMS.registerSimpleBlockItem(
             "steam_outlet", CIOBlocks.STEAM_OUTLET);
 
-    public static final DeferredItem<BlockItem> BRASS_HEATER = ITEMS.registerSimpleBlockItem(
-            "brass_heater", CIOBlocks.BRASS_HEATER);
-
     // Multi Radiator — only the two end caps are player-placed; the middle
     // segment is only ever produced by wrenching a valid run (see
     // RadiatorAssembly), same "no item" precedent as the real multiblock's
@@ -37,6 +36,11 @@ public class CIOItems {
     public static final DeferredItem<BlockItem> AIRCON_MOTOR_TOP = ITEMS.registerSimpleBlockItem(
             "aircon_motor_top", CIOBlocks.AIRCON_MOTOR_TOP);
 
+    public static final DeferredItem<BlockItem> THERMOSTAT = ITEMS.registerSimpleBlockItem(
+            "thermostat", CIOBlocks.THERMOSTAT);
+    public static final DeferredItem<BlockItem> AIRCON_INTAKE = ITEMS.registerSimpleBlockItem(
+            "aircon_intake", CIOBlocks.AIRCON_INTAKE);
+
     public static final DeferredItem<BlockItem> AIRCON_VENTER = ITEMS.registerSimpleBlockItem(
             "aircon_venter", CIOBlocks.AIRCON_VENTER);
 
@@ -44,6 +48,28 @@ public class CIOItems {
 
     public static final DeferredItem<CopycatPipeCasingItem> COPYCAT_PIPE_CASING = ITEMS.registerItem(
             "copycat_pipe_casing", CopycatPipeCasingItem::new);
+
+    // --- Mini Display Link: a Display Link for Create's click-to-link tool ---
+
+    public static final DeferredItem<DisplayLinkBlockItem> MINI_DISPLAY_LINK = ITEMS.registerItem(
+            "mini_display_link", properties -> new DisplayLinkBlockItem(CIOBlocks.MINI_DISPLAY_LINK.get(), properties));
+
+    // --- Interoperable Manual: the in-game guide (manual/ManualItem, client-side screen) ---
+
+    public static final DeferredItem<ManualItem> INTEROPERABLE_MANUAL = ITEMS.registerItem(
+            "interoperable_manual", ManualItem::new);
+
+    // --- Gas buckets: fill / empty tanks (Create's Creative Fluid Tank makes them endless sources) ---
+
+    public static final DeferredItem<com.cio.createinteroperable.thermal.GasBucketItem> STEAM_BUCKET = ITEMS.registerItem(
+            "steam_bucket", properties -> new com.cio.createinteroperable.thermal.GasBucketItem(CIOFluids.STEAM_STILL.get(),
+                    properties.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<com.cio.createinteroperable.thermal.GasBucketItem> HOT_AIR_BUCKET = ITEMS.registerItem(
+            "hot_air_bucket", properties -> new com.cio.createinteroperable.thermal.GasBucketItem(CIOFluids.HOT_AIR_STILL.get(),
+                    properties.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<com.cio.createinteroperable.thermal.GasBucketItem> COLD_AIR_BUCKET = ITEMS.registerItem(
+            "cold_air_bucket", properties -> new com.cio.createinteroperable.thermal.GasBucketItem(CIOFluids.COLD_AIR_STILL.get(),
+                    properties.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
 
     // --- Creative tab icon ---
 

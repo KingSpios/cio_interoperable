@@ -11,6 +11,9 @@ import com.cio.createinteroperable.cpg.CIODoubleConnectorBlock;
 import com.cio.createinteroperable.cpg.CIODoubleConnectorBlockEntity;
 import com.cio.createinteroperable.embedded.cpg.CpgEmbeddedConnectorBlock;
 import com.cio.createinteroperable.embedded.cpg.CpgEmbeddedConnectorBlockEntity;
+import com.cio.createinteroperable.embedded.cpg.CpgLargeEmbeddedPanelBlockEntity;
+import com.cio.createinteroperable.embedded.EmbeddedLayout;
+import org.patryk3211.powergrid.electricity.base.IDecoratedTerminal;
 import com.cio.createinteroperable.telephone.cpg.CpgTelephoneBlock;
 import com.cio.createinteroperable.telephone.cpg.CpgTelephoneBlockEntity;
 import com.cio.createinteroperable.CreateInteroperable;
@@ -114,8 +117,18 @@ public final class PowerGridModule {
                     .mapColor(MapColor.STONE)
                     .strength(1.5f, 6.0f)
                     .requiresCorrectToolForDrops()
-                    .noOcclusion()
-                    ));
+                    .noOcclusion(),
+                    EmbeddedLayout.SMALL, 1, id -> IDecoratedTerminal.CONNECTOR, () -> PowerGridModule.CPG_EMBEDDED_CONNECTOR_BE.get()));
+
+    /** CPG Large Embedded Panel &mdash; the Embedded Connector's big brother: twenty terminals on five walls; its CEE twin is in ElectroEnergeticsModule. */
+    public static final DeferredBlock<CpgEmbeddedConnectorBlock> CPG_LARGE_EMBEDDED_PANEL = BLOCKS.register("cpg_large_embedded_panel",
+            () -> new CpgEmbeddedConnectorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5f, 6.0f)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion(),
+                    // pins stand 1 px apart: click boxes reach half a pixel, so neighbours don't overlap
+                    EmbeddedLayout.LARGE, 0.5, EmbeddedLayout.LARGE::label, () -> PowerGridModule.CPG_LARGE_EMBEDDED_PANEL_BE.get()));
 
     /** CPG Utility Pole &mdash; the CEE pole's twin (see ElectroEnergeticsModule), its pins carrying Power Grid wires. */
     public static final DeferredBlock<CpgUtilityPoleBlock> CPG_UTILITY_POLE = BLOCKS.register("cpg_utility_pole",
@@ -138,6 +151,15 @@ public final class PowerGridModule {
                     .pushReaction(PushReaction.BLOCK)
                     .noLootTable()
                     ));
+
+    /** CPG Letterino &mdash; the CEE Letterino's twin (see ElectroEnergeticsModule), wired to Power Grid. */
+    public static final DeferredBlock<com.cio.createinteroperable.letterino.cpg.CpgLetterinoBlock> CPG_LETTERINO = BLOCKS.register("cpg_letterino",
+            () -> new com.cio.createinteroperable.letterino.cpg.CpgLetterinoBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(1.5f, 6.0f)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()));
 
     /** CPG Streetlight &mdash; the CEE Streetlight's twin (see ElectroEnergeticsModule), wired to Power Grid. */
     public static final DeferredBlock<CpgStreetlightBlock> CPG_STREETLIGHT = BLOCKS.register("cpg_streetlight",
@@ -165,6 +187,13 @@ public final class PowerGridModule {
 
     public static final DeferredBlock<AirconMotorBottom240Block> AIRCON_MOTOR_BOTTOM_240 = BLOCKS.register("aircon_motor_bottom_240",
             () -> new AirconMotorBottom240Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0f, 6.0f)
+                    ));
+
+    /** Duct Heater: auxiliary resistive heat on an HVAC unit's supply duct (thermal/DuctHeaterCore). */
+    public static final DeferredBlock<com.cio.createinteroperable.thermal.cpg.DuctHeaterBlock> DUCT_HEATER = BLOCKS.register("duct_heater",
+            () -> new com.cio.createinteroperable.thermal.cpg.DuctHeaterBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(2.0f, 6.0f)
                     ));
@@ -230,6 +259,11 @@ public final class PowerGridModule {
                     (pos, state) -> new CpgEmbeddedConnectorBlockEntity(PowerGridModule.CPG_EMBEDDED_CONNECTOR_BE.get(), pos, state),
                     PowerGridModule.CPG_EMBEDDED_CONNECTOR.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CpgLargeEmbeddedPanelBlockEntity>> CPG_LARGE_EMBEDDED_PANEL_BE =
+            BLOCK_ENTITIES.register("cpg_large_embedded_panel", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new CpgLargeEmbeddedPanelBlockEntity(PowerGridModule.CPG_LARGE_EMBEDDED_PANEL_BE.get(), pos, state),
+                    PowerGridModule.CPG_LARGE_EMBEDDED_PANEL.get()).build(null));
+
     // Domestic Electrical Board (PG-only tiers) — its own BlockEntity carries
     // the PG 4-terminal circuit and the Crayfish ISourceNode bookkeeping. The
     // CEE-wired tiers (ElectroEnergeticsModule) are a fully separate BlockEntity
@@ -269,11 +303,21 @@ public final class PowerGridModule {
                     (pos, state) -> new CpgStreetlightBlockEntity(PowerGridModule.CPG_STREETLIGHT_BE.get(), pos, state),
                     PowerGridModule.CPG_STREETLIGHT.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.letterino.cpg.CpgLetterinoBlockEntity>> CPG_LETTERINO_BE =
+            BLOCK_ENTITIES.register("cpg_letterino", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.cio.createinteroperable.letterino.cpg.CpgLetterinoBlockEntity(PowerGridModule.CPG_LETTERINO_BE.get(), pos, state),
+                    PowerGridModule.CPG_LETTERINO.get()).build(null));
+
     // Aircon motor bottom (both voltages share one type) — see CIOBlocks.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirconMotorBottomBlockEntity>> AIRCON_MOTOR_BOTTOM_BE =
             BLOCK_ENTITIES.register("aircon_motor_bottom", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new AirconMotorBottomBlockEntity(PowerGridModule.AIRCON_MOTOR_BOTTOM_BE.get(), pos, state),
                     PowerGridModule.AIRCON_MOTOR_BOTTOM.get(), PowerGridModule.AIRCON_MOTOR_BOTTOM_240.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.cpg.DuctHeaterBlockEntity>> DUCT_HEATER_BE =
+            BLOCK_ENTITIES.register("duct_heater", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.cio.createinteroperable.thermal.cpg.DuctHeaterBlockEntity(PowerGridModule.DUCT_HEATER_BE.get(), pos, state),
+                    PowerGridModule.DUCT_HEATER.get()).build(null));
 
     // --- Items ---
 
@@ -286,6 +330,9 @@ public final class PowerGridModule {
     public static final DeferredItem<BlockItem> CPG_STREETLIGHT_ITEM = ITEMS.registerSimpleBlockItem(
             "cpg_streetlight", PowerGridModule.CPG_STREETLIGHT);
 
+    public static final DeferredItem<BlockItem> CPG_LETTERINO_ITEM = ITEMS.registerSimpleBlockItem(
+            "cpg_letterino", PowerGridModule.CPG_LETTERINO);
+
     public static final DeferredItem<BlockItem> CIO_CONNECTOR_ITEM = BRIDGE_EXTRAS ? ITEMS.registerSimpleBlockItem(
             "cio_connector", PowerGridModule.CIO_CONNECTOR) : null;
 
@@ -297,6 +344,9 @@ public final class PowerGridModule {
 
     public static final DeferredItem<BlockItem> CPG_EMBEDDED_CONNECTOR_ITEM = ITEMS.registerSimpleBlockItem(
             "cpg_embedded_connector", PowerGridModule.CPG_EMBEDDED_CONNECTOR);
+
+    public static final DeferredItem<BlockItem> CPG_LARGE_EMBEDDED_PANEL_ITEM = ITEMS.registerSimpleBlockItem(
+            "cpg_large_embedded_panel", PowerGridModule.CPG_LARGE_EMBEDDED_PANEL);
 
     public static final DeferredItem<BlockItem> DEB_RECTIFIER_ITEM = ITEMS.registerSimpleBlockItem(
             "deb_rectifier", PowerGridModule.DEB_RECTIFIER);
@@ -316,6 +366,9 @@ public final class PowerGridModule {
     public static final DeferredItem<BlockItem> AIRCON_MOTOR_BOTTOM_240_ITEM = ITEMS.registerSimpleBlockItem(
             "aircon_motor_bottom_240", PowerGridModule.AIRCON_MOTOR_BOTTOM_240);
 
+    public static final DeferredItem<BlockItem> DUCT_HEATER_ITEM = ITEMS.registerSimpleBlockItem(
+            "duct_heater", PowerGridModule.DUCT_HEATER);
+
     /** UV Bulb &mdash; a PG light bulb that wards off hostile mobs instead of lighting the room, and scorches the undead. */
     public static final DeferredItem<SpectralBulb> UV_LIGHT_BULB = ITEMS.register("uv_light_bulb",
             () -> new SpectralBulb(SpectralKind.UV, new Item.Properties()));
@@ -329,20 +382,25 @@ public final class PowerGridModule {
         BLOCK_ENTITIES.register(modEventBus);
         ITEMS.register(modEventBus);
         modEventBus.addListener(RegisterCapabilitiesEvent.class, PowerGridModule::registerCapabilities);
+        // Grid standard: re-rate PG's bulbs (no-op when the startup option is OFF).
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class,
+                event -> event.enqueueWork(com.cio.createinteroperable.cpg.standard.PgBulbStandard::apply));
 
         CIOCreativeTab.add(CIOCreativeTab.Section.CLIMATE, AIRCON_MOTOR_BOTTOM_ITEM, CIOCreativeTab.CLIMATE_BLOCKS);
-        CIOCreativeTab.add(CIOCreativeTab.Section.CLIMATE, AIRCON_MOTOR_BOTTOM_240_ITEM, CIOCreativeTab.CLIMATE_BLOCKS);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, DEB_RECTIFIER_TIER1_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, DEB_RECTIFIER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, DEB_RECTIFIER_TIER3_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, DEB_RECTIFIER_TIER4_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, CPG_TELEPHONE_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, CIO_DOUBLE_CONNECTOR_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, CPG_EMBEDDED_CONNECTOR_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, CPG_UTILITY_POLE_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, CPG_STREETLIGHT_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, UV_LIGHT_BULB);
-        CIOCreativeTab.add(CIOCreativeTab.Section.DEVICES, IR_LIGHT_BULB);
+        CIOCreativeTab.add(CIOCreativeTab.Section.CLIMATE, DUCT_HEATER_ITEM, CIOCreativeTab.CLIMATE_BLOCKS);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, DEB_RECTIFIER_TIER1_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, DEB_RECTIFIER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, DEB_RECTIFIER_TIER3_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, DEB_RECTIFIER_TIER4_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CPG_TELEPHONE_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CIO_DOUBLE_CONNECTOR_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CPG_EMBEDDED_CONNECTOR_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CPG_LARGE_EMBEDDED_PANEL_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CPG_UTILITY_POLE_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CPG_STREETLIGHT_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, CPG_LETTERINO_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, UV_LIGHT_BULB);
+        CIOCreativeTab.add(CIOCreativeTab.Section.POWER_GRID, IR_LIGHT_BULB);
         NeoForge.EVENT_BUS.addListener(SpectralBulbWard::onPositionCheck);
         CIOCreativeTab.offerIcon(2, CIOItems.TAB_ICON);
 

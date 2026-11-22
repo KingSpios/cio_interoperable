@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "B",
+    "P"
+  ],
+  "key": {
+    "C": { "item": "minecraft:clock" },
+    "B": { "item": "minecraft:book" },
+    "P": { "item": "minecraft:compass" }
+  },
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:interoperable_manual"
+  }
+}

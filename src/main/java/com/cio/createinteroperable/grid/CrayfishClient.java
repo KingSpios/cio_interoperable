@@ -46,8 +46,7 @@ public final class CrayfishClient {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerApplianceNodeRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer((BlockEntityType) CIOBlockEntities.LETSDO_LAMP.get(),
-                (BlockEntityRendererProvider) ElectricBlockEntityRenderer::new);
+        // The CIO lamp type's renderer is CIOClient's LetsDoLampRenderer (Iden lamp glow + this node marker).
         if (CIOModules.isEnabled(IdenDecorModule.REQUIRES)) {
             event.registerBlockEntityRenderer((BlockEntityType) IdenDecorModule.ELECTRIC_SWITCH_BE.get(),
                     (BlockEntityRendererProvider) ElectricBlockEntityRenderer::new);

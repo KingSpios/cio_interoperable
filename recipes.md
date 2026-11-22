@@ -205,10 +205,11 @@ CPG one.
 
 ---
 
-## Aircon (cooling)
+## Aircon / HVAC (cooling, heat pump heating, duct heaters)
 
-A three-part air conditioner: a bottom motor unit (grid-specific), a fan on top, and an
-optional venter for ducting.
+An Aircon Motor (grid-specific) works on its own; up to 4 motors line up side by side and up to
+4 Reversing Valves go on the line's east side (wrench to assemble) and turn it into a heat pump.
+Venters do the ducting; Duct Heaters on the supply pipes add resistive backup heat.
 
 **Aircon Motor** (bottom unit, PG)
 
@@ -226,7 +227,23 @@ optional venter for ducting.
 | Electric Motor (any CEE motor) | Electric Pump (CEE) | Electric Motor (any CEE motor) |
 | Fluid Pipe | Basin | Fluid Pipe |
 
-**Aircon Fan** (top unit — no mod required)
+**Reversing Valve** (extension of the motor: needs a PG or CEE Aircon Motor in the recipe; block id `aircon_intake`)
+
+| | | |
+|---|---|---|
+| Copper Sheet | Redstone | Copper Sheet |
+| Fluid Pipe | Aircon Motor (PG or CEE) | Fluid Pipe |
+| Copper Sheet | Redstone | Copper Sheet |
+
+**Duct Heater** (PG: `duct_heater`, needs Power Grid; CEE: `cee_duct_heater`, needs Electro Energetics)
+
+| | | |
+|---|---|---|
+| Iron Sheet | Iron Sheet | Iron Sheet |
+| Fluid Pipe | Heating Coil (PG) / Resistive Heater (CEE) | Fluid Pipe |
+| Iron Sheet | Iron Sheet | Iron Sheet |
+
+**Aircon Fan** (legacy top unit, off the creative tab — no mod required)
 
 | | | |
 |---|---|---|
@@ -326,6 +343,66 @@ You can have anywhere from 0 up to 3 radiator segments in one run.
 
 → **1 CEE Streetlight**
 
+## CEE-wired Traffic Light
+
+**Requires: CEE**
+
+| | | |
+|---|---|---|
+| Iron Sheet | Red Stained Glass Pane | Iron Sheet |
+| Bulb (CEE) | Yellow Stained Glass Pane | Bulb (CEE) |
+| Connector (CEE) | Lime Stained Glass Pane | Connector (CEE) |
+
+→ **1 CEE-wired Traffic Light** (two blocks tall; needs the space above)
+
+## CEE-wired Train Signal
+
+**Requires: CEE** (and the Texel Utopia content config on)
+
+| | | |
+|---|---|---|
+| Iron Sheet | Lime Stained Glass Pane | Iron Sheet |
+| Bulb (CEE) | Train Signal (Create) | Bulb (CEE) |
+| Connector (CEE) | Red Stained Glass Pane | Connector (CEE) |
+
+→ **1 CEE-wired Train Signal** (Flaresley; two blocks tall, needs the space above)
+
+## CEE-wired Searchlight Signal
+
+**Requires: CEE** (and the Texel Utopia content config on)
+
+| | | |
+|---|---|---|
+| Iron Sheet | White Stained Glass Pane | Iron Sheet |
+| Bulb (CEE) | Train Signal (Create) | Bulb (CEE) |
+| Connector (CEE) | | Connector (CEE) |
+
+→ **1 CEE-wired Searchlight Signal** (Searchsley; one block)
+
+## CEE-wired Indicator Signal
+
+**Requires: CEE** (and the Texel Utopia content config on)
+
+| | | |
+|---|---|---|
+| Iron Sheet | Nixie Tube (Create) | Iron Sheet |
+| Bulb (CEE) | Train Signal (Create) | Bulb (CEE) |
+| Connector (CEE) | | Connector (CEE) |
+
+→ **1 CEE-wired Indicator Signal** (Topsley; one block)
+
+## CEE-wired Crossing Light
+
+**Requires: CEE** (and the Texel Utopia content config on)
+
+| | | |
+|---|---|---|
+| White Concrete | Red Stained Glass Pane | Black Concrete |
+| Bulb (CEE) | Iron Sheet | Bulb (CEE) |
+| Connector (CEE) | Red Stained Glass Pane | Connector (CEE) |
+
+→ **1 CEE-wired Crossing Light** (Crossingsley; two blocks tall, needs the space above)
+
 ## Microphone
 
 **Requires: CEE + CC: Tweaked + ComputerCraft CEE Addon**
@@ -404,6 +481,22 @@ each connected side shows a pipe's open end (always in Create's copper pipe look
 pipe is inside). With a block you can see through (glass, leaves), the pipe is drawn inside.
 Wrench: takes the block off (on a bare casing, takes the casing off). Sneak-wrench: takes the
 casing off, giving back the casing, the block and the same pipe that went in.
+
+## Interoperable Manual
+
+**Shaped** (any column):
+
+```
+Clock
+Book
+Compass
+```
+
+→ **1 Interoperable Manual**
+
+The in-game guide. Right-click to open it where you left off; sneak + right-click a block to
+open that block's page. Tabs follow the creative tab's sections, with a search box and an
+overview of every item in each section.
 
 ## Not craftable yet (work in progress)
 

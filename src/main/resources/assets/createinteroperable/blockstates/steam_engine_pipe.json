@@ -1,0 +1,158 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_flat",
+        "x": -90
+      },
+      "when": {
+        "down": "false",
+        "facing": "up|north|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_flat",
+        "x": 90
+      },
+      "when": {
+        "up": "false",
+        "facing": "down|north|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_flat",
+        "y": 180
+      },
+      "when": {
+        "north": "false",
+        "facing": "down|up|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_flat"
+      },
+      "when": {
+        "south": "false",
+        "facing": "down|up|north|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_flat",
+        "y": 90
+      },
+      "when": {
+        "west": "false",
+        "facing": "down|up|north|south|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_flat",
+        "y": 270
+      },
+      "when": {
+        "east": "false",
+        "facing": "down|up|north|south|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_open",
+        "x": -90
+      },
+      "when": {
+        "OR": [
+          {
+            "down": "true"
+          },
+          {
+            "facing": "down"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_open",
+        "x": 90
+      },
+      "when": {
+        "OR": [
+          {
+            "up": "true"
+          },
+          {
+            "facing": "up"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_open",
+        "y": 180
+      },
+      "when": {
+        "OR": [
+          {
+            "north": "true"
+          },
+          {
+            "facing": "north"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_open"
+      },
+      "when": {
+        "OR": [
+          {
+            "south": "true"
+          },
+          {
+            "facing": "south"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_open",
+        "y": 90
+      },
+      "when": {
+        "OR": [
+          {
+            "west": "true"
+          },
+          {
+            "facing": "west"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "model": "create:block/encased_fluid_pipe/block_open",
+        "y": 270
+      },
+      "when": {
+        "OR": [
+          {
+            "east": "true"
+          },
+          {
+            "facing": "east"
+          }
+        ]
+      }
+    }
+  ]
+}

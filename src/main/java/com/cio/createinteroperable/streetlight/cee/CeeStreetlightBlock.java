@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.streetlight.cee;
 
+import com.cio.createinteroperable.CIOTooltips;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.modules.ElectroEnergeticsModule;
 import com.cio.createinteroperable.streetlight.Streetlight;
@@ -138,9 +139,12 @@ public class CeeStreetlightBlock extends SimpleElectricalDeviceBlock<CeeStreetli
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("block.createinteroperable.cee_streetlight.tooltip").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("block.createinteroperable.cee_streetlight.tooltip.rating").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("block.createinteroperable.cee_streetlight.tooltip.wrench").withStyle(ChatFormatting.DARK_GRAY));
+        CIOTooltips.summary(tooltip, Component.translatable("block.createinteroperable.cee_streetlight.tooltip"));
+        CIOTooltips.details(tooltip,
+                Component.translatable("block.createinteroperable.cee_streetlight.tooltip.rating",
+                        Math.round(com.cio.createinteroperable.streetlight.Streetlight.RATED_VOLTAGE), Math.round(com.cio.createinteroperable.streetlight.Streetlight.STRIKE_VOLTAGE),
+                        Math.round(com.cio.createinteroperable.streetlight.Streetlight.FULL_VOLTAGE), Math.round(com.cio.createinteroperable.streetlight.Streetlight.MAX_VOLTAGE)),
+                Component.translatable("block.createinteroperable.cee_streetlight.tooltip.wrench"));
     }
 
     // --- CEE device wiring -----------------------------------------

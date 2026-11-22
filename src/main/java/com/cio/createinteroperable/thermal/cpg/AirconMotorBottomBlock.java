@@ -1,5 +1,8 @@
 package com.cio.createinteroperable.thermal.cpg;
 
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.entity.player.Player;
+import com.cio.createinteroperable.thermal.AirconMotorClient;
 import com.cio.createinteroperable.CIOProperties;
 import com.cio.createinteroperable.ShapeRotation;
 import com.cio.createinteroperable.modules.PowerGridModule;
@@ -66,29 +69,32 @@ public class AirconMotorBottomBlock extends ElectricBlock
     /** = aircon_motor_bottom.json's "power_pin_1_positive" cube (x9-11,y0.1-2.1,z0-2), padded. */
     private static final TerminalBoundingBox POSITIVE_TERMINAL_BASE =
             new TerminalBoundingBox(IDecoratedTerminal.POSITIVE,
-                    9 - CHECK_MARGIN, 0.1 - CHECK_MARGIN, 0 - CHECK_MARGIN,
-                    11 + CHECK_MARGIN, 2.1 + CHECK_MARGIN, 2 + CHECK_MARGIN)
+                    13 - CHECK_MARGIN, 0.9 - CHECK_MARGIN, 0 - CHECK_MARGIN,
+                    15 + CHECK_MARGIN, 2.9 + CHECK_MARGIN, 2 + CHECK_MARGIN)
                     .withColor(IDecoratedTerminal.RED);
     /** = aircon_motor_bottom.json's "power_pin_2_negative" cube (x5-7,y0.1-2.1,z0-2), padded. */
     private static final TerminalBoundingBox NEGATIVE_TERMINAL_BASE =
             new TerminalBoundingBox(IDecoratedTerminal.NEGATIVE,
-                    5 - CHECK_MARGIN, 0.1 - CHECK_MARGIN, 0 - CHECK_MARGIN,
-                    7 + CHECK_MARGIN, 2.1 + CHECK_MARGIN, 2 + CHECK_MARGIN)
+                    5 - CHECK_MARGIN, 0.9 - CHECK_MARGIN, 0 - CHECK_MARGIN,
+                    7 + CHECK_MARGIN, 2.9 + CHECK_MARGIN, 2 + CHECK_MARGIN)
                     .withColor(IDecoratedTerminal.BLUE);
 
     /** Rough envelope of body_box + fin + pin elements â not pixel-perfect, just enough to avoid the full-cube neighbor-culling bug (see ShapeRotation's doc). */
     private static final Map<Direction, VoxelShape> SHAPES = ShapeRotation.forHorizontalFacing(
             new ShapeRotation.Box(0, 0, 1, 16, 16, 15),
-            new ShapeRotation.Box(4, 0, 0, 12, 3, 2));
+            new ShapeRotation.Box(5, 0, 0, 15, 3, 2));
 
-    /** Design voltage of this motor variant — 120 V standard; {@link AirconMotorBottom240Block} overrides. Read by the BlockEntity for every voltage-scaled number. */
-    public float ratedVolts() {
-        return 120f;
+    /** Index into {@link com.cio.createinteroperable.thermal.AirconMotorUnit#VOLTS} a new motor starts on (the screen changes it). */
+    public int defaultVoltageIndex() {
+        return 0;
     }
 
     public AirconMotorBottomBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ASSEMBLED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ASSEMBLED, false)
+                .setValue(CIOProperties.AIRCON_LINKED, false).setValue(CIOProperties.AIRCON_SUPPLY_EAST, false)
+                .setValue(CIOProperties.AIRCON_HOT, false).setValue(CIOProperties.AIRCON_STACKED, false)
+                .setValue(CIOProperties.AIRCON_FINISH, 0));
         setTerminalCollection(BlockStateTerminalCollection.builder(this)
                 .forAllStates(AirconMotorBottomBlock::terminalsFor)
                 .withShapeMapper(state -> SHAPES.get(state.getValue(FACING)))
@@ -115,7 +121,17 @@ public class AirconMotorBottomBlock extends ElectricBlock
         return d;
     }
 
+    /**
+     * A follower's terminals (a line's or a stack's linked motor has no pins): PG needs every state to keep the same
+     * terminal count, so they stay, shrunk to a point inside the casing where no click can ever reach them.
+     */
+    private static final TerminalBoundingBox POSITIVE_HIDDEN = new TerminalBoundingBox(IDecoratedTerminal.POSITIVE, 8, 8, 8, 8, 8, 8);
+    private static final TerminalBoundingBox NEGATIVE_HIDDEN = new TerminalBoundingBox(IDecoratedTerminal.NEGATIVE, 8, 8, 8, 8, 8, 8);
+
     private static TerminalBoundingBox[] terminalsFor(BlockState state) {
+        if (state.getValue(CIOProperties.AIRCON_LINKED)) {
+            return new TerminalBoundingBox[] {POSITIVE_HIDDEN, NEGATIVE_HIDDEN};
+        }
         int angle = clockwiseSteps(state.getValue(FACING)) * 90;
         return new TerminalBoundingBox[] {
                 POSITIVE_TERMINAL_BASE.rotateAroundY(angle),
@@ -126,9 +142,16 @@ public class AirconMotorBottomBlock extends ElectricBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING, ASSEMBLED);
+        builder.add(FACING, ASSEMBLED, CIOProperties.AIRCON_LINKED, CIOProperties.AIRCON_SUPPLY_EAST, CIOProperties.AIRCON_HOT,
+                CIOProperties.AIRCON_STACKED, CIOProperties.AIRCON_FINISH);
     }
 
+    /**
+     * No {@code .getOpposite()}: the model's visual front (the fan/vent face) is authored pointing toward
+     * FACING itself, not away from it (the pins are the back face) — so FACING should match the direction
+     * the PLACING PLAYER is looking, which puts the fan facing them, same as a real appliance set down
+     * facing out toward whoever placed it.
+     */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
@@ -157,11 +180,16 @@ public class AirconMotorBottomBlock extends ElectricBlock
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        if (AirconMotorAssembly.tryAssemble(level, pos)) {
+        com.cio.createinteroperable.thermal.AirconLine.Result line = com.cio.createinteroperable.thermal.AirconLine.tryAssemble(level, pos);
+        if (line == com.cio.createinteroperable.thermal.AirconLine.Result.ASSEMBLED) {
             IWrenchable.playRotateSound(level, pos);
             return InteractionResult.SUCCESS;
         }
-        if (state.getValue(ASSEMBLED)) {
+        if (line == com.cio.createinteroperable.thermal.AirconLine.Result.TOO_LONG || line == com.cio.createinteroperable.thermal.AirconLine.Result.TOO_TALL) {
+            com.cio.createinteroperable.thermal.AirconLine.tellTooBig(context, line);
+            return InteractionResult.SUCCESS;
+        }
+        if (state.getValue(ASSEMBLED) || line == com.cio.createinteroperable.thermal.AirconLine.Result.UNCHANGED) {
             return InteractionResult.PASS;
         }
         BlockState rotated = state.setValue(FACING, state.getValue(FACING).getClockWise());
@@ -194,6 +222,37 @@ public class AirconMotorBottomBlock extends ElectricBlock
     @Override
     public boolean accepts(ItemStack wireStack) {
         return wireStack.is(ModdedTags.Item.WIRES.tag);
+    }
+
+    /**
+     * Empty-handed clicks on any face open the settings screen (the fan face, = FACING,
+     * faces the placing player). Holding anything PASSes so
+     * the wire item's own useOn can connect the pins.
+     */
+    @Override
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            AirconMotorClient.openScreen(pos);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
+                                java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        com.cio.createinteroperable.thermal.AirconTooltips.motor(tooltip);
+    }
+
+    /** A follower whose lead went leads itself again (see {@link com.cio.createinteroperable.thermal.AirconLine#onNeighbourChanged}). */
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
+                                     net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        BlockState next = com.cio.createinteroperable.thermal.AirconLine.onNeighbourChanged(state, direction, neighbor);
+        return super.updateShape(next, direction, neighbor, level, pos, neighborPos);
     }
 
     @Override

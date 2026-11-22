@@ -587,7 +587,7 @@ public class TelephoneBlock extends ElectricBlock
      */
     @Override
     public void appendProperties(ItemStack stack, Player player, List<Component> tooltip) {
-        Voltage.rated(12f, player, tooltip);
+        Voltage.rated(com.cio.createinteroperable.grid.GridStandard.active() ? (float) com.cio.createinteroperable.grid.GridStandard.mainsVolts() : 12f, player, tooltip);
         Resistance.series(TelephoneBlockEntity.COIL_RESISTANCE, player, tooltip);
     }
 

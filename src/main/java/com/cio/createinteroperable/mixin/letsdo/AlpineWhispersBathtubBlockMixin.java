@@ -2,6 +2,7 @@ package com.cio.createinteroperable.mixin.letsdo;
 
 import com.cio.createinteroperable.CIOConfig;
 import com.cio.createinteroperable.letsdo.AlpineFixture;
+import com.cio.createinteroperable.letsdo.AlpineSeating;
 import com.cio.createinteroperable.letsdo.BathtubSupply;
 import com.cio.createinteroperable.letsdo.SinkStates;
 import net.minecraft.core.BlockPos;
@@ -39,11 +40,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(targets = "net.satisfy.alpinewhispers.core.block.BathtubBlock")
 public abstract class AlpineWhispersBathtubBlockMixin {
+    /** Seat height for {@code GeneralUtil.onUse}: its chairs use -0.2, its privy -0.3; a tub sits lower (my pick, not playtested). */
+    private static final double TUB_SEAT_OFFSET = -0.4;
 
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true, require = 0)
     private void createinteroperable$requireSupply(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                   Player player, InteractionHand hand, BlockHitResult hit,
                                                   CallbackInfoReturnable<ItemInteractionResult> cir) {
+        // Getting in: an empty hand on the foot seats the player (the head's click stays the tap).
+        // Washing harmful effects off is AlpineSeating's job once a second while seated.
+        if (stack.isEmpty() && !player.isShiftKeyDown() && !SinkStates.isBathtubHead(state)) {
+            if (level.isClientSide) {
+                cir.setReturnValue(ItemInteractionResult.SUCCESS);
+                return;
+            }
+            ItemInteractionResult seated = AlpineSeating.sit(level, player, hand, hit, TUB_SEAT_OFFSET);
+            if (seated != null && seated.consumesAction()) {
+                cir.setReturnValue(seated);
+                return;
+            }
+        }
         if (level.isClientSide || !CIOConfig.SINK_REQUIRE_PIPE_SUPPLY.get()) {
             return;
         }

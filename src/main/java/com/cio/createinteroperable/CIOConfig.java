@@ -21,6 +21,19 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class CIOConfig {
     public static final ModConfigSpec SPEC;
 
+    /** Startup config (createinteroperable-startup.toml): read once at launch, before registries. */
+    public static final ModConfigSpec STARTUP_SPEC;
+
+    /** The world's voltage convention; see {@link com.cio.createinteroperable.grid.GridStandard}. OFF by default. */
+    public static final ModConfigSpec.EnumValue<com.cio.createinteroperable.grid.GridStandard> GRID_STANDARD;
+
+    /**
+     * Generator Balance (server-side, changed live by an operator from the manual): UNBALANCED = no change, MATCH_CEE =
+     * Power Grid generators give what Electro Energetics alternators give per SU, MATCH_CPG = the reverse. Read at the
+     * point of generation; neither mod's own config is edited. Restart-only (read at world / server start). See {@link com.cio.createinteroperable.generation.GeneratorBalance}.
+     */
+    public static final ModConfigSpec.EnumValue<com.cio.createinteroperable.generation.GeneratorBalance.Mode> GENERATOR_BALANCE;
+
     /**
      * Master switch, <b>on by default</b>. A Refurbished Furniture kitchen sink,
      * bathroom sink, bath or toilet no longer conjures water for free:
@@ -198,7 +211,7 @@ public final class CIOConfig {
     /**
      * <b>Purely experimental</b> (experimental branch only; patches Immersive
      * Vehicles internals and is untested in real play). Master switch for the
-     * Immersive Vehicles AA Spotlight integration, <b>on by default</b>. A ground-placed MTS Official Content Pack AA Base Plate
+     * Immersive Vehicles AA Spotlight integration, <b>off by default</b> (ON in our local instances). A ground-placed MTS Official Content Pack AA Base Plate
      * gets a wireable power terminal on its corner; the Spotlight mounted on it
      * lights its beam, auto-rotates and traverses only while a live rail from a
      * Domestic Electrical Board reaches the plate (6 kW, 120 V while lit).
@@ -207,19 +220,20 @@ public final class CIOConfig {
 
     /**
      * <b>Purely experimental</b> (see {@link #MTS_AA_SPOTLIGHT_REQUIRES_POWER}).
-     * Master switch for the Immersive Vehicles pole-light integration, <b>on by
-     * default</b>. Every IV pole block and Signal Controller becomes a wireable
+     * Master switch for the Immersive Vehicles pole-light integration, <b>off by
+     * default</b> (ON in our local instances). Every IV pole block and Signal Controller becomes a wireable
      * grid node; street lights and traffic signals mounted on a pole light only
      * while a live rail reaches that pole.
      */
     public static final ModConfigSpec.BooleanValue MTS_POLE_LIGHTS_REQUIRE_POWER;
 
     /**
-     * Create: Pipes n Physics only. How hard the Aircon Motor pumps, in Create RPM
-     * (Pipes n Physics' own pump scale; 256 is the maximum a Mechanical Pump can turn).
-     * 0 turns the feature off.
+     * How hard the Aircon Motor pumps, in Create RPM (256 is the maximum a Mechanical Pump can turn): on plain
+     * Create pipes through {@code thermal.VirtualPump}, with Pipes n Physics through its solver
+     * ({@code PipesNPhysicsAirconPressure}). 0 turns the feature off.
      */
     public static final ModConfigSpec.DoubleValue AIRCON_PUMP_RPM;
+    public static final ModConfigSpec.BooleanValue AIRCON_DIRECT_DUCTS;
 
     /**
      * Off by default. Whether a temperature mod's ambient temperature (today:
@@ -239,6 +253,58 @@ public final class CIOConfig {
      * {@link com.cio.createinteroperable.thermal.TemperatureMods#climateBlocksEnabled()}.
      */
     public static final ModConfigSpec.BooleanValue CLIMATE_BLOCKS_WITHOUT_TEMPERATURE_MOD;
+
+    /**
+     * On by default. Whether the Texel Utopia content (the traffic and cosmetic blocks first
+     * made for Land of Signals: the CEE Traffic Signal so far) is offered: creative tab and
+     * recipes. Registered either way, so placed ones never vanish. Read through
+     * {@link TexelUtopiaContent#enabled()}.
+     */
+    public static final ModConfigSpec.BooleanValue TEXEL_UTOPIA_CONTENT;
+
+    /**
+     * <b>Off by default.</b> CIO's own CC: Tweaked apps (Folio, Radiotronic, Redsignal,
+     * Publister, Telecontrol, KitControl, Microcast, Greenlight, Frostfire) come pre-installed on every computer,
+     * in its read-only {@code rom/programs}. See
+     * {@link com.cio.createinteroperable.computer.ComputerApps}.
+     */
+    public static final ModConfigSpec.BooleanValue COMPUTER_APPS_PREINSTALLED;
+
+    /**
+     * <b>Off by default; deliberately unnamed in the config file.</b> "Special Integration #TT33":
+     * when off, everything CIO does for TownTopia stays inert (its mixins apply but every hook
+     * returns straight to TownTopia's own code). On: TownTopia's buildings, rooms, paths and door
+     * opening accept Dramatic Doors' tall doors. Read through
+     * {@link com.cio.createinteroperable.compat.TowntopiaDoors#active()}.
+     */
+    public static final ModConfigSpec.BooleanValue SPECIAL_INTEGRATION_TT33;
+
+    /**
+     * On by default. Only matters with both Legendary Survival Overhaul and Cold Sweat
+     * installed: which one CIO works with. Read through
+     * {@link com.cio.createinteroperable.thermal.TemperatureMods#usingLegendarySurvival()}.
+     */
+    public static final ModConfigSpec.BooleanValue TEMPERATURE_MODS_PREFER_LEGENDARY_SURVIVAL;
+
+    /*
+     * The room heat budget (thermal/climate). Every heater and cooler in one flood-filled room adds or removes heat
+     * units (HU) per tick; the room settles at natural + net HU / load, where load is the HU/t one degree C costs.
+     * Read through com.cio.createinteroperable.thermal.climate.ClimateBalance.
+     */
+    /** HU/t per air block per degree C held away from the outside temperature. */
+    public static final ModConfigSpec.DoubleValue CLIMATE_BLOCK_LOSS;
+    /** HU/t per leak face (a room edge open to the sky, or past the room's reach) per degree C. */
+    public static final ModConfigSpec.DoubleValue CLIMATE_LEAK_LOSS;
+    /** Room thermal inertia: ticks of time constant per air block. */
+    public static final ModConfigSpec.DoubleValue CLIMATE_INERTIA_TICKS_PER_BLOCK;
+    /** mB/t of steam a Steam Outlet makes per engine's worth of boiler power. */
+    public static final ModConfigSpec.IntValue CLIMATE_STEAM_PER_ENGINE;
+    /** Air blocks a room flood fill explores before the rest counts as one big open space. */
+    public static final ModConfigSpec.IntValue CLIMATE_ROOM_MAX_BLOCKS;
+    /** How much faster heat leaks through a hole above (cold through a hole below) than sideways; the other way round, this much slower. */
+    public static final ModConfigSpec.DoubleValue CLIMATE_DIRECTIONAL_LEAK;
+    /** Leak multiplier for a major hole (3x3 = 9 faces or more, or an opening into a huge space). */
+    public static final ModConfigSpec.DoubleValue CLIMATE_MAJOR_HOLE_MULTIPLIER;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -449,7 +515,7 @@ public final class CIOConfig {
         MTS_AA_SPOTLIGHT_REQUIRES_POWER = b
                 .comment("PURELY EXPERIMENTAL: patches Immersive Vehicles internals, untested in real",
                         "play, and may break on any Immersive Vehicles update.",
-                        "ON by default. An Immersive Vehicles (MTS Official Content Pack) AA Base",
+                        "OFF by default. An Immersive Vehicles (MTS Official Content Pack) AA Base",
                         "Plate placed on the ground gets a power terminal on one corner, wireable to",
                         "a Domestic Electrical Board like any appliance. The AA Spotlight mounted on",
                         "it only lights its beam, auto-rotates or traverses while a live rail reaches",
@@ -459,14 +525,14 @@ public final class CIOConfig {
                         "no-op unless Immersive Vehicles is installed. Set false to hand the",
                         "Spotlight straight back to Immersive Vehicles (no power needed).")
                 .translation("createinteroperable.configuration.mtsAaSpotlight.requirePower")
-                .define("requirePower", true);
+                .define("requirePower", false);
         b.pop();
 
         b.translation("createinteroperable.configuration.mtsPoleLights").push("mtsPoleLights");
         MTS_POLE_LIGHTS_REQUIRE_POWER = b
                 .comment("PURELY EXPERIMENTAL: patches Immersive Vehicles internals, untested in real",
                         "play, and may break on any Immersive Vehicles update.",
-                        "ON by default. Every Immersive Vehicles pole block and Signal Controller",
+                        "OFF by default. Every Immersive Vehicles pole block and Signal Controller",
                         "becomes a wireable Domestic Electrical Board node (a bare pole is a free wire",
                         "junction; the Signal Controller draws nothing for now). Street lights,",
                         "flashing signals, traffic and crossing signals mounted on a pole only light",
@@ -476,19 +542,27 @@ public final class CIOConfig {
                         "are untouched. A no-op unless Immersive Vehicles is installed. Set false to",
                         "hand every pole light straight back to Immersive Vehicles (no power needed).")
                 .translation("createinteroperable.configuration.mtsPoleLights.requirePower")
-                .define("requirePower", true);
+                .define("requirePower", false);
         b.pop();
 
         b.translation("createinteroperable.configuration.aircon").push("aircon");
         AIRCON_PUMP_RPM = b
-                .comment("A no-op unless Create: Pipes n Physics is installed. With it, the Aircon",
-                        "Motor acts as its own pump: the cold-air face pushes cold air out and the",
-                        "hot-air face sucks hot air in, so an AC loop needs no pumps along its pipes.",
-                        "This is the pump strength at full power, on Pipes n Physics' Create-RPM",
-                        "scale (256 = the fastest a Mechanical Pump turns). It scales down with the",
-                        "motor's power. 0 disables it and leaves the motor as a plain tank.")
+                .comment("How hard the Aircon Motor pumps, on Create's pump scale (256 = the fastest a",
+                        "Mechanical Pump turns). The motor is its own pump: its cold-air face pushes cold",
+                        "air out and its Hot Air Intake sucks hot air in, so an AC loop needs no pumps",
+                        "along its pipes, on plain Create pipes as well as with Create: Pipes n Physics.",
+                        "On plain Create pipes it moves up to half this many mB per tick. It pumps while",
+                        "the motor is on and powered. 0 disables it and leaves the motor as a plain tank.")
                 .translation("createinteroperable.configuration.aircon.motorPumpRpm")
                 .defineInRange("motorPumpRpm", 256.0, 0.0, 256.0);
+        AIRCON_DIRECT_DUCTS = b
+                .comment("Direct ducts: an HVAC unit hands its air straight to every venter its supply pipes",
+                        "reach, as fast as the venters take it. The pipes only decide which venters are",
+                        "connected. Off, the air has to flow through the pipes, and pipes carry far less than",
+                        "a unit makes: on plain Create pipes a port moves at most half the pump RPM (128 mB/t,",
+                        "so 128 HU/t) and pressure reaches only Create's mechanicalPumpRange (16 blocks).")
+                .translation("createinteroperable.configuration.aircon.directDucts")
+                .define("directDucts", true);
         b.pop();
 
         b.translation("createinteroperable.configuration.temperatureMods").push("temperatureMods");
@@ -503,8 +577,8 @@ public final class CIOConfig {
                 .translation("createinteroperable.configuration.temperatureMods.affectGridDevices")
                 .define("affectGridDevices", false);
         CLIMATE_BLOCKS_WITHOUT_TEMPERATURE_MOD = b
-                .comment("Enable Steam Hearth and Air Conditioning even without Cold Sweat.",
-                        "ON by default. When no temperature mod (Cold Sweat) is installed, the Steam",
+                .comment("Enable Steam Hearth and Air Conditioning even without a temperature mod.",
+                        "ON by default. When no temperature mod (Cold Sweat, Legendary Survival Overhaul) is installed, the Steam",
                         "Hearth (Multi Radiator) and the Aircon parts stay craftable and in the",
                         "creative tab; they work as steam and air machines but change no temperature.",
                         "Set false to withhold them unless a temperature mod is installed. The Steam",
@@ -513,6 +587,54 @@ public final class CIOConfig {
                 .translation("createinteroperable.configuration.temperatureMods.climateBlocksWithoutTemperatureMod")
                 .worldRestart()
                 .define("climateBlocksWithoutTemperatureMod", true);
+        TEMPERATURE_MODS_PREFER_LEGENDARY_SURVIVAL = b
+                .comment("Prefer Legendary Survival Overhaul over Cold Sweat.",
+                        "ON by default. Only matters with both mods installed: CIO's climate blocks then",
+                        "work with Legendary Survival Overhaul and ignore Cold Sweat. Off: the reverse.")
+                .translation("createinteroperable.configuration.temperatureMods.preferLegendarySurvival")
+                .worldRestart()
+                .define("preferLegendarySurvival", true);
+        b.pop();
+
+        b.translation("createinteroperable.configuration.climate").push("climate");
+        CLIMATE_BLOCK_LOSS = b
+                .comment("Heat units (HU) per tick each air block of a room costs per degree C it is held",
+                        "away from the outside temperature. 1 mB of steam = 1 HU of heat; 1 mB of cold air",
+                        "= 1 HU of cooling. At 0.01, 1 HU/t holds 100 blocks 1 C away from outside.")
+                .translation("createinteroperable.configuration.climate.blockLoss")
+                .defineInRange("blockLoss", 0.01, 0.0001, 1.0);
+        CLIMATE_LEAK_LOSS = b
+                .comment("Extra HU per tick per degree C for every leak face: a room edge open to the sky,",
+                        "or where the room runs past the heater's reach.")
+                .translation("createinteroperable.configuration.climate.leakLoss")
+                .defineInRange("leakLoss", 0.1, 0.0, 10.0);
+        CLIMATE_INERTIA_TICKS_PER_BLOCK = b
+                .comment("How slowly a room changes temperature: its time constant is this many ticks per air",
+                        "block (at least one second). Bigger rooms take longer to heat or cool.")
+                .translation("createinteroperable.configuration.climate.inertiaTicksPerBlock")
+                .defineInRange("inertiaTicksPerBlock", 2.0, 0.0, 100.0);
+        CLIMATE_STEAM_PER_ENGINE = b
+                .comment("mB/t of steam a Steam Outlet makes for one Steam Engine's worth of boiler power.",
+                        "Steam drawn through an outlet takes that share of power away from the boiler's",
+                        "engines, and a boiler can only supply this much per heat level.")
+                .translation("createinteroperable.configuration.climate.steamPerEngine")
+                .defineInRange("steamPerEngine", 120, 1, 10000);
+        CLIMATE_ROOM_MAX_BLOCKS = b
+                .comment("How many blocks a room's flood fill explores (each side of a hole in the floor gets",
+                        "the same again). Past it the space counts as huge, like a cave: its openings become",
+                        "major leaks instead of being scanned further.")
+                .translation("createinteroperable.configuration.climate.roomMaxBlocks")
+                .defineInRange("roomMaxBlocks", 2000, 100, 20000);
+        CLIMATE_DIRECTIONAL_LEAK = b
+                .comment("Heat rises and cold sinks: a hole above a heated room (below a cooled one) leaks this",
+                        "many times faster than a hole in a wall, and one the other way this many times slower.")
+                .translation("createinteroperable.configuration.climate.directionalLeak")
+                .defineInRange("directionalLeak", 3.0, 1.0, 20.0);
+        CLIMATE_MAJOR_HOLE_MULTIPLIER = b
+                .comment("A major hole (3x3 = 9 faces or bigger, or an opening into a huge space such as a cave)",
+                        "leaks this many times faster per face than a small one.")
+                .translation("createinteroperable.configuration.climate.majorHoleMultiplier")
+                .defineInRange("majorHoleMultiplier", 4.0, 1.0, 50.0);
         b.pop();
 
         b.translation("createinteroperable.configuration.telephoneVoice").push("telephoneVoice");
@@ -562,13 +684,85 @@ public final class CIOConfig {
                 .define("allowChunkLoading", true);
         b.pop();
 
+        b.translation("createinteroperable.configuration.texelUtopia").push("texelUtopia");
+        TEXEL_UTOPIA_CONTENT = b
+                .comment("Texel Utopia Content enabled?",
+                        "ON by default. Enables the traffic and cosmetic blocks developed for Land of Signals",
+                        "back in the day (the CEE Traffic Signal). False: they leave the creative tab and their",
+                        "recipes are withheld. Blocks already placed keep working either way.",
+                        "Takes effect when a world is next loaded.")
+                .translation("createinteroperable.configuration.texelUtopia.contentEnabled")
+                .worldRestart()
+                .define("contentEnabled", true);
+        b.pop();
+
+        b.translation("createinteroperable.configuration.computerApps").push("computerApps");
+        COMPUTER_APPS_PREINSTALLED = b
+                .comment("Pre-install CIO's computer apps?",
+                        "OFF by default. Needs CC: Tweaked. On: every computer (CC: Tweaked and the CEE addon's)",
+                        "gets CIO's apps built in - folio, radiotronic, redsignal, publister, telecontrol,",
+                        "kitcontrol, microcast, greenlight and frostfire - run by typing their name; 'help apps'",
+                        "lists them. They are",
+                        "read-only and update with the mod. Takes effect when a world is next loaded.")
+                .translation("createinteroperable.configuration.computerApps.preinstall")
+                .worldRestart()
+                .define("preinstall", false);
+        b.pop();
+
+        b.translation("createinteroperable.configuration.generation").push("generation");
+        GENERATOR_BALANCE = b
+                .comment("Generator Balance. Power Grid turns 1 SU of shaft stress into about 0.16 W, Electro Energetics into",
+                        "about 1 W, so a CEE alternator on the same shaft makes about six times the power.",
+                        "UNBALANCED (default): no change. MATCH_CEE (Auto Match: CEE): Power Grid generators are brought up to",
+                        "what CEE gives. MATCH_CPG (Auto Match: CPG): CEE alternators are brought down to what Power Grid gives.",
+                        "Works only with both mods installed and edits neither mod's config files. Takes effect when the world or",
+                        "server next starts. On a server only operators can change it, from the Interoperable Manual or by editing",
+                        "this file.")
+                .translation("createinteroperable.configuration.generation.balance")
+                .worldRestart()
+                .defineEnum("balance", com.cio.createinteroperable.generation.GeneratorBalance.Mode.UNBALANCED);
+        b.pop();
+
+        b.translation("createinteroperable.configuration.special").push("special");
+        SPECIAL_INTEGRATION_TT33 = b
+                .comment("Special Integration #TT33",
+                        "Reserved. Leave off.")
+                .translation("createinteroperable.configuration.special.tt33")
+                .define("tt33", false);
+        b.pop();
+
         SPEC = b.build();
+
+        ModConfigSpec.Builder s = new ModConfigSpec.Builder();
+        s.comment("Grid Standard: the voltage convention bulbs and low-voltage devices are rated for.",
+                        "Read once when the game starts; server and clients should use the same value.")
+                .translation("createinteroperable.configuration.gridStandard")
+                .push("gridStandard");
+        GRID_STANDARD = s
+                .comment("OFF (default): every mod as shipped.",
+                        "Otherwise devices' optimal voltages (and the brownout / cut-off thresholds around them) move",
+                        "by one factor: V12_120 x1, V24_240 x2, V300 x2.5. A device built for 120 V needs 240 V under",
+                        "V24_240; one built for 12 V needs 24 V. Supplies are read as they are; the Power Kits are not affected.",
+                        "Mains (120/240/300 V): telephones, Radio Telephone, Comms Relay (their old 12-240 V window becomes",
+                        "  a band around the centre: powered from 0.875x, overheating above 1.67x, failing at 2x), Power Grid",
+                        "  and CEE bulbs, Streetlights, traffic and train signals, Letterino (cut-off 1.5x), the C:EE addon's",
+                        "  computers, monitors, speakers, modems, signal ports and data scribers; new CEE Creative Batteries.",
+                        "Low voltage (12/24/30 V): Microphone, Power Grid's LV Light Bulb.",
+                        "Both mods follow every standard from their own native one: Power Grid is natively 12/120 V,",
+                        "  Electro Energetics natively 300 V (its Bulb and Indicator Bulb x0.4 at V12_120, x0.8 at V24_240).",
+                        "UV and IR Bulbs never go below 240 V.")
+                .translation("createinteroperable.configuration.gridStandard.standard")
+                .defineEnum("standard", com.cio.createinteroperable.grid.GridStandard.OFF);
+        s.pop();
+        STARTUP_SPEC = s.build();
     }
 
     private CIOConfig() {
     }
 
     public static void register(ModContainer modContainer) {
+        // STARTUP first: loaded on the spot, so static labels and the bulb ratings can read it.
+        modContainer.registerConfig(ModConfig.Type.STARTUP, STARTUP_SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, SPEC);
     }
 }

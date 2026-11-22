@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "createinteroperable:models/block/topsley/lens_glyph_left.obj",
+  "mtl_override": "createinteroperable:models/block/topsley/lens_right.mtl",
+  "flip_v": true,
+  "emissive_ambient": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createinteroperable:block/topsley/pole"
+  }
+}

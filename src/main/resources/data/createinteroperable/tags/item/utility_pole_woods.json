@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:logs",
+    "minecraft:stone",
+    "minecraft:andesite",
+    "minecraft:diorite",
+    {
+      "id": "i_architecture:metal_pillar",
+      "required": false
+    },
+    {
+      "id": "i_architecture:slightly_rusted_metal_pillar",
+      "required": false
+    },
+    {
+      "id": "i_architecture:rusted_metal_pillar",
+      "required": false
+    }
+  ]
+}

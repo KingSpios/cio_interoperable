@@ -1,6 +1,8 @@
 package com.cio.createinteroperable;
 
+import com.cio.createinteroperable.displaylink.MiniDisplayLinkBlockEntity;
 import com.cio.createinteroperable.copycat.CopycatEncasedPipeBlockEntity;
+import com.cio.createinteroperable.copycat.EmbeddedFluidValveBlockEntity;
 import com.cio.createinteroperable.letsdo.LetsDoLampBlockEntity;
 import com.cio.createinteroperable.letsdo.LetsDoLampStates;
 import com.cio.createinteroperable.letsdo.SinkBlockEntity;
@@ -11,13 +13,14 @@ import com.cio.createinteroperable.urbandecor.UrbanDishwasherBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanDryerBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanFanBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanFixtureBlockEntity;
+import com.cio.createinteroperable.urbandecor.UrbanFloorLampBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanLanternBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanToiletBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanFixtures;
 import com.cio.createinteroperable.urbandecor.UrbanRadiatorBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanWashingMachineBlockEntity;
+import com.cio.createinteroperable.thermal.AirconIntakeBlockEntity;
 import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
-import com.cio.createinteroperable.thermal.BrassHeaterBlockEntity;
 import com.cio.createinteroperable.thermal.RadiatorMiddleBlockEntity;
 import com.cio.createinteroperable.thermal.RadiatorValveNorthBlockEntity;
 import com.cio.createinteroperable.thermal.RadiatorValveSouthBlockEntity;
@@ -45,11 +48,6 @@ public class CIOBlockEntities {
                     (pos, state) -> new SteamOutletBlockEntity(CIOBlockEntities.STEAM_OUTLET.get(), pos, state),
                     CIOBlocks.STEAM_OUTLET.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrassHeaterBlockEntity>> BRASS_HEATER =
-            BLOCK_ENTITIES.register("brass_heater", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new BrassHeaterBlockEntity(CIOBlockEntities.BRASS_HEATER.get(), pos, state),
-                    CIOBlocks.BRASS_HEATER.get()).build(null));
-
     // Multi Radiator — see CIOBlocks.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RadiatorValveNorthBlockEntity>> RADIATOR_VALVE_NORTH =
             BLOCK_ENTITIES.register("multi_radiator_north", () -> BlockEntityType.Builder.of(
@@ -75,11 +73,23 @@ public class CIOBlockEntities {
                     (pos, state) -> new CopycatEncasedPipeBlockEntity(CIOBlockEntities.STEAM_ENGINE_PIPE.get(), pos, state),
                     CIOBlocks.STEAM_ENGINE_PIPE.get()).build(null));
 
+    // Create's Display Link block entity on the Mini Display Link — see MiniDisplayLinkBlock.
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MiniDisplayLinkBlockEntity>> MINI_DISPLAY_LINK =
+            BLOCK_ENTITIES.register("mini_display_link", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new MiniDisplayLinkBlockEntity(CIOBlockEntities.MINI_DISPLAY_LINK.get(), pos, state),
+                    CIOBlocks.MINI_DISPLAY_LINK.get()).build(null));
+
     // Create's pipe block entity plus the casing's copied block — see CopycatEncasedPipeBlock.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopycatEncasedPipeBlockEntity>> COPYCAT_ENCASED_PIPE =
             BLOCK_ENTITIES.register("copycat_encased_pipe", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new CopycatEncasedPipeBlockEntity(CIOBlockEntities.COPYCAT_ENCASED_PIPE.get(), pos, state),
                     CIOBlocks.COPYCAT_ENCASED_PIPE.get()).build(null));
+
+    // Create's Fluid Valve block entity plus the casing's pipe kind and copied block - see EmbeddedFluidValveBlock.
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmbeddedFluidValveBlockEntity>> EMBEDDED_FLUID_VALVE =
+            BLOCK_ENTITIES.register("embedded_fluid_valve", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new EmbeddedFluidValveBlockEntity(CIOBlockEntities.EMBEDDED_FLUID_VALVE.get(), pos, state),
+                    CIOBlocks.EMBEDDED_FLUID_VALVE.get()).build(null));
 
     // Attached (via com.cio.createinteroperable.mixin.letsdo.FarmAndCharmSinkBlockMixin)
     // to every registered Let's Do kitchen sink so Create's pipe system will look
@@ -141,6 +151,12 @@ public class CIOBlockEntities {
                     .of(UrbanLanternBlockEntity::new, UrbanFixtures.lanternBlocks().toArray(new Block[0]))
                     .build(null));
 
+    // The Urban Decor floor lamps' power node (upper half) - see UrbanFloorLampBlockEntity.
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UrbanFloorLampBlockEntity>> URBAN_FLOOR_LAMP =
+            BLOCK_ENTITIES.register("urban_floor_lamp", () -> BlockEntityType.Builder
+                    .of(UrbanFloorLampBlockEntity::new, UrbanFixtures.floorLampBlocks().toArray(new Block[0]))
+                    .build(null));
+
     // The Urban Decor radiator as a small Steam Hearth — see UrbanRadiatorBlockEntity.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UrbanRadiatorBlockEntity>> URBAN_RADIATOR =
             BLOCK_ENTITIES.register("urban_radiator", () -> BlockEntityType.Builder
@@ -170,6 +186,16 @@ public class CIOBlockEntities {
             BLOCK_ENTITIES.register("aircon_motor_top", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new AirconMotorTopBlockEntity(CIOBlockEntities.AIRCON_MOTOR_TOP.get(), pos, state),
                     CIOBlocks.AIRCON_MOTOR_TOP.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.ThermostatBlockEntity>> THERMOSTAT =
+            BLOCK_ENTITIES.register("thermostat", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.cio.createinteroperable.thermal.ThermostatBlockEntity(CIOBlockEntities.THERMOSTAT.get(), pos, state),
+                    CIOBlocks.THERMOSTAT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirconIntakeBlockEntity>> AIRCON_INTAKE =
+            BLOCK_ENTITIES.register("aircon_intake", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new AirconIntakeBlockEntity(CIOBlockEntities.AIRCON_INTAKE.get(), pos, state),
+                    CIOBlocks.AIRCON_INTAKE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirconVenterBlockEntity>> AIRCON_VENTER =
             BLOCK_ENTITIES.register("aircon_venter", () -> BlockEntityType.Builder.of(

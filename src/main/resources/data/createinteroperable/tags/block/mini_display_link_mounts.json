@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "electroenergetics:frequency_meter", "required": false },
+    { "id": "electroenergetics:synchroscope", "required": false }
+  ]
+}

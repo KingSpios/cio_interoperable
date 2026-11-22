@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,lit=true": {
+      "model": "urban_decor:block/stainless_steel_soul_lantern"
+    },
+    "hanging=false,lit=false": {
+      "model": "createinteroperable:block/urban_lantern/stainless_steel_soul_lantern_off"
+    },
+    "hanging=true,lit=true": {
+      "model": "urban_decor:block/stainless_steel_soul_lantern_hanging"
+    },
+    "hanging=true,lit=false": {
+      "model": "createinteroperable:block/urban_lantern/stainless_steel_soul_lantern_hanging_off"
+    }
+  }
+}

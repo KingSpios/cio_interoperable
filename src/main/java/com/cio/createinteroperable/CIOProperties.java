@@ -40,6 +40,13 @@ public class CIOProperties {
     public static final BooleanProperty TOP = BooleanProperty.create("top");
 
     /**
+     * Grid Coupler ({@code double_coupler}) mounted upside down under a ceiling: the model,
+     * nubs, needles, slider and outline are all turned 180&deg; about X before the
+     * {@link #PG_FACING} turn (see {@code InteroperableDoubleCouplerBlock#orient}).
+     */
+    public static final BooleanProperty HANGING = BooleanProperty.create("hanging");
+
+    /**
      * Shared by all three Telephone blocks ({@link TelephoneBlock},
      * {@link CpgTelephoneBlock}, {@link CeeTelephoneBlock}) — true exactly
      * while that phone is on an answered, ongoing call, which is when it emits
@@ -63,4 +70,29 @@ public class CIOProperties {
      * electrical backend — that bottom actually is.
      */
     public static final BooleanProperty AIRCON_ASSEMBLED = BooleanProperty.create("assembled");
+
+    /**
+     * An Aircon Motor that is a follower in a line of motors ({@code thermal.AirconLine}): the line's lead motor
+     * powers it, so its model has no pins and it draws nothing itself.
+     */
+    public static final BooleanProperty AIRCON_LINKED = BooleanProperty.create("linked");
+
+    /** The Aircon Motor's supply air leaves through its east face (model frame) instead of its west face; moves the tab. */
+    public static final BooleanProperty AIRCON_SUPPLY_EAST = BooleanProperty.create("supply_east");
+
+    /**
+     * The air at this block's tab is hot: the motor's supply tab while it heats, a Heating Inverter's port tab while
+     * hot air passes it. Turns the tab from blue to red.
+     */
+    public static final BooleanProperty AIRCON_HOT = BooleanProperty.create("hot");
+
+    /** An upper layer of a vertical HVAC stack: no pins, no pipe ports, a grate where the pipe opening was. */
+    public static final BooleanProperty AIRCON_STACKED = BooleanProperty.create("stacked");
+
+    /** The HVAC unit's casing finish by tier: 0 standard white, 1 Premium industrial grey, 2 Commercial dark grey. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty AIRCON_FINISH =
+            net.minecraft.world.level.block.state.properties.IntegerProperty.create("finish", 0, 2);
+
+    /** An Aircon Venter shut by hand: it neither takes nor blows air, its grille is drawn closed. */
+    public static final BooleanProperty VENTER_CLOSED = BooleanProperty.create("closed");
 }

@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.cee;
 
+import com.cio.createinteroperable.CIOTooltips;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.ShapeRotation;
 import com.cio.createinteroperable.modules.ElectroEnergeticsModule;
@@ -133,13 +134,14 @@ public class CeeCompactTransformerBlock extends SimpleElectricalDeviceBlock<CeeC
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("block.createinteroperable.cee_mini_transformer.tooltip")
-                .withStyle(ChatFormatting.GRAY));
+        CIOTooltips.summary(tooltip, Component.translatable("block.createinteroperable.cee_mini_transformer.tooltip.summary"));
         tooltip.add(Component.translatable("block.createinteroperable.cee_mini_transformer.tooltip.max_power")
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(" ").append(Component.translatable(
                 "block.createinteroperable.cee_mini_transformer.tooltip.max_power_value"))
                 .withStyle(ChatFormatting.GOLD));
+        TransformerOvervoltage.appendRating(tooltip);
+        CIOTooltips.details(tooltip, Component.translatable("block.createinteroperable.cee_mini_transformer.tooltip"));
     }
 
     // --- CEE device wiring -----------------------------------------
@@ -169,9 +171,12 @@ public class CeeCompactTransformerBlock extends SimpleElectricalDeviceBlock<CeeC
 
     @Override
     public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int id) {
-        return id == 0 || id == 1
+        // Ids 0/2 are each winding's + pin, 1/3 its - pin (TransformerBehaviour's order); + pins are in phase.
+        // A closed delta of these only works with each + joined to the previous winding's -.
+        return (id == 0 || id == 1
                 ? Component.translatable("createinteroperable.compact_transformer.node.primary")
-                : Component.translatable("createinteroperable.compact_transformer.node.secondary");
+                : Component.translatable("createinteroperable.compact_transformer.node.secondary"))
+                .append(id % 2 == 0 ? " +" : " −");
     }
 
     /** 2 px nubs, 4 px apart: CEE's own size for its 2 px nubs (Capacitor, Diode) instead of the 4 px default. */

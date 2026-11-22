@@ -8,6 +8,7 @@
 # catches a module whose REQUIRES check is wrong, not just a crash.
 
 bare         | create                                          | -
+lso          | legendarysurvivaloverhaul                       | LsoIntegration
 pg           | powergrid                                       | PowerGridModule RedstoneSwitchModule.Cpg
 cee          | electroenergetics                               | ElectroEnergeticsModule RedstoneSwitchModule.Cee
 pg-cee       | powergrid electroenergetics                     | PowerGridModule ElectroEnergeticsModule BridgeModule RedstoneSwitchModule.Cpg RedstoneSwitchModule.Cee

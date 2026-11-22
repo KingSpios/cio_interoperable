@@ -1,0 +1,862 @@
+{
+	"credit": "Made with Blockbench by KingSpios; cut per block from utility_pole_metal_arms_*.json",
+	"textures": {
+		"12": "createinteroperable:block/full_arm",
+		"13": "createinteroperable:block/bolters",
+		"14": "createinteroperable:block/thru_bolt",
+		"15": "createinteroperable:block/long_arm_text",
+		"particle": "createinteroperable:block/full_arm"
+	},
+	"elements": [
+		{
+			"name": "full_arm_next_block",
+			"from": [
+				0,
+				13.99,
+				9
+			],
+			"to": [
+				16,
+				15.99,
+				9
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					4,
+					13.99,
+					7
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#12"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#12"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						16,
+						4
+					],
+					"texture": "#12"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#12"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"texture": "#12"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"texture": "#12"
+				}
+			}
+		},
+		{
+			"name": "full_arm_next_block",
+			"from": [
+				0,
+				13.99,
+				7
+			],
+			"to": [
+				16,
+				15.99,
+				7
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					15.49,
+					6.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						16,
+						4
+					],
+					"texture": "#12"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#12"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#12"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#12"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"rotation": 180,
+					"texture": "#12"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"rotation": 180,
+					"texture": "#12"
+				}
+			}
+		},
+		{
+			"name": "full_arm_next_block",
+			"from": [
+				0,
+				15.99,
+				5
+			],
+			"to": [
+				16,
+				15.99,
+				7
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					15.49,
+					6.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"texture": "#12"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 270,
+					"texture": "#12"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"rotation": 180,
+					"texture": "#12"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 90,
+					"texture": "#12"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						16,
+						4
+					],
+					"rotation": 180,
+					"texture": "#12"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#12"
+				}
+			}
+		},
+		{
+			"name": "full_arm_next_block",
+			"from": [
+				0,
+				15.99,
+				9
+			],
+			"to": [
+				16,
+				15.99,
+				11
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "x",
+				"origin": [
+					8,
+					15.99,
+					10
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"rotation": 180,
+					"texture": "#12"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 90,
+					"texture": "#12"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						0
+					],
+					"texture": "#12"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 270,
+					"texture": "#12"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						16,
+						4
+					],
+					"texture": "#12"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"rotation": 180,
+					"texture": "#12"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22_bolting_elements",
+			"from": [
+				10.600000000000001,
+				13.5,
+				8.7
+			],
+			"to": [
+				12.600000000000001,
+				15.5,
+				9.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					11.600000000000001,
+					14.5,
+					8.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22",
+			"from": [
+				9.5,
+				5.4,
+				10.09
+			],
+			"to": [
+				14.6817,
+				7.4,
+				10.09
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "z",
+				"origin": [
+					32,
+					6.4,
+					10.09
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						12.8667,
+						0,
+						15.5,
+						1
+					],
+					"texture": "#15"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						1,
+						2.6333,
+						2
+					],
+					"texture": "#15"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						1
+					],
+					"texture": "#15"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0,
+						2.6333,
+						0
+					],
+					"texture": "#15"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0,
+						2.6333,
+						0
+					],
+					"texture": "#15"
+				}
+			}
+		},
+		{
+			"name": "support_arm_23",
+			"from": [
+				9.5,
+				5.4,
+				6.09
+			],
+			"to": [
+				14.6817,
+				7.4,
+				6.09
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "z",
+				"origin": [
+					32,
+					6.4,
+					6.09
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						12.8667,
+						0,
+						15.5,
+						1
+					],
+					"texture": "#15"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						1,
+						2.6333,
+						2
+					],
+					"texture": "#15"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						1
+					],
+					"texture": "#15"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0,
+						2.6333,
+						0
+					],
+					"texture": "#15"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0,
+						2.6333,
+						0
+					],
+					"texture": "#15"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22_bolting_elements",
+			"from": [
+				10.600000000000001,
+				13.5,
+				9.7
+			],
+			"to": [
+				12.600000000000001,
+				15.5,
+				10.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					11.600000000000001,
+					14.5,
+					9.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22_bolting_elements",
+			"from": [
+				10.600000000000001,
+				13.5,
+				5.7
+			],
+			"to": [
+				12.600000000000001,
+				15.5,
+				6.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					11.600000000000001,
+					14.5,
+					5.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22_bolting_elements",
+			"from": [
+				10.600000000000001,
+				13.5,
+				6.7
+			],
+			"to": [
+				12.600000000000001,
+				15.5,
+				7.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					11.600000000000001,
+					14.5,
+					6.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22_bolting_elements",
+			"from": [
+				11.100000000000001,
+				13.9,
+				5
+			],
+			"to": [
+				12.100000000000001,
+				14.9,
+				11
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					11.100000000000001,
+					13.9,
+					9
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						2,
+						3,
+						3
+					],
+					"texture": "#14"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						6,
+						1
+					],
+					"texture": "#14"
+				},
+				"south": {
+					"uv": [
+						2,
+						3,
+						3,
+						4
+					],
+					"texture": "#14"
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						6,
+						2
+					],
+					"texture": "#14"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						1,
+						8
+					],
+					"texture": "#14"
+				},
+				"down": {
+					"uv": [
+						1,
+						2,
+						2,
+						8
+					],
+					"texture": "#14"
+				}
+			}
+		}
+	]
+}

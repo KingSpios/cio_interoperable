@@ -19,14 +19,23 @@
     "FluidTankBoilerSyncMixin",
     "LampEmissiveMixin",
     "FluidNetworkSteamFlowMixin",
-    "ServerLevelSongMixin"
+    "FluidPropagatorChimneyMixin",
+    "FluidReactionsGasMixin",
+    "PipeConnectionFlowAccessor",
+    "ServerLevelSongMixin",
+    "LadderPoleMixin",
+    "PoleLadderClimbMixin"
   ],
   "client": [
     "SoundBufferLibraryMixin",
     "ClientPacketListenerSoundMixin",
     "SoundManagerAccessor",
     "SoundEngineAccessor",
-    "ChannelAccessor"
+    "ChannelAccessor",
+    "CreativeItemPickerMenuMixin",
+    "CreativeScreenSelectedTabAccessor",
+    "CreativeScreenBannersMixin",
+    "AirCurrentVenterParticlesMixin"
   ],
   "minVersion": "0.8"
 }

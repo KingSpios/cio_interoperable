@@ -2,8 +2,8 @@ package com.cio.createinteroperable.thermal;
 
 import com.cio.createinteroperable.CIOFluids;
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWorldTemp;
+import com.cio.createinteroperable.thermal.lso.LsoWorldTemp;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -251,7 +251,10 @@ public class BrassHeaterBlockEntity extends KineticBlockEntity {
      * Cold-Sweat-less install.
      */
     public static boolean isCold(net.minecraft.world.level.Level level, BlockPos pos) {
-        if (Mods.COLD_SWEAT.present()) {
+        if (TemperatureMods.usingLegendarySurvival()) {
+            return LsoWorldTemp.isFreezing(level, pos);
+        }
+        if (TemperatureMods.usingColdSweat()) {
             return ColdSweatWorldTemp.getWorldTemperatureC(level, pos) < 0;
         }
         return level.getBiome(pos).value().getBaseTemperature() < 0f;

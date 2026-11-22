@@ -2,6 +2,7 @@ package com.cio.createinteroperable.modules;
 
 import com.cio.createinteroperable.CreateInteroperable;
 import com.cio.createinteroperable.thermal.coldsweat.ColdSweatIntegration;
+import com.cio.createinteroperable.thermal.lso.LsoIntegration;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.compat.PipesNPhysicsIntegration;
 import com.cio.createinteroperable.voice.VoiceCallTracker;
@@ -91,6 +92,10 @@ public final class CIOModules {
         if (isEnabled(ColdSweatIntegration.REQUIRES)) {
             ColdSweatIntegration.register();
             markEnabled("ColdSweatIntegration");
+        }
+        if (isEnabled(LsoIntegration.REQUIRES)) {
+            LsoIntegration.register();
+            markEnabled("LsoIntegration");
         }
         if (isEnabled(PipesNPhysicsIntegration.REQUIRES)) {
             PipesNPhysicsIntegration.register(modEventBus);

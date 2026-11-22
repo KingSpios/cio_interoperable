@@ -68,6 +68,8 @@ public class InteroperableDoubleCouplerRenderer extends SafeBlockEntityRenderer<
         ms.pushPose();
         ms.translate(0.5, 0.5, 0.5);
         ms.mulPose(Axis.YP.rotationDegrees(-facingAngle));
+        if (InteroperableDoubleCouplerBlock.hanging(state))
+            ms.mulPose(Axis.XP.rotationDegrees(180)); // blockstate x: 180, applied before y
         ms.translate(-0.5, -0.5, -0.5);
 
         drawNeedle(POINTER_LW, state, ms, buffer, light, PIN_LW, rad);

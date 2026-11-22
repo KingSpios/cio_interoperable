@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
-import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
+import com.cio.createinteroperable.powerkit.PowerKitLabels;
 import org.patryk3211.powergrid.electricity.sim.node.FloatingNode;
 import org.patryk3211.powergrid.electricity.sim.node.ProvidedVoltageSourceCoupling;
 
@@ -42,25 +42,31 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 /**
- * The shared <b>substation</b> BlockEntity (tier 3 "Commercial", tier 4
- * "Industrial"). On top of {@link DebRectifierBlockEntity} it adds:
+ * The shared <b>substation</b> BlockEntity (tier 2 "Domestic" via
+ * {@link PowerKitTier2BlockEntity}, tier 3 "Commercial", tier 4 "Industrial").
+ * On top of {@link DebRectifierBlockEntity} it adds:
  * <ul>
  *   <li><b>A multi-tap intake.</b> A Create slider ({@code intakeMode}) picks
  *       one of {@link DebTier.Substation#modes()}. Every voltage-dependent
  *       hook ({@link #primaryVolts()}, {@link #primaryInternalResistance()},
  *       {@link #softCap}/{@link #hardCap}, {@link #mvStepDownWatts()}, &hellip;)
  *       reads {@link #mode()}.</li>
- *   <li><b>Three feeds.</b> An HV pass-through ({@link SwitchedWire}, live only
- *       in taps that {@link DebTier.Substation.Mode#hvFeedLive()}), a regulated
- *       120&nbsp;V step-down and the 12&nbsp;V step-down.</li>
+ *   <li><b>Regulated outlets only.</b> The Line Outlet (pins 2/3, tiers
+ *       3&ndash;4: its own voltage from {@link DebTier.Substation#lineVolts},
+ *       fixed on tier 3, picked on tier 4's control panel, independent of the
+ *       intake tap), the 120&nbsp;V outlet and the 12&nbsp;V outlet. Each is an
+ *       ideal source whose draw is billed onto the intake through
+ *       {@link #reflectedIdealFeedWatts()}; nothing is strapped straight to the
+ *       intake. The Line Outlet and the 120&nbsp;V outlet count against the
+ *       120&nbsp;V pool's caps.</li>
  *   <li><b>The temperature viewer.</b> The {@link ThermalBehaviour} itself now
  *       lives on {@link DebRectifierBlockEntity} (every tier is fan-coolable);
- *       tier 3 only adds its 240&rarr;120 step-down loss to
- *       {@link #thermalHeatWatts()} and paints {@link #getTemperatureC()} on the
+ *       the substations add their conversion losses to
+ *       {@link #thermalHeatWatts()} and paint {@link #getTemperatureC()} on the
  *       temperature plate.</li>
  * </ul>
- * {@link PowerKitTier4BlockEntity} is a thin subclass — it only changes
- * {@link #tier()} and a couple of model-geometry hooks.
+ * {@link PowerKitTier4BlockEntity} is a thin subclass — it changes
+ * {@link #tier()}, a couple of model-geometry hooks, and adds the control panel.
  */
 public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements PowerKitComputerAccess {
 
@@ -68,13 +74,13 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
     private ScrollValueBehaviour intakeMode;
 
     // --- circuit (substation layout) -------------------------------
-    /** HV pass-through positive lead; open in taps whose {@code hvFeedLive} is false. */
-    private SwitchedWire hvSwitch;
+    /** Regulated Line Outlet (pins 2/3; ideal source, billed onto the intake). Null without a Line Outlet (tier 2). */
+    private ProvidedVoltageSourceCoupling lineFeed;
     /** Regulated intake&rarr;120 V step-down feed (ideal source, reflected onto the intake). */
     private ProvidedVoltageSourceCoupling mv120Feed;
 
-    /** Series resistance currently dimming the HV pass-through (see {@link PowerKitControls#dimmerResistance}). Transient. */
-    private double hvDimmerOhms;
+    /** Selected Line Outlet voltage, an index into {@link DebTier.Substation#lineVolts}; -1 = the tier's default. */
+    private int lineIndex = -1;
 
     /**
      * The control-panel levers. Only tier 4 has the panel; tiers 2&ndash;3 stay at
@@ -84,7 +90,7 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
     private PowerKitControls controls;
 
     // --- synced readout state --------------------------------------
-    private float hvFeedWatts;
+    private float lineFeedWatts;
     private float mv120FeedWatts;
     private float intakeVoltsSynced;
     // temperatureC lives on DebRectifierBlockEntity (every tier is thermal now)
@@ -103,9 +109,9 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
         return true;
     }
 
-    /** true &rarr; the model has the HV pass-through terminal pair (tiers 3/4); the tier-2 Domestic kit does not. Constant: read during construction. */
-    public boolean hasHvFeed() {
-        return true;
+    /** true &rarr; the model has the Line Outlet pin pair (tiers 3/4); the tier-2 Domestic kit does not. Constant: read during construction. */
+    public boolean hasLineOutlet() {
+        return sub().hasLineOutlet();
     }
 
     /**
@@ -197,6 +203,79 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
 
     public String intakeModeDisplay(int index) {
         return modeLabelStr(index);
+    }
+
+    // ------------------------------------------------------- Line Outlet
+
+    /** Selected Line Outlet voltage index (the tier's default until someone picks one). */
+    public int lineVoltsIndex() {
+        int count = lineVoltsCount();
+        if (count == 0) {
+            return 0;
+        }
+        return Mth.clamp(lineIndex < 0 ? sub().lineDefault() : lineIndex, 0, count - 1);
+    }
+
+    /** How many voltages the Line Outlet offers: 0 (tier 2), 1 (tier 3, fixed) or more (tier 4). */
+    public int lineVoltsCount() {
+        return sub().lineVolts().length;
+    }
+
+    public double lineVoltsAt(int index) {
+        return sub().lineVoltsAt(index);
+    }
+
+    /** Server side: picks the Line Outlet's voltage (control panel, computers). */
+    public void setLineVoltsIndex(int index) {
+        if (lineVoltsCount() == 0) {
+            return;
+        }
+        int clamped = Mth.clamp(index, 0, lineVoltsCount() - 1);
+        if (clamped != lineVoltsIndex()) {
+            lineIndex = clamped;
+            setChanged();
+            sendData();
+        }
+    }
+
+    /** The Line Outlet's nominal voltage now; 0 without one. */
+    public double lineVolts() {
+        return hasLineOutlet() ? sub().lineVoltsAt(lineVoltsIndex()) : 0.0;
+    }
+
+    /** Tier 4: the Line Outlet is held off (its breaker is open, or the load shedder dropped it). */
+    protected boolean lineBlocked() {
+        return false;
+    }
+
+    /** Tier 4: the load shedder dropped the regulated 120 V feed. */
+    protected boolean mv120Blocked() {
+        return false;
+    }
+
+    /** Watts out of the regulated 120 V feed pins. Client-safe (synced). */
+    public float mv120FeedWatts() {
+        return mv120FeedWatts;
+    }
+
+    /** Converter efficiency to the Line Outlet: lossless only when its voltage equals the intake tap. */
+    protected double lineEfficiency() {
+        return Math.abs(lineVolts() - primaryVolts()) < 0.5 ? 1.0 : STEP_DOWN_EFFICIENCY;
+    }
+
+    /** Regulated Line Outlet EMF: its own voltage, held down to the brownout point (0 while switched off). */
+    protected double lineEmf() {
+        return isSwitchedOff() || lineBlocked() ? 0.0 : Math.max(0.0, DebTier.regulatedEmf(lineVolts(), intakeVolts(), primaryVolts(),
+                tier().brownoutFraction(), controls().voltageFactor(PowerKitControls.Lever.LINE)));
+    }
+
+    /**
+     * The Line Outlet's terminal voltage, from its EMF less its own sag (not read off
+     * the coupling's nodes: with nothing wired there it is a floating island that reads ~0).
+     */
+    protected double lineRailVolts() {
+        double current = lineFeed != null ? Math.abs(lineFeed.getCurrent()) : 0.0;
+        return Math.max(0.0, lineEmf() - current * DebTier.FEED_OHMS);
     }
 
     public double intakeModeVolts(int index) {
@@ -293,23 +372,24 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
 
     @Override
     public void buildCircuit(CircuitBuilder builder) {
-        // Substation layout: [0,1] intake, [2,3] HV feed (tiers 3/4 only),
+        // Substation layout: [0,1] intake, [2,3] Line Outlet (tiers 3/4 only),
         // then the 120 V feed pair, then the 12 V feed pair.
-        boolean hv = hasHvFeed();
-        int mvIdx = hv ? 4 : 2;
+        boolean line = hasLineOutlet();
+        int mvIdx = line ? 4 : 2;
         builder.setTerminalCount(mvIdx + 4);
 
         intakePositive = builder.terminalNode(0);
         intakeNegative = builder.terminalNode(1);
         primaryLoad = builder.connect((float) R_OPEN, intakePositive, intakeNegative);
 
-        // HV Feed — switched pass-through straight off the intake. Real
-        // parallel branch, so its draw is metered but NOT reflected.
-        if (hv) {
-            FloatingNode hvPos = builder.terminalNode(2);
-            FloatingNode hvNeg = builder.terminalNode(3);
-            hvSwitch = builder.connectSwitch(FEED_PASSTHROUGH_R, intakePositive, hvPos, true);
-            builder.connect(FEED_PASSTHROUGH_R, intakeNegative, hvNeg);
+        // Line Outlet — regulated source at its own voltage, isolated from the
+        // intake. Ideal: electricalTick bills its draw onto primaryLoad.
+        if (line) {
+            FloatingNode linePos = builder.terminalNode(2);
+            FloatingNode lineNeg = builder.terminalNode(3);
+            lineFeed = builder.addInternalNode(ProvidedVoltageSourceCoupling.class,
+                    linePos, lineNeg, (float) DebTier.FEED_OHMS);
+            lineFeed.setVoltageProvider(this::lineEmf);
         }
 
         // 120 V Feed — regulated step-down (ratio = 120 / tap volts). Ideal
@@ -330,7 +410,7 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
 
     /** Regulated 120 V feed EMF = 120 / tap volts x solved intake volts (0 while switched off). */
     protected double mv120Emf() {
-        return isSwitchedOff() ? 0.0 : Math.max(0.0, DebTier.regulatedEmf(120.0, intakeVolts(), primaryVolts(), tier().brownoutFraction(), poolVoltageFactor(Pool.MV)));
+        return isSwitchedOff() || mv120Blocked() ? 0.0 : Math.max(0.0, DebTier.regulatedEmf(120.0, intakeVolts(), primaryVolts(), tier().brownoutFraction(), poolVoltageFactor(Pool.MV)));
     }
 
     // ---------------------------------------------------- tier hooks
@@ -375,10 +455,14 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
         return mvFeedEfficiency();
     }
 
-    /** The 120 V step-down is real hardware doing work only above the 120 V tap; at 120 V it's a bare strap (no hum). */
+    /**
+     * Conversion hardware doing work: the 120 V side above the 120 V tap, plus the
+     * Line Outlet whenever its voltage differs from the tap (a 1:1 strap hums not).
+     */
     @Override
     protected double mvStepDownWatts() {
-        return primaryVolts() > 120.0 ? linkedWatts[Pool.MV.ordinal()] + mv120FeedWatts : 0.0;
+        double mv = primaryVolts() > 120.0 ? linkedWatts[Pool.MV.ordinal()] + mv120FeedWatts : 0.0;
+        return mv + (lineEfficiency() < 1.0 ? lineFeedWatts : 0.0);
     }
 
     @Override
@@ -388,23 +472,8 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
 
     @Override
     protected void meterFeeds() {
-        double hvPower = controls().feedPower(PowerKitControls.Lever.HV);
-        boolean hvLive = mode().hvFeedLive() && !isSwitchedOff() && hvPower > 0.0;
-        double hvCurrent = (hvSwitch != null && hvLive) ? Math.abs(hvSwitch.current()) : 0.0;
-        // Watts delivered past the dimmer (its own series drop is not the load's).
-        hvFeedWatts = (float) Math.max(0.0, intakeVolts() * hvCurrent - hvCurrent * hvCurrent * hvDimmerOhms);
-
-        if (hvSwitch != null) {
-            hvSwitch.setState(hvLive);
-            // A pass-through can't have its voltage scaled, so the HV lever dims it
-            // with a series resistance sized to the load it just saw.
-            double dimmer = hvLive ? PowerKitControls.dimmerResistance(
-                    intakeVolts(), hvCurrent, 2 * FEED_PASSTHROUGH_R, hvDimmerOhms, hvPower) : 0.0;
-            if (Math.abs(dimmer - hvDimmerOhms) > 0.02 * Math.max(dimmer, hvDimmerOhms)) {
-                hvDimmerOhms = dimmer;
-                hvSwitch.setResistance(FEED_PASSTHROUGH_R + hvDimmerOhms);
-            }
-        }
+        double lineCurrent = lineFeed != null ? Math.abs(lineFeed.getCurrent()) : 0.0;
+        lineFeedWatts = (float) (lineRailVolts() * lineCurrent);
 
         double mv120Current = mv120Feed != null ? Math.abs(mv120Feed.getCurrent()) : 0.0;
         mv120FeedWatts = (float) (mvRailVolts() * mv120Current);
@@ -412,25 +481,27 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
         double lvCurrent = lvFeed != null ? Math.abs(lvFeed.getCurrent()) : 0.0;
         float lvWatts = (float) (lvRailVolts() * lvCurrent);
 
-        // Both HV pass-through and the 120 V feed count against the MV pool.
-        externalWatts[Pool.MV.ordinal()] = hvFeedWatts + mv120FeedWatts;
+        // The Line Outlet and the 120 V feed both count against the MV pool.
+        externalWatts[Pool.MV.ordinal()] = lineFeedWatts + mv120FeedWatts;
         externalWatts[Pool.LV.ordinal()] = lvWatts;
     }
 
     @Override
     protected double reflectedIdealFeedWatts() {
-        // Base handles the 12 V side. Add the regulated 120 V feed (ideal
-        // source). The HV pass-through is a real branch — not reflected.
-        return super.reflectedIdealFeedWatts() + mv120FeedWatts / mvFeedEfficiency();
+        // Base handles the 12 V side. Add the regulated 120 V feed and the
+        // Line Outlet (both ideal sources), each through its own converter.
+        return super.reflectedIdealFeedWatts() + mv120FeedWatts / mvFeedEfficiency()
+                + lineFeedWatts / lineEfficiency();
     }
 
     // ---------------------------------------------------- thermal
 
-    /** Base heat ({@link DebRectifierBlockEntity#thermalHeatWatts()}) + this substation's 240&rarr;120 step-down conversion loss. */
+    /** Base heat ({@link DebRectifierBlockEntity#thermalHeatWatts()}) + this substation's 120 V and Line Outlet conversion losses. */
     @Override
     protected double thermalHeatWatts() {
         return super.thermalHeatWatts()
-                + (1.0 / mvFeedEfficiency() - 1.0) * mv120FeedWatts;
+                + (1.0 / mvFeedEfficiency() - 1.0) * mv120FeedWatts
+                + (1.0 / lineEfficiency() - 1.0) * lineFeedWatts;
     }
 
     @Override
@@ -439,12 +510,12 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
         super.postElectricalTick(server); // applies thermalHeatWatts() to the ThermalBehaviour
     }
 
-    /** HV pass-through feed draw (W). Client-safe (synced). */
-    public float getHvFeedWatts() {
-        return hvFeedWatts;
+    /** Line Outlet draw (W). Client-safe (synced). */
+    public float getLineFeedWatts() {
+        return lineFeedWatts;
     }
 
-    /** Short label of the selected tap ("240 V", "1 kV", …), for the HV viewer plate. */
+    /** Short label of the selected tap ("240 V", "1 kV", …). */
     public String modeLabelText() {
         return mode().label();
     }
@@ -471,7 +542,7 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
     public java.util.List<ViewerSpec> viewerSpecs() {
         float b = 3.1f; // tier-3 bottom row; mid +4, top +8
         return java.util.List.of(
-                new ViewerSpec("HV", Integer.toString(Math.round(getHvFeedWatts())), false, 5f, b),
+                new ViewerSpec("LINE", Integer.toString(Math.round(getLineFeedWatts())), false, 5f, b),
                 new ViewerSpec("12v", pct(getRailLoad(Pool.LV)), isRailFaulted(Pool.LV), 11f, b),
                 new ViewerSpec("TEMP", Math.round(getTemperatureC()) + "°",
                         getTemperatureC() >= overheatCelsius() * 0.8, 5f, b + 4f),
@@ -487,30 +558,42 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
     private static final String GK = "createinteroperable.goggle.power_kit.";
 
     @Override
-    protected void appendGoggleExtras(List<Component> tooltip) {
+    protected void appendIntakeTapTooltip(List<Component> tooltip, boolean sneaking) {
+        if (!sneaking) {
+            return;
+        }
         CreateLang.builder()
                 .add(Component.translatable(GK + "intake_mode",
                         Component.literal(mode().label()).withStyle(ChatFormatting.AQUA)))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
+    }
 
-        if (mode().hvFeedLive()) {
-            CreateLang.builder()
-                    .add(Component.translatable(GK + "hv_feed",
-                            Component.literal(mode().label()).withStyle(ChatFormatting.AQUA),
-                            Component.literal(Integer.toString(Math.round(hvFeedWatts))).withStyle(ChatFormatting.AQUA)))
-                    .style(ChatFormatting.GRAY)
-                    .forGoggles(tooltip, 1);
+    /** The Line Outlet: its voltage; sneaking adds its draw. */
+    @Override
+    protected void appendGoggleExtras(List<Component> tooltip, boolean sneaking) {
+        if (!hasLineOutlet()) {
+            return;
         }
+        Component volts = Component.literal(PowerKitLabels.volts(lineVolts())).withStyle(ChatFormatting.AQUA);
+        Component line = sneaking
+                ? Component.translatable(GK + "line_outlet_detail", volts,
+                        Component.literal(Integer.toString(Math.round(lineFeedWatts))).withStyle(ChatFormatting.AQUA))
+                : Component.translatable(GK + "line_outlet", volts);
+        CreateLang.builder()
+                .add(line)
+                .style(ChatFormatting.GRAY)
+                .forGoggles(tooltip, 1);
         // The temperature line is emitted by DebRectifierBlockEntity#appendTemperatureTooltip for every tier.
     }
 
     @Override
     protected void read(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        hvFeedWatts = tag.getFloat("HvFeedWatts");
+        lineFeedWatts = tag.getFloat("LineFeedWatts");
         mv120FeedWatts = tag.getFloat("Mv120FeedWatts");
         intakeVoltsSynced = tag.getFloat("IntakeVolts");
+        lineIndex = tag.contains("LineVoltsIndex") ? tag.getInt("LineVoltsIndex") : -1;
         controls().read(tag);
         // TemperatureC round-trips in DebRectifierBlockEntity#read/#write
     }
@@ -518,9 +601,12 @@ public class PowerKitTier3BlockEntity extends DebRectifierBlockEntity implements
     @Override
     protected void write(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putFloat("HvFeedWatts", hvFeedWatts);
+        tag.putFloat("LineFeedWatts", lineFeedWatts);
         tag.putFloat("Mv120FeedWatts", mv120FeedWatts);
         tag.putFloat("IntakeVolts", intakeVoltsSynced);
+        if (lineIndex >= 0) {
+            tag.putInt("LineVoltsIndex", lineIndex);
+        }
         controls().write(tag);
     }
 }

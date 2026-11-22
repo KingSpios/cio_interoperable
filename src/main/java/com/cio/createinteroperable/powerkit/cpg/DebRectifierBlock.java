@@ -44,10 +44,10 @@ import java.util.List;
  * the mounting surface). It carries two things at once:
  *
  * <ul>
- *   <li><b>Six PG wire terminals</b> (the model's nubs): one <b>120&nbsp;V
- *       intake</b> pair (bottom-front centre &mdash; the single grid feed),
- *       plus two <b>Power Feed</b> output pairs up top &mdash; a 120&nbsp;V
- *       pass-through and a regulated 12&nbsp;V step-down &mdash; for driving
+ *   <li><b>Six PG wire terminals</b> (the model's nubs): one <b>intake</b>
+ *       pair (bottom-front centre &mdash; the single grid feed, 120&nbsp;V or
+ *       240&nbsp;V by the slider), plus two <b>Power Feed</b> output pairs up
+ *       top &mdash; a regulated 120&nbsp;V and a regulated 12&nbsp;V &mdash; for driving
  *       CPG's own fixtures downstream. Feed draw is metered and counted
  *       against the matching pool's cap.</li>
  *   <li><b>A Crayfish electricity <em>source</em> node</b> (handled by

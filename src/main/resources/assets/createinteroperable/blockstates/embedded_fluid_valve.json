@@ -1,0 +1,111 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east|west",
+            "axis_along_first": "true"
+          },
+          {
+            "facing": "up|down",
+            "axis_along_first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/copycat_encased_pipe/opening"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east|west",
+            "axis_along_first": "true"
+          },
+          {
+            "facing": "up|down",
+            "axis_along_first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/copycat_encased_pipe/opening",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east|west",
+            "axis_along_first": "false"
+          },
+          {
+            "facing": "north|south",
+            "axis_along_first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/copycat_encased_pipe/opening",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east|west",
+            "axis_along_first": "false"
+          },
+          {
+            "facing": "north|south",
+            "axis_along_first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/copycat_encased_pipe/opening",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "up|down",
+            "axis_along_first": "false"
+          },
+          {
+            "facing": "north|south",
+            "axis_along_first": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/copycat_encased_pipe/opening",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "up|down",
+            "axis_along_first": "false"
+          },
+          {
+            "facing": "north|south",
+            "axis_along_first": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/copycat_encased_pipe/opening",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -349,7 +349,7 @@ public class CpgTelephoneBlock extends ElectricBlock implements IBE<CpgTelephone
 
     @Override
     public void appendProperties(ItemStack stack, Player player, List<Component> tooltip) {
-        Voltage.rated(12f, player, tooltip);
+        Voltage.rated(com.cio.createinteroperable.grid.GridStandard.active() ? (float) com.cio.createinteroperable.grid.GridStandard.mainsVolts() : 12f, player, tooltip);
         Resistance.series(CpgTelephoneBlockEntity.COIL_RESISTANCE, player, tooltip);
     }
 

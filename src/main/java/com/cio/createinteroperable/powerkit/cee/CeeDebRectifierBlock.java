@@ -238,7 +238,7 @@ public class CeeDebRectifierBlock extends SimpleElectricalDeviceBlock<DebCeeDevi
      * The nub's size for the wire-spool node outline. CEE draws that outline as a
      * cube of {@link #getNodeSize}; CIO's {@code WireSpoolNodeBoxMixin} swaps in the
      * exact box from {@link #getNodeExtents}, so a flat nub (tier 4's 2&times;1&times;2
-     * intake / HV) isn't a cube. The cube fallback is the nub's largest side.
+     * intake / Line Outlet) isn't a cube. The cube fallback is the nub's largest side.
      */
     @Override
     public float getNodeSize(Level level, BlockPos pos, BlockState state, int id) {
@@ -252,17 +252,21 @@ public class CeeDebRectifierBlock extends SimpleElectricalDeviceBlock<DebCeeDevi
         return PowerKitGeometry.orientSize(state, nubSize(id));
     }
 
-    /** Hover label for each CEE node; the intake one follows the kit's selected tap. */
+    /** Hover label for each CEE node; the intake one follows the kit's selected tap, the Line Outlet its own voltage. */
     @Override
     public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int id) {
         if (id == PowerKitSignalNub.NODE_ID) {
             return PowerKitLabels.signal();
         }
         String intake = null;
+        String line = null;
         if (level != null && level.getBlockEntity(pos) instanceof CeeDebRectifierBlockEntity be) {
             intake = PowerKitLabels.volts(be.primaryVolts());
+            if (be instanceof CeePowerKitTier3BlockEntity substation && substation.hasLineOutlet()) {
+                line = PowerKitLabels.volts(substation.lineVolts());
+            }
         }
-        return PowerKitLabels.ceeNode(id, intake, outletsNorth());
+        return PowerKitLabels.ceeNode(id, intake, line, outletsNorth());
     }
 
     @Override

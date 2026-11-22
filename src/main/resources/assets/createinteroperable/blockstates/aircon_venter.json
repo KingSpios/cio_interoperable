@@ -1,8 +1,224 @@
 {
   "variants": {
-    "facing=north": { "model": "createinteroperable:block/aircon_venter" },
-    "facing=east": { "model": "createinteroperable:block/aircon_venter", "y": 90 },
-    "facing=south": { "model": "createinteroperable:block/aircon_venter", "y": 180 },
-    "facing=west": { "model": "createinteroperable:block/aircon_venter", "y": 270 }
+    "facing=north,vent=down,closed=false": {
+      "model": "createinteroperable:block/aircon_venter"
+    },
+    "facing=north,vent=down,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed"
+    },
+    "facing=east,vent=down,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "y": 90
+    },
+    "facing=east,vent=down,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "y": 90
+    },
+    "facing=south,vent=down,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "y": 180
+    },
+    "facing=south,vent=down,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "y": 180
+    },
+    "facing=west,vent=down,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "y": 270
+    },
+    "facing=west,vent=down,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "y": 270
+    },
+    "facing=north,vent=up,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 180
+    },
+    "facing=north,vent=up,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 180
+    },
+    "facing=east,vent=up,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,vent=up,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,vent=up,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,vent=up,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,vent=up,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,vent=up,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,vent=north,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270
+    },
+    "facing=north,vent=north,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270
+    },
+    "facing=east,vent=north,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270
+    },
+    "facing=east,vent=north,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270
+    },
+    "facing=south,vent=north,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,vent=north,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,vent=north,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270
+    },
+    "facing=west,vent=north,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270
+    },
+    "facing=north,vent=east,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 90
+    },
+    "facing=north,vent=east,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 90
+    },
+    "facing=east,vent=east,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 90
+    },
+    "facing=east,vent=east,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 90
+    },
+    "facing=south,vent=east,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 90
+    },
+    "facing=south,vent=east,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 90
+    },
+    "facing=west,vent=east,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,vent=east,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,vent=south,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 90
+    },
+    "facing=north,vent=south,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 90
+    },
+    "facing=east,vent=south,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 180
+    },
+    "facing=east,vent=south,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 180
+    },
+    "facing=south,vent=south,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 180
+    },
+    "facing=south,vent=south,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 180
+    },
+    "facing=west,vent=south,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 180
+    },
+    "facing=west,vent=south,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 180
+    },
+    "facing=north,vent=west,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 270
+    },
+    "facing=north,vent=west,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 270
+    },
+    "facing=east,vent=west,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,vent=west,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,vent=west,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 270
+    },
+    "facing=south,vent=west,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 270
+    },
+    "facing=west,vent=west,closed=false": {
+      "model": "createinteroperable:block/aircon_venter",
+      "x": 270,
+      "y": 270
+    },
+    "facing=west,vent=west,closed=true": {
+      "model": "createinteroperable:block/aircon_venter_closed",
+      "x": 270,
+      "y": 270
+    }
   }
 }

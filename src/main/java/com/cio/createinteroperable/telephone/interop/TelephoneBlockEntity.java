@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.telephone.interop;
 
+import com.cio.createinteroperable.pole.PoleAppliance;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.CIOValueBox;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
@@ -252,7 +253,7 @@ public class TelephoneBlockEntity extends ElectricBlockEntity implements IHaveHo
         double voltage = ceeActive && ceeDevice != null
                 ? Math.abs(ceeDevice.getLastVoltage())
                 : Math.abs(positiveNode.getVoltage() - negativeNode.getVoltage());
-        core.serverTick(voltage);
+        core.serverTick(PoleAppliance.voltsAcross(level, worldPosition, voltage, COIL_RESISTANCE));
     }
 
     /**
@@ -350,7 +351,8 @@ public class TelephoneBlockEntity extends ElectricBlockEntity implements IHaveHo
 
     @Override
     public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        core.addToTooltip(tooltip);
+        core.addToTooltip(tooltip, isPlayerSneaking);
+        com.cio.createinteroperable.pole.PoleFedClient.addLine(level, worldPosition, tooltip);
         return true;
     }
 

@@ -41,6 +41,7 @@ public final class PnwCeeNodes {
     private static Method getConnectorData;
     private static boolean warned;
     private static Method getSubCantileverSettings;
+    private static final Map<Class<?>, Boolean> CONTACT_TIP_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private PnwCeeNodes() {
     }
@@ -63,8 +64,81 @@ public final class PnwCeeNodes {
      * {@code 0} at {@link #nodeLocal}.
      */
     public static Map<Integer, Vec3> nodePositions(Level level, BlockPos pos, BlockState state) {
-        Map<Integer, Vec3> contact = isCantilever(state.getBlock()) ? cantileverContactPoints(level, pos, state) : null;
+        Map<Integer, Vec3> contact = null;
+        if (isCantilever(state.getBlock())) {
+            contact = cantileverContactPoints(level, pos, state);
+        } else if (hasContactTip(level, pos, state)) {
+            Vec3 tip = contactTip(level, pos, state, 0);
+            contact = tip != null ? Map.of(0, tip) : null;
+        }
         return contact != null ? contact : Map.of(0, nodeLocal(state));
+    }
+
+    /**
+     * True for a connector that is not a PnW cantilever but still holds a
+     * contact wire at a computed tip: PnW's tensioning device, and add-on
+     * cantilevers built on PnW's connector base (Spanish Cantilevers' cantilever
+     * and tunnel support). They answer {@code getConnectorData} with a
+     * {@code CantileverConnectorDataProvider}, like a single-arm cantilever, and
+     * the bridge mirrors their wires from that tip, so the CEE node goes there too.
+     * Cached per block class: whether a block answers that way never changes.
+     */
+    public static boolean hasContactTip(Level level, BlockPos pos, BlockState state) {
+        Object block = state.getBlock();
+        if (isCantilever(block) || !isConnector(block)) {
+            return isCantilever(block);
+        }
+        Boolean known = CONTACT_TIP_BLOCKS.get(block.getClass());
+        if (known != null) {
+            return known;
+        }
+        Object provider = connectorData(level, pos, state, 0);
+        if (provider == null) {
+            return false; // not cached: the block entity may simply not be there yet
+        }
+        boolean tip = provider.getClass().getSimpleName().equals("CantileverConnectorDataProvider");
+        CONTACT_TIP_BLOCKS.put(block.getClass(), tip);
+        return tip;
+    }
+
+    /** Block-local contact wire tip of (sub-)cantilever {@code index}, or null if PnW cannot say. */
+    private static Vec3 contactTip(Level level, BlockPos pos, BlockState state, int index) {
+        Object provider = connectorData(level, pos, state, index);
+        if (provider == null) {
+            return null;
+        }
+        try {
+            // getAttachOffset() lives on BasicConnectorDataProvider (the cantilever's
+            // provider extends it), not on the abstract ConnectorDataProvider.
+            Vector3d offset = (Vector3d) provider.getClass().getMethod("getAttachOffset").invoke(provider);
+            return offset == null ? null : new Vec3(offset.x, offset.y, offset.z);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            warnOnce(exception);
+            return null;
+        }
+    }
+
+    /** PnW's connector data for point 0 with sub-cantilever {@code index} selected. */
+    private static Object connectorData(Level level, BlockPos pos, BlockState state, int index) {
+        try {
+            if (getConnectorData == null) {
+                Class<?> customDataClass = Class.forName("de.mrjulsen.wires.item.CustomData");
+                customData = customDataClass.getConstructor(CompoundTag.class);
+                getConnectorData = Class.forName("de.mrjulsen.wires.block.IWireConnector")
+                        .getMethod("getConnectorData", Level.class, BlockPos.class, customDataClass, int.class);
+            }
+            return getConnectorData.invoke(state.getBlock(), level, pos, customData.newInstance(pointData(index)), 0);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            warnOnce(exception);
+            return null;
+        }
+    }
+
+    private static void warnOnce(Exception exception) {
+        if (!warned) {
+            warned = true;
+            CreateInteroperable.LOGGER.warn("Could not read PnW contact wire points; their CEE nodes fall back to the block centre.", exception);
+        }
     }
 
     /**
@@ -98,30 +172,21 @@ public final class PnwCeeNodes {
             return null;
         }
         try {
-            if (getConnectorData == null) {
-                Class<?> customDataClass = Class.forName("de.mrjulsen.wires.item.CustomData");
-                customData = customDataClass.getConstructor(CompoundTag.class);
-                getConnectorData = Class.forName("de.mrjulsen.wires.block.IWireConnector")
-                        .getMethod("getConnectorData", Level.class, BlockPos.class, customDataClass, int.class);
-            }
             if (getSubCantileverSettings == null || !getSubCantileverSettings.getDeclaringClass().isInstance(be)) {
                 getSubCantileverSettings = be.getClass().getMethod("getSubCantileverSettings");
             }
             int count = Math.min(Math.max(((List<?>) getSubCantileverSettings.invoke(be)).size(), 1), MAX_CANTILEVERS);
             Map<Integer, Vec3> points = new TreeMap<>();
             for (int i = 0; i < count; i++) {
-                Object provider = getConnectorData.invoke(state.getBlock(), level, pos, customData.newInstance(pointData(i)), 0);
-                // getAttachOffset() lives on BasicConnectorDataProvider (the cantilever's
-                // provider extends it), not on the abstract ConnectorDataProvider.
-                Vector3d offset = (Vector3d) provider.getClass().getMethod("getAttachOffset").invoke(provider);
-                points.put(i, new Vec3(offset.x, offset.y, offset.z));
+                Vec3 tip = contactTip(level, pos, state, i);
+                if (tip == null) {
+                    return null;
+                }
+                points.put(i, tip);
             }
             return points;
         } catch (ReflectiveOperationException | RuntimeException exception) {
-            if (!warned) {
-                warned = true;
-                CreateInteroperable.LOGGER.warn("Could not read PnW cantilever contact points; their CEE nodes fall back to the block centre.", exception);
-            }
+            warnOnce(exception);
             return null;
         }
     }

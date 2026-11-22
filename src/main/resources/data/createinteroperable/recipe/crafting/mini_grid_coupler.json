@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "powergrid" },
+    { "type": "neoforge:mod_loaded", "modid": "electroenergetics" }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": { "item": "powergrid:wire_connector" },
+    "C": { "item": "electroenergetics:connector" },
+    "L": { "item": "minecraft:clock" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "A": { "item": "create:andesite_casing" }
+  },
+  "pattern": [
+    "W C",
+    "WLC",
+    "IAI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:mini_grid_coupler"
+  }
+}

@@ -25,6 +25,9 @@ public final class RefurbishedFurnitureModule {
         // Sitting on Refurbished Furniture's toilet cleanses like Urban Decor's (see CrayfishToilets).
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 com.cio.createinteroperable.appliance.CrayfishToilets::onPlayerTick);
+        // Its bath has no seat of its own: an empty-handed click sits in it, and a filled bath washes (CrayfishToilets).
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                com.cio.createinteroperable.appliance.CrayfishToilets::onRightClick);
         if (FMLEnvironment.dist.isClient()) {
             RefurbishedFurnitureModuleClient.register(modEventBus);
         }

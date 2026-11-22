@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.cee;
 
+import com.cio.createinteroperable.cee.display.CeeTransformerVoltages;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.google.common.collect.ImmutableList;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -37,7 +38,7 @@ import java.util.List;
  * CEE's table and its index helpers are package-private there, so they are
  * copied here rather than reused.
  */
-public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, CeeTransformerVoltages {
     protected ScrollValueBehaviour ratio;
     protected double power;
     protected double lastSentPower = -1.0;
@@ -45,6 +46,21 @@ public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implement
     protected double secondaryVoltage;
     /** Client-only hum handle, typed loosely so this common class never names a client class; see {@link CeeCompactTransformerClient}. */
     Object soundInstance;
+
+    @Override
+    public double cio$primaryVoltage() {
+        return primaryVoltage;
+    }
+
+    @Override
+    public double cio$secondaryVoltage() {
+        return secondaryVoltage;
+    }
+
+    @Override
+    public double cio$power() {
+        return power;
+    }
 
     /** Copied verbatim from CEE's TransformerBlockEntity#ratios. */
     @SuppressWarnings("unchecked")
@@ -61,6 +77,9 @@ public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implement
             Couple.create(1, 33), Couple.create(1, 36), Couple.create(1, 40), Couple.create(1, 43),
             Couple.create(1, 46), Couple.create(1, 50)
     };
+
+    /** The 20 kV rating and what happens past it. */
+    private final TransformerOvervoltage overvoltage = new TransformerOvervoltage();
 
     public CeeCompactTransformerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -109,12 +128,20 @@ public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implement
                 .add(com.cio.createinteroperable.Lang.translate("cee.max_suffix"))
                 .style(ChatFormatting.DARK_GRAY)
                 .forGoggles(tooltip, 1);
+        if (TransformerOvervoltage.isOver(Math.max(Math.abs(primaryVoltage), Math.abs(secondaryVoltage)))) {
+            com.cio.createinteroperable.Lang.translate("transformer.goggles.overvoltage")
+                    .style(ChatFormatting.RED).forGoggles(tooltip, 1);
+        }
         return true;
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (level instanceof net.minecraft.server.level.ServerLevel server
+                && overvoltage.tick(server, worldPosition, Math.max(Math.abs(primaryVoltage), Math.abs(secondaryVoltage)))) {
+            return;
+        }
         if (!level.isClientSide && Math.abs(lastSentPower - power) > 100.0) {
             lastSentPower = power;
             sendData();

@@ -1,0 +1,7 @@
+{
+  "parent": "neoforge:item/bucket_drip",
+  "loader": "neoforge:fluid_container",
+  "fluid": "createinteroperable:hot_air",
+  "flip_gas": true,
+  "apply_tint": true
+}

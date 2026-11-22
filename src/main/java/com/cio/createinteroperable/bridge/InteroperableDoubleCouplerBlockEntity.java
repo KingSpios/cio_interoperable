@@ -329,7 +329,7 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     /** East-face slider on the hinge tip at the default facing, carried through the block's own facing (see {@link CIOValueBox}). */
     private static CIOValueBox hingeTipSlot() {
         return new CIOValueBox(SLOT_BASE, Direction.EAST, 5 / 16f,
-                (state, v) -> InteroperableSmallBlock.rotateY(v, InteroperableSmallBlock.angleFor(state)));
+                InteroperableDoubleCouplerBlock::orient);
     }
 
     @Override

@@ -70,8 +70,8 @@ public class RadiatorValveNorthBlock extends KineticBlock implements IBE<Radiato
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ASSEMBLED = BooleanProperty.create("assembled");
     /** Drives the {@code #0} pipe sub-texture only (see multi_radiator_north_*.json) — value pushed by RadiatorValveNorthBlockEntity. */
-    public static final net.minecraft.world.level.block.state.properties.EnumProperty<BrassHeaterBlock.HeatLevel> HEAT_LEVEL =
-            net.minecraft.world.level.block.state.properties.EnumProperty.create("heat_level", BrassHeaterBlock.HeatLevel.class);
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<HeatLevel> HEAT_LEVEL =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("heat_level", HeatLevel.class);
     /**
      * Mirrors of {@link #HEAT_LEVEL} as plain booleans, unlisted in this
      * block's blockstate JSON (a wildcard there, same trick
@@ -99,7 +99,7 @@ public class RadiatorValveNorthBlock extends KineticBlock implements IBE<Radiato
     public RadiatorValveNorthBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ASSEMBLED, false)
-                .setValue(HEAT_LEVEL, BrassHeaterBlock.HeatLevel.COLD)
+                .setValue(HEAT_LEVEL, HeatLevel.COLD)
                 .setValue(HEAT_WARM, false).setValue(HEAT_HOT, false).setValue(HEAT_BLAZING, false));
     }
 

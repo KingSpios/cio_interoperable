@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.streetlight.cee;
 
+import com.cio.createinteroperable.pole.PoleLighting;
 import com.cio.createinteroperable.streetlight.Streetlight;
 import com.cio.createinteroperable.streetlight.StreetlightLamp;
 import com.george_vi.electroenergetics.CEESoundEvents;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 /**
  * Electro Energetics side of the Streetlight: the shared 120 V / 25 W
  * {@link StreetlightLamp} between the left pin (node 0) and the right pin
@@ -25,6 +28,10 @@ import net.minecraft.world.phys.Vec3;
  * resistor; otherwise a 1 M&Omega; sense tap, which keeps the goggle voltage
  * readout alive while drawing nothing. A bulb burning out plays CEE's own
  * {@code short_arc} sound plus a medium spark.
+ *
+ * <p>Hung on a Utility Pole whose BASE's streetlighting pins are live
+ * ({@link PoleLighting}), the lamp runs on that voltage instead, its load on
+ * the pole's grid; its own pins are then only a sense tap.</p>
  *
  * <p>{@code getVoltageAt(pos, 0, 1)} is already the RMS over CEE's micro-ticks
  * (verified in the 1.1.1 jar), so AC supplies are measured correctly.</p>
@@ -34,6 +41,9 @@ public class CeeStreetlightDevice extends SimpleElectricalDevice {
 
     private final StreetlightLamp lamp = new StreetlightLamp();
     private CeeStreetlightBlockEntity be;
+    /** The pole BASE this tick's lamp draws from, or null when on its own pins. */
+    @Nullable
+    private BlockPos feedBase;
 
     public CeeStreetlightDevice(Level level, BlockPos pos, DevicesSavedData deviceSD, SimulatedDeviceType<?> type) {
         super(level, pos, deviceSD, type);
@@ -45,19 +55,37 @@ public class CeeStreetlightDevice extends SimpleElectricalDevice {
         if (found != null) {
             lamp.setSwitchedOn(found.isSwitchedOn());
         }
-        bridges.builder(pos).resistor(0, 1, lamp.energised() ? Streetlight.LAMP_RESISTANCE : SENSE_RESISTANCE);
+        feedBase = poleFeed();
+        if (feedBase != null && lamp.energised()) {
+            PoleLighting.demand(level, feedBase, pos);
+        }
+        bridges.builder(pos).resistor(0, 1, lamp.energised() && feedBase == null ? Streetlight.LAMP_RESISTANCE : SENSE_RESISTANCE);
+    }
+
+    /** The BASE of the Utility Pole this hangs on, while its streetlighting pins are live. */
+    @Nullable
+    private BlockPos poleFeed() {
+        if (!level.isLoaded(pos)) {
+            return null;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!state.hasProperty(Streetlight.FACING)) {
+            return null;
+        }
+        BlockPos base = PoleLighting.baseFor(level, pos, state.getValue(Streetlight.FACING));
+        return base != null && PoleLighting.live(PoleLighting.feedVolts(level, base)) ? base : null;
     }
 
     @Override
     public void postTick(SimulationResults results) {
-        double voltage = Math.abs(results.getVoltageAt(pos, 0, 1));
+        double voltage = feedBase != null ? PoleLighting.feedVolts(level, feedBase) : Math.abs(results.getVoltageAt(pos, 0, 1));
         double power = lamp.power(voltage);
         if (lamp.update(voltage) && level.isLoaded(pos)) {
             burnOutEffects();
         }
         CeeStreetlightBlockEntity target = blockEntity();
         if (target != null) {
-            target.applyOutput(lamp.bulb(), lamp.effectiveness(voltage), voltage, lamp.broken() ? 0.0 : power);
+            target.applyOutput(lamp.bulb(), lamp.effectiveness(voltage), voltage, lamp.broken() ? 0.0 : power, feedBase != null);
         }
     }
 

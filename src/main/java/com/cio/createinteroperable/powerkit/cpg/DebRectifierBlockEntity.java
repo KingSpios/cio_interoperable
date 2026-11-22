@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.powerkit.cpg;
 
+import com.cio.createinteroperable.ui.GoggleText;
 import com.cio.createinteroperable.CreateInteroperable;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.compat.Mods;
@@ -10,6 +11,9 @@ import com.cio.createinteroperable.grid.GridConnection;
 import com.cio.createinteroperable.grid.Pool;
 import com.cio.createinteroperable.powerkit.DebNodeBox;
 import com.cio.createinteroperable.powerkit.DebTier;
+import com.cio.createinteroperable.powerkit.IndustrialControls;
+import com.cio.createinteroperable.powerkit.PowerKitAudio;
+import com.cio.createinteroperable.powerkit.PowerKitGuard;
 import com.cio.createinteroperable.powerkit.PowerKitReadout;
 import com.cio.createinteroperable.powerkit.PowerKitSwitch;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -42,12 +46,13 @@ import java.util.List;
  * <p>Since the single-intake rewire the Kit is:</p>
  * <ul>
  *   <li>a Power Grid device with <b>one intake</b> (terminals 0/1) &mdash;
- *       120&nbsp;V on tiers 1&ndash;2, 240&nbsp;V (mode-switchable to 120&nbsp;V)
- *       on tier&nbsp;3 &mdash; carrying an aggregate resistive load recomputed
- *       every tick from the appliances linked to the board, plus Power Feed
- *       outputs (a 120&nbsp;V pass-through / step-down, a regulated 12&nbsp;V
- *       step-down, and on tier&nbsp;3 a high-voltage pass-through) whose draw is
- *       metered and folded back onto the intake;</li>
+ *       a fixed 120&nbsp;V on tier&nbsp;1, a slider-picked tap on tiers
+ *       2&ndash;4 ({@link DebTier.Substation#modes()}) &mdash; carrying an
+ *       aggregate resistive load recomputed every tick from the appliances
+ *       linked to the board, plus regulated outlets (12&nbsp;V on every tier,
+ *       120&nbsp;V on tiers 2&ndash;4, the Line Outlet on tiers 3&ndash;4) whose
+ *       draw is metered and billed back onto the intake. None of them is a
+ *       straight pass-through;</li>
  *   <li>an {@link ApplianceSource} &mdash; appliances wrench-link to it, and the
  *       board decides each tick which pools to energise. The distribution itself
  *       runs on whichever appliance-grid backend is active (Crayfish's node graph
@@ -100,8 +105,6 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
      */
     public static final int OVERLOAD_GRACE_TICKS = 60;
 
-    /** Near-zero-resistance lead for a Power Feed pass-through. */
-    static final float FEED_PASSTHROUGH_R = 0.001f;
     /** Default nominal primary (intake) voltage; overridden per tier / per mode. */
     private static final double PRIMARY_VOLTS = 120.0;
     /** Step-down efficiency: feed-side watts cost this much more off the intake (waste = the hum / the heat). */
@@ -121,7 +124,7 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         return false;
     }
 
-    /** true &rarr; the model has the tier-3 five-plate viewer bank (HV%, temp, 120V%, 12V%, usage). */
+    /** true &rarr; the model has the tier-3 five-plate viewer bank (Line Outlet W, temp, 120V%, 12V%, usage). */
     public boolean usesTier3Viewers() {
         return false;
     }
@@ -142,8 +145,6 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     protected FloatingNode intakePositive, intakeNegative;
     /** Aggregate appliance load across the intake; resistance rewritten every electricalTick. */
     protected ElectricWire primaryLoad;
-    /** 120 V Power Feed pass-through lead (tier 2); its current is the downstream 120 V draw. */
-    protected ElectricWire mvFeedWire;
     /** Regulated 12 V Power Feed output — an internal source held at {@link #stepDownRatio()} x intake volts. */
     protected ProvidedVoltageSourceCoupling lvFeed;
 
@@ -176,6 +177,9 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     /** Previous tick's {@link #gauge}, for {@code Mth.lerp(partialTicks, ...)} in the renderer. */
     public float gaugePrev;
 
+    /** Intake overvoltage tracker; created on first use (the super constructor calls into subclasses). */
+    private PowerKitGuard guard;
+
     public DebRectifierBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -198,24 +202,13 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         // arrays are still null here. tier() is safe (static constant). Seed the
         // load resistor open and let the first electricalTick() drop in the
         // real value.
-        boolean mv = tier().hasMediumVoltageFeed();
-        // [0,1] intake; [2,3] 120 V Power Feed pass-through (tier 2 only); then the 12 V Power Feed pair.
-        int lvFeedIdx = mv ? 4 : 2;
+        // Tier 1 layout (tiers 2-4 override): [0,1] intake, [2,3] the 12 V Power Feed.
+        int lvFeedIdx = 2;
         builder.setTerminalCount(lvFeedIdx + 2);
 
         intakePositive = builder.terminalNode(0);
         intakeNegative = builder.terminalNode(1);
         primaryLoad = builder.connect((float) R_OPEN, intakePositive, intakeNegative);
-
-        if (mv) {
-            // 120 V Power Feed: a near-zero-R pass-through straight off the
-            // intake, so whatever the player wires here is a real parallel
-            // branch the solver already draws from the grid.
-            FloatingNode mvFeedPositive = builder.terminalNode(2);
-            FloatingNode mvFeedNegative = builder.terminalNode(3);
-            mvFeedWire = builder.connect(FEED_PASSTHROUGH_R, intakePositive, mvFeedPositive);
-            builder.connect(FEED_PASSTHROUGH_R, intakeNegative, mvFeedNegative);
-        }
 
         // 12 V Power Feed: a regulated step-down source, EMF = ratio x solved
         // intake volts, isolated from the intake nodes (same isolated-outlet
@@ -351,13 +344,13 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     }
 
     /**
-     * Watts actually flowing through a <em>real</em> voltage step-down to the
-     * 120&nbsp;V rail (as opposed to a straight pass-through/1:1 strap) — the
-     * trigger for the 120&nbsp;V transformer hum. {@code 0} on tiers 1-2
-     * (nothing is stepped: appliances are direct on the 120&nbsp;V primary,
-     * and tier 2's Power Feed is a bare wire) and on tier 3 in 120&nbsp;V mode
-     * (also a 1:1 strap — nothing to indicate). Tier 3 in 240&nbsp;V mode
-     * overrides with the real 240&rarr;120 draw.
+     * Watts actually flowing through a <em>real</em> voltage conversion (as
+     * opposed to a 1:1 regulated strap) on the 120&nbsp;V side &mdash; the
+     * trigger for the 120&nbsp;V transformer hum. {@code 0} on tier 1 (its
+     * appliances sit on the 120&nbsp;V primary) and on any substation whose
+     * outputs all match its intake tap. The substation tiers override with
+     * the 120&nbsp;V feed's draw above the 120&nbsp;V tap plus the Line
+     * Outlet's whenever its voltage differs from the tap.
      */
     protected double mvStepDownWatts() {
         return 0.0;
@@ -366,9 +359,9 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     /**
      * Watts pulled from <em>ideal internal sources</em> (the regulated feeds)
      * that must be reflected onto the intake resistor because the solver does
-     * not draw them from the grid automatically. Base: the 12 V side. Tier 3
-     * adds its regulated 120 V feed. Real pass-through feeds (tier 2's 120 V,
-     * tier 3's HV) are NOT here — they are already parallel branches.
+     * not draw them from the grid automatically. Base: the 12 V side. The
+     * substation tiers add their regulated 120 V feed and Line Outlet. Every
+     * outlet is such a source, so every watt an outlet delivers is billed here.
      */
     protected double reflectedIdealFeedWatts() {
         double lvReflected = linkedWatts[Pool.LV.ordinal()] + externalWatts[Pool.LV.ordinal()];
@@ -376,13 +369,12 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     }
 
     /**
-     * Recompute {@link #externalWatts} from the feed wires / couplings. Base
-     * handles tier 2's 120 V pass-through + the 12 V feed; tier 3 overrides
-     * for its HV pass-through + regulated 120 V + 12 V layout.
+     * Recompute {@link #externalWatts} from the feed couplings. Base (tier 1):
+     * only the 12 V feed; the substation tiers override for their regulated
+     * 120 V feed and Line Outlet.
      */
     protected void meterFeeds() {
-        double mvFeedCurrent = mvFeedWire != null ? Math.abs(mvFeedWire.current()) : 0.0;
-        externalWatts[Pool.MV.ordinal()] = (float) (intakeVolts() * mvFeedCurrent);
+        externalWatts[Pool.MV.ordinal()] = 0f;
 
         externalWatts[Pool.LV.ordinal()] = (float) (lvFeedTerminalVolts() * lvFeedCurrent());
     }
@@ -407,7 +399,8 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
 
     /** Overheat past the tier limit = detonation, same terminal outcome as a gross overload. */
     protected void onThermalOverheat() {
-        if (level instanceof ServerLevel server && !exploded) {
+        if (level instanceof ServerLevel server && !exploded
+                && !relayCatches(IndustrialControls.Cause.OVERHEAT, getTemperatureC())) {
             explode(server);
         }
     }
@@ -418,9 +411,13 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
      * adds its 240&rarr;120 step-down loss on top.
      */
     protected double thermalHeatWatts() {
-        double v = Math.max(1.0, primaryVolts());
-        double intakeCurrent = primaryWatts() / v;
-        double primaryLoss = primaryInternalResistance() * intakeCurrent * intakeCurrent;
+        // Primary I^2R from the measured intake current, plus whatever the grid pushes in beyond the
+        // billed power once the intake is past PowerKitGuard.WARN (overvoltage heat).
+        double rTotal = primaryResistance();
+        double vIn = intakeVolts();
+        double intakeCurrent = vIn / rTotal;
+        double primaryLoss = primaryInternalResistance() * intakeCurrent * intakeCurrent
+                + PowerKitGuard.excessHeatWatts(vIn, rTotal, primaryInternalResistance(), primaryWatts());
 
         double lvSideWatts = linkedWatts[Pool.LV.ordinal()] + externalWatts[Pool.LV.ordinal()];
         double conversionLoss = (1.0 / STEP_DOWN_EFFICIENCY - 1.0) * lvSideWatts;
@@ -455,6 +452,15 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     public void electricalTick() {
         super.electricalTick();
         if (exploded || !(level instanceof ServerLevel server)) {
+            return;
+        }
+
+        // Protection first (tier 4's relay / auto tap / breaker), then the intake overvoltage
+        // judgement on last tick's solve, so a trip opens the intake this same tick.
+        preProtectionTick(server);
+        if (guard().tick(intakeVolts(), primaryVolts(), !isSwitchedOff()) == PowerKitGuard.Verdict.FAIL
+                && !relayCatches(IndustrialControls.Cause.OVERVOLTAGE, intakeVolts())) {
+            explode(server);
             return;
         }
 
@@ -517,6 +523,10 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
             } else {
                 overloadTicks[i] = 0;
             }
+            // Tier 4 sheds an outlet half-way through the grace period instead of faulting the pool.
+            if (overloadTicks[i] >= OVERLOAD_GRACE_TICKS / 2 && shedFor(pool)) {
+                overloadTicks[i] = 0;
+            }
             railFaulted[i] = overloadTicks[i] >= OVERLOAD_GRACE_TICKS;
             if (busVolts[i] < tier().brownoutVolts(pool)) {
                 if (brownoutTicks[i] < BROWNOUT_GRACE_TICKS) {
@@ -535,6 +545,13 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         // past its soft cap dies (its appliances lose power), vents smoke, and
         // arms a {@link #FAULT_GRACE_TICKS} fuse — drop back under the cap and
         // the fuse resets.
+        if (grossOverload || anyFaulted) {
+            if (relayCatches(IndustrialControls.Cause.OVERLOAD, getTotalUsageWatts())) {
+                faultTicks = 0;
+                notifyUpdate();
+                return;
+            }
+        }
         if (grossOverload) {
             explode(server);
             return;
@@ -614,8 +631,7 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
      * {@link #mvLinkedReflectionFactor()} — 1.0 unless they are themselves
      * behind a real step-down, tier 3 in 240&nbsp;V mode) plus every regulated
      * feed's draw referred through its own step-down
-     * ({@link #reflectedIdealFeedWatts()}). Real pass-through feeds are already
-     * parallel branches on the intake, so they are NOT added here. Shared by
+     * ({@link #reflectedIdealFeedWatts()}). Shared by
      * {@link #primaryResistance()} and (on tier 3) the thermal heat calc, so
      * the two never drift apart.
      */
@@ -626,11 +642,39 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     /** The load the Kit presents to CPG: {@code primaryInternalResistance + Vprimary^2 / primaryWatts()}. */
     protected double primaryResistance() {
         double watts = primaryWatts();
-        double v = primaryVolts();
+        // Sized for the measured intake between the tap and PowerKitGuard.WARN: a regulated converter draws what it bills.
+        double v = guard().loadVolts(primaryVolts());
         double loadResistance = watts <= 0.0
                 ? R_OPEN
                 : (v * v) / watts;
         return primaryInternalResistance() + Math.min(loadResistance, R_OPEN);
+    }
+
+    /** Real watts into the intake (measured volts across the resistance presented). */
+    protected double measuredIntakeWatts() {
+        double v = intakeVolts();
+        return v * v / primaryResistance();
+    }
+
+    public PowerKitGuard guard() {
+        if (guard == null) {
+            guard = new PowerKitGuard();
+        }
+        return guard;
+    }
+
+    /** Tier 4: relay, auto tap, Line Outlet breaker, shedding restore, derate, meter. Runs first each electrical tick. */
+    protected void preProtectionTick(ServerLevel server) {
+    }
+
+    /** Tier 4: true if the protection relay trips the kit instead of letting {@code cause} destroy it. */
+    protected boolean relayCatches(IndustrialControls.Cause cause, double value) {
+        return false;
+    }
+
+    /** Tier 4: shed an outlet on this overloaded pool; true if one was shed. */
+    protected boolean shedFor(Pool pool) {
+        return false;
     }
 
     protected void explode(ServerLevel server) {
@@ -759,7 +803,9 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         boolean mvStepDownBusy = isPowered() && mvStepDownWatts() > 0.5;
         boolean lvStepDownBusy = isPowered() && totalWatts(Pool.LV) > 0.5;
 
-        float hum = (mvStepDownBusy ? MV_STEP_DOWN_HUM : 0f) + (lvStepDownBusy ? LV_STEP_DOWN_HUM : 0f);
+        float hum = (mvStepDownBusy ? MV_STEP_DOWN_HUM : 0f) + (lvStepDownBusy ? LV_STEP_DOWN_HUM : 0f)
+                + (isSwitchedOff() ? 0f : PowerKitAudio.overvoltageHum(guard()));
+        PowerKitAudio.sparks(level, worldPosition, guard(), !isSwitchedOff());
         if (faulted) {
             hum = Math.max(hum, 0.25f + 0.75f * getFaultProgress());
         } else if (load >= HAZE_FRACTION) {
@@ -794,14 +840,17 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
     private static final String GK = "createinteroperable.goggle.power_kit.";
 
     /**
-     * Live goggle readout. Header is the block's own (tier-specific) name; then
-     * the Crayfish-serves line, the intake voltage, each pool's load vs soft
-     * cap + state and solved bus voltage, the total draw, the fault-fuse
-     * countdown if it is burning, {@link #appendGoggleExtras} (tier 3: intake
-     * mode + HV feed) and the core temperature vs its overheat limit.
-     * <p>Holding Sneak adds the wrench link range and, per pool, the linked
-     * appliance count and the share of the draw coming from CPG fixtures on the
-     * Power Feed nub.
+     * Live goggle readout, short by default and full while sneaking. The CEE
+     * twin ({@code CeeDebRectifierBlockEntity}) prints the same lines.
+     * <p>Short: name, warnings (network conflict, transmission off), the
+     * intake voltage, each pool's load % + state, the Line Outlet's voltage
+     * (tiers 3&ndash;4, {@link #appendGoggleExtras}), the fault fuse if it is
+     * burning, the core temperature once it passes 55&nbsp;% of its limit, and
+     * the sneak hint.</p>
+     * <p>Sneaking adds the Crayfish-serves line, the wiring, the link range,
+     * the intake tap ({@link #appendIntakeTapTooltip}), per pool the watts vs
+     * the soft cap, bus voltage, linked appliances and outlet-pin draw, the
+     * Line Outlet's watts, the total draw and always the temperature.</p>
      */
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
@@ -809,27 +858,37 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
                 .add(getBlockState().getBlock().getName().withStyle(ChatFormatting.WHITE))
                 .forGoggles(tooltip);
 
-        CreateLang.builder()
-                .add(Component.translatable("block.createinteroperable.power_kit.serves")
-                        .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC))
-                .forGoggles(tooltip, 1);
+        if (isPlayerSneaking) {
+            CreateLang.builder()
+                    .add(Component.translatable("block.createinteroperable.power_kit.serves")
+                            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC))
+                    .forGoggles(tooltip, 1);
 
-        CreateLang.builder()
-                .add(Component.translatable(GK + "wiring",
-                        Lang.component("powerkit.cpg").withStyle(ChatFormatting.AQUA)))
-                .style(ChatFormatting.GRAY)
-                .forGoggles(tooltip, 1);
+            CreateLang.builder()
+                    .add(Component.translatable(GK + "wiring",
+                            Lang.component("powerkit.cpg").withStyle(ChatFormatting.AQUA)))
+                    .style(ChatFormatting.GRAY)
+                    .forGoggles(tooltip, 1);
+        }
 
+        // Problems: a short bold headline always (the goggle box doesn't wrap, so it stays narrow),
+        // the full explanation, wrapped, while sneaking.
         if (networkConflict) {
             CreateLang.builder()
-                    .add(Component.translatable(GK + "network_conflict").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
+                    .add(Component.translatable(GK + "network_conflict_short").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
                     .forGoggles(tooltip, 1);
+            if (isPlayerSneaking) {
+                GoggleText.wrapped(tooltip, Component.translatable(GK + "network_conflict"), ChatFormatting.RED, 1);
+            }
         }
 
         if (isSwitchedOff()) {
             CreateLang.builder()
-                    .add(Component.translatable(GK + "transmission_off").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
+                    .add(Component.translatable(GK + "transmission_off_short").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
                     .forGoggles(tooltip, 1);
+            if (isPlayerSneaking) {
+                GoggleText.wrapped(tooltip, Component.translatable(GK + "transmission_off"), ChatFormatting.RED, 1);
+            }
         }
 
         if (isPlayerSneaking) {
@@ -847,16 +906,22 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
 
+        appendIntakeTapTooltip(tooltip, isPlayerSneaking);
+        guard().appendGoggle(tooltip, isPlayerSneaking, primaryVolts());
+
         railTooltip(tooltip, Pool.LV, GK + "rail_lv", isPlayerSneaking);
         if (tier().servesMediumVoltage()) {
             railTooltip(tooltip, Pool.MV, GK + "rail_mv", isPlayerSneaking);
         }
+        appendGoggleExtras(tooltip, isPlayerSneaking);
 
-        CreateLang.builder()
-                .add(Component.translatable(GK + "total",
-                        Component.literal(Long.toString(Math.round(getTotalUsageWatts()))).withStyle(ChatFormatting.AQUA)))
-                .style(ChatFormatting.GRAY)
-                .forGoggles(tooltip, 1);
+        if (isPlayerSneaking) {
+            CreateLang.builder()
+                    .add(Component.translatable(GK + "total",
+                            Component.literal(Long.toString(Math.round(getTotalUsageWatts()))).withStyle(ChatFormatting.AQUA)))
+                    .style(ChatFormatting.GRAY)
+                    .forGoggles(tooltip, 1);
+        }
 
         if (faultTicks > 0) {
             CreateLang.builder()
@@ -865,8 +930,7 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
                     .style(ChatFormatting.GRAY)
                     .forGoggles(tooltip, 1);
         }
-        appendGoggleExtras(tooltip);
-        appendTemperatureTooltip(tooltip);
+        appendTemperatureTooltip(tooltip, isPlayerSneaking);
 
         if (!isPlayerSneaking) {
             CreateLang.builder()
@@ -876,13 +940,24 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         return true;
     }
 
-    /** Tier-3 hook: append the intake-mode line and (in HV taps) the HV-feed line. */
-    protected void appendGoggleExtras(List<Component> tooltip) {
+    /** Substation hook: the selected intake tap (sneaking only). Tier 1 has a fixed intake. */
+    protected void appendIntakeTapTooltip(List<Component> tooltip, boolean sneaking) {
     }
 
-    /** Core-temperature goggle line (current / overheat limit), shared by every tier. Colour ramps toward the limit. */
-    protected void appendTemperatureTooltip(List<Component> tooltip) {
+    /** Substation hook: the Line Outlet line, and on tier 4 the control-panel hint. */
+    protected void appendGoggleExtras(List<Component> tooltip, boolean sneaking) {
+    }
+
+    /**
+     * Core-temperature goggle line (current / overheat limit), shared by every tier.
+     * Colour ramps toward the limit. The short readout only shows it once the core
+     * is past 55&nbsp;% of the limit; sneaking always shows it.
+     */
+    protected void appendTemperatureTooltip(List<Component> tooltip, boolean sneaking) {
         double over = overheatCelsius();
+        if (!sneaking && temperatureC < over * 0.55) {
+            return;
+        }
         ChatFormatting tempColor = temperatureC >= over * 0.8 ? ChatFormatting.RED
                 : temperatureC >= over * 0.55 ? ChatFormatting.GOLD : ChatFormatting.GREEN;
         CreateLang.builder()
@@ -893,6 +968,11 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
                 .forGoggles(tooltip, 1);
     }
 
+    /**
+     * One pool. Short readout: load % and state. Sneaking: load % with watts vs the
+     * soft cap, the bus voltage, and how many appliances are linked / how much of
+     * the draw comes through the outlet pins.
+     */
     private void railTooltip(List<Component> tooltip, Pool pool, String railNameKey, boolean sneaking) {
         int i = pool.ordinal();
         double used = totalWatts(pool);
@@ -908,24 +988,27 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
                 : used > 0 ? Component.translatable(GK + "state_brownout")
                 : Component.translatable(GK + "state_idle");
 
-        Component value = Component.translatable(GK + "rail_value",
-                PowerKitReadout.percent(getRailLoad(pool)), Math.round(used), softCapW, stateSuffix).withStyle(loadColor);
+        Component value = sneaking
+                ? Component.translatable(GK + "rail_value",
+                        PowerKitReadout.percent(getRailLoad(pool)), Math.round(used), softCapW, stateSuffix).withStyle(loadColor)
+                : Component.translatable(GK + "rail_value_short",
+                        PowerKitReadout.percent(getRailLoad(pool)), stateSuffix).withStyle(loadColor);
 
         CreateLang.builder()
                 .add(Component.translatable(GK + "rail", Component.translatable(railNameKey), value))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
 
+        if (!sneaking) {
+            return;
+        }
         CreateLang.builder()
                 .add(Component.translatable(GK + "bus", Component.translatable(railNameKey),
                         Component.literal(Double.toString(Math.round(busVolts[i] * 10.0) / 10.0)).withStyle(ChatFormatting.AQUA)))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
 
-        // Sneak detail: how many Crayfish appliances are linked to this pool and
-        // how much of its draw is CPG fixtures on the Power Feed nub (vs. the
-        // wrench-linked appliances).
-        if (sneaking && (linkedCount[i] > 0 || externalWatts[i] >= 0.5f)) {
+        if (linkedCount[i] > 0 || externalWatts[i] >= 0.5f) {
             CreateLang.builder()
                     .add(Component.translatable(GK + "rail_detail",
                             Component.literal(Integer.toString(linkedCount[i])).withStyle(ChatFormatting.AQUA),
@@ -952,6 +1035,7 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         faultTicks = tag.getInt("FaultTicks");
         temperatureC = tag.getFloat("TemperatureC");
         networkConflict = tag.getBoolean("NetworkConflict");
+        guard().read(tag);
         if (!com.cio.createinteroperable.compat.Mods.REFURBISHED_FURNITURE.present()) {
             readApplianceNbt(tag);
         }
@@ -972,6 +1056,7 @@ public class DebRectifierBlockEntity extends ElectricBlockEntity implements Appl
         tag.putInt("FaultTicks", faultTicks);
         tag.putFloat("TemperatureC", temperatureC);
         tag.putBoolean("NetworkConflict", networkConflict);
+        guard().write(tag);
         if (!com.cio.createinteroperable.compat.Mods.REFURBISHED_FURNITURE.present()) {
             writeApplianceNbt(tag);
         }

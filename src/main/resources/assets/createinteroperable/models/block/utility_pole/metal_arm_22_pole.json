@@ -1,0 +1,938 @@
+{
+	"credit": "Made with Blockbench by KingSpios; cut per block from utility_pole_metal_arms_*.json",
+	"textures": {
+		"11": "createinteroperable:block/metal_arm_mount",
+		"13": "createinteroperable:block/bolters",
+		"14": "createinteroperable:block/thru_bolt",
+		"15": "createinteroperable:block/long_arm_text",
+		"particle": "createinteroperable:block/full_arm"
+	},
+	"elements": [
+		{
+			"name": "metal_arm_mount_connection",
+			"from": [
+				0,
+				14,
+				9
+			],
+			"to": [
+				6,
+				16,
+				9
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					4,
+					14,
+					7
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						6,
+						2
+					],
+					"texture": "#11"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#11"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						6,
+						4
+					],
+					"texture": "#11"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#11"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"texture": "#11"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"texture": "#11"
+				}
+			}
+		},
+		{
+			"name": "metal_arm_mount_connection",
+			"from": [
+				0,
+				16,
+				5
+			],
+			"to": [
+				6,
+				16,
+				7
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "x",
+				"origin": [
+					3,
+					16,
+					6
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"rotation": 180,
+					"texture": "#11"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 270,
+					"texture": "#11"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"texture": "#11"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 90,
+					"texture": "#11"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						6,
+						2
+					],
+					"rotation": 180,
+					"texture": "#11"
+				},
+				"down": {
+					"uv": [
+						0,
+						2,
+						6,
+						4
+					],
+					"texture": "#11"
+				}
+			}
+		},
+		{
+			"name": "metal_arm_mount_connection",
+			"from": [
+				0,
+				14,
+				7
+			],
+			"to": [
+				6,
+				16,
+				7
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					4,
+					14,
+					5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						6,
+						2
+					],
+					"texture": "#11"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#11"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						6,
+						4
+					],
+					"texture": "#11"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"texture": "#11"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"texture": "#11"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"texture": "#11"
+				}
+			}
+		},
+		{
+			"name": "metal_arm_mount_connection",
+			"from": [
+				0,
+				16,
+				9
+			],
+			"to": [
+				6,
+				16,
+				11
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "x",
+				"origin": [
+					3,
+					16,
+					10
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"rotation": 180,
+					"texture": "#11"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 90,
+					"texture": "#11"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						6,
+						0
+					],
+					"texture": "#11"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0,
+						2
+					],
+					"rotation": 270,
+					"texture": "#11"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						6,
+						4
+					],
+					"texture": "#11"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						6,
+						2
+					],
+					"rotation": 180,
+					"texture": "#11"
+				}
+			}
+		},
+		{
+			"name": "support_arm_mount_bottom_bolter",
+			"from": [
+				5,
+				3,
+				9.7
+			],
+			"to": [
+				7,
+				5,
+				10.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					6,
+					4,
+					9.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_mount_bottom_bolter",
+			"from": [
+				5.5,
+				3.4,
+				5
+			],
+			"to": [
+				6.5,
+				4.4,
+				11
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					5.5,
+					3.4,
+					9
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						2,
+						3,
+						3
+					],
+					"texture": "#14"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						6,
+						1
+					],
+					"texture": "#14"
+				},
+				"south": {
+					"uv": [
+						2,
+						3,
+						3,
+						4
+					],
+					"texture": "#14"
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						6,
+						2
+					],
+					"texture": "#14"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						1,
+						8
+					],
+					"texture": "#14"
+				},
+				"down": {
+					"uv": [
+						1,
+						2,
+						2,
+						8
+					],
+					"texture": "#14"
+				}
+			}
+		},
+		{
+			"name": "support_arm_mount_bottom_bolter",
+			"from": [
+				5,
+				3,
+				5.7
+			],
+			"to": [
+				7,
+				5,
+				6.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					6,
+					4,
+					5.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_mount_top_bolter",
+			"from": [
+				5,
+				14,
+				5.7
+			],
+			"to": [
+				7,
+				16,
+				6.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					6,
+					15,
+					5.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_mount_top_bolter",
+			"from": [
+				5,
+				14,
+				9.7
+			],
+			"to": [
+				7,
+				16,
+				10.2
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					6,
+					15,
+					9.95
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#13"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3,
+						2
+					],
+					"texture": "#13"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						4
+					],
+					"texture": "#13"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						3,
+						4
+					],
+					"texture": "#13"
+				},
+				"up": {
+					"uv": [
+						3,
+						0,
+						5,
+						1
+					],
+					"texture": "#13"
+				},
+				"down": {
+					"uv": [
+						3,
+						1,
+						5,
+						2
+					],
+					"texture": "#13"
+				}
+			}
+		},
+		{
+			"name": "support_arm_mount_top_bolter",
+			"from": [
+				5.5,
+				14.4,
+				5
+			],
+			"to": [
+				6.5,
+				15.4,
+				11
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					5.5,
+					14.4,
+					9
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						2,
+						3,
+						3
+					],
+					"texture": "#14"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						6,
+						1
+					],
+					"texture": "#14"
+				},
+				"south": {
+					"uv": [
+						2,
+						3,
+						3,
+						4
+					],
+					"texture": "#14"
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						6,
+						2
+					],
+					"texture": "#14"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						1,
+						8
+					],
+					"texture": "#14"
+				},
+				"down": {
+					"uv": [
+						1,
+						2,
+						2,
+						8
+					],
+					"texture": "#14"
+				}
+			}
+		},
+		{
+			"name": "support_arm_22",
+			"from": [
+				0.0,
+				5.4,
+				10.09
+			],
+			"to": [
+				8,
+				7.4,
+				10.09
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "z",
+				"origin": [
+					0,
+					6.4,
+					10.09
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0,
+						4.0656,
+						1
+					],
+					"texture": "#15"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						1
+					],
+					"texture": "#15"
+				},
+				"south": {
+					"uv": [
+						11.4344,
+						1,
+						15.5,
+						2
+					],
+					"texture": "#15"
+				},
+				"up": {
+					"uv": [
+						11.4344,
+						0,
+						15.5,
+						0
+					],
+					"texture": "#15"
+				},
+				"down": {
+					"uv": [
+						11.4344,
+						0,
+						15.5,
+						0
+					],
+					"texture": "#15"
+				}
+			}
+		},
+		{
+			"name": "support_arm_23",
+			"from": [
+				0.0,
+				5.4,
+				6.09
+			],
+			"to": [
+				8,
+				7.4,
+				6.09
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "z",
+				"origin": [
+					0,
+					6.4,
+					6.09
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0,
+						4.0656,
+						1
+					],
+					"texture": "#15"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0,
+						1
+					],
+					"texture": "#15"
+				},
+				"south": {
+					"uv": [
+						11.4344,
+						1,
+						15.5,
+						2
+					],
+					"texture": "#15"
+				},
+				"up": {
+					"uv": [
+						11.4344,
+						0,
+						15.5,
+						0
+					],
+					"texture": "#15"
+				},
+				"down": {
+					"uv": [
+						11.4344,
+						0,
+						15.5,
+						0
+					],
+					"texture": "#15"
+				}
+			}
+		}
+	]
+}

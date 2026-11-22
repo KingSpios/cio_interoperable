@@ -41,6 +41,14 @@ public class CIOParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RADIATOR_SMOKE =
             PARTICLE_TYPES.register("radiator_smoke", () -> new SimpleParticleType(false));
 
+    /** Air drifting through a heated room, when CIO supplies the particles itself (see {@code RoomAirParticle}). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ROOM_WARM_AIR =
+            PARTICLE_TYPES.register("room_warm_air", () -> new SimpleParticleType(false));
+
+    /** Air drifting through a cooled room, when CIO supplies the particles itself (see {@code RoomAirParticle}). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ROOM_COLD_AIR =
+            PARTICLE_TYPES.register("room_cold_air", () -> new SimpleParticleType(false));
+
     public static void register(IEventBus modEventBus) {
         PARTICLE_TYPES.register(modEventBus);
     }

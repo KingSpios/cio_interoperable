@@ -4,10 +4,20 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ElectricalDeviceHeatMixin",
-    "ConnectorPoleOffsetMixin"
+    "BulbDeviceStandardMixin",
+    "IndicatorBulbStandardMixin",
+    "CreativeBatteryDeviceStandardMixin",
+    "CreativeBatteryBlockEntityStandardMixin",
+    "ConnectorPoleOffsetMixin",
+    "FrequencyMeterReadingMixin",
+    "TransformerReadingMixin",
+    "TransformerCoreReadingMixin",
+    "VoltageRegulatorReadingMixin"
   ],
   "client": [
-    "WireSpoolNodeBoxMixin"
+    "WireSpoolNodeBoxMixin",
+    "SynchroscopeGlowMixin",
+    "FrequencyMeterGlowMixin"
   ],
   "minVersion": "0.8"
 }

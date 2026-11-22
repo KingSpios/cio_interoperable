@@ -16,11 +16,10 @@ import com.cio.createinteroperable.powerkit.DebTier;
  *       lightswitch, and whatever the player hangs off the 12&nbsp;V Power
  *       Feed. Fed from the internal step-down.</li>
  *   <li>{@link #MV} &mdash; the 120&nbsp;V side: fans, range hood, workbench,
- *       the fridge, the kitchen heavy loads, and the 120&nbsp;V Power Feed. Fed
- *       straight off the intake. Every tier serves this pool
+ *       the fridge, the kitchen heavy loads, the 120&nbsp;V outlet and (tiers
+ *       3&ndash;4) the Line Outlet. Every tier serves this pool
  *       ({@link DebTier#servesMediumVoltage()}); tier&nbsp;1 just gives it a
- *       small budget and no physical Power Feed pass-through
- *       ({@link DebTier#hasMediumVoltageFeed()}).</li>
+ *       small budget and no 120&nbsp;V outlet pins.</li>
  * </ul>
  * Each pool keeps its own soft / hard cap and brownout threshold
  * ({@link DebTier}); the grid-facing resistance is a single 120&nbsp;V-referred
@@ -32,7 +31,7 @@ public enum Pool {
     /** "Medium voltage" 120&nbsp;V side (the intake voltage). */
     MV(120.0);
 
-    /** Design voltage of the side. Brownout / step-down / resistance maths are relative to this. */
+    /** Design voltage of the side. Brownout / step-down / resistance maths are relative to this. Fixed: the Power Kits do not follow the grid standard. */
     public final double nominalVoltage;
 
     Pool(double nominalVoltage) {

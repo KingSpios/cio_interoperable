@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "electroenergetics"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CFC",
+    " F ",
+    " F "
+  ],
+  "key": {
+    "C": {
+      "item": "electroenergetics:connector"
+    },
+    "F": {
+      "item": "minecraft:oak_fence"
+    }
+  },
+  "result": {
+    "count": 3,
+    "id": "createinteroperable:utility_pole"
+  }
+}

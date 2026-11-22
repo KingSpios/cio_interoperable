@@ -30,17 +30,10 @@ public class RadiatorMiddleBlockEntity extends BlockEntity implements IHaveGoggl
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        Lang.translate("thermal.steam_hearth_radiator")
-                .style(ChatFormatting.WHITE)
-                .forGoggles(tooltip);
-
+        ThermalTooltip.title(tooltip, "thermal.steam_hearth_radiator");
         BlockState state = getBlockState();
         if (state.getBlock() instanceof RadiatorMiddleBlock) {
-            Lang.translate("thermal.heat")
-                    .style(ChatFormatting.GRAY)
-                    .add(CreateLang.text(state.getValue(RadiatorMiddleBlock.HEAT_LEVEL).label().getString().toUpperCase(java.util.Locale.ROOT))
-                            .style(ChatFormatting.GOLD))
-                    .forGoggles(tooltip, 1);
+            ThermalTooltip.surface(tooltip, state.getValue(RadiatorMiddleBlock.HEAT_LEVEL));
         }
         return true;
     }

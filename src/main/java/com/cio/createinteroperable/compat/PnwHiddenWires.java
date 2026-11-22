@@ -42,7 +42,7 @@ public final class PnwHiddenWires {
         if (releasing) {
             return false;
         }
-        return switch (verdict(Minecraft.getInstance().level, connection)) {
+        return switch (verdict(Minecraft.getInstance().level, connection, data)) {
             case HIDE -> {
                 PENDING.remove(connection);
                 hide(connection, data);
@@ -109,7 +109,7 @@ public final class PnwHiddenWires {
             return;
         }
         for (Map.Entry<InWorldNodeConnection, WireData> entry : Map.copyOf(PENDING).entrySet()) {
-            Verdict verdict = verdict(level, entry.getKey());
+            Verdict verdict = verdict(level, entry.getKey(), entry.getValue());
             if (verdict == Verdict.UNKNOWN) {
                 continue;
             }
@@ -127,7 +127,12 @@ public final class PnwHiddenWires {
         }
     }
 
-    private static Verdict verdict(Level level, InWorldNodeConnection connection) {
+    private static Verdict verdict(Level level, InWorldNodeConnection connection, WireData data) {
+        if (!PnwCeeWireBridge.isMirrorType(data.wireType())) {
+            // A player's own CEE wire (iron rail, iron bus, ...) strung between PnW
+            // nodes is real: it must be drawn and stay visible to every pantograph.
+            return Verdict.SHOW;
+        }
         if (level == null) {
             return Verdict.UNKNOWN;
         }

@@ -1,11 +1,8 @@
 package com.cio.createinteroperable.thermal.cpg;
 
 /**
- * The 240 V Power Grid-wired Aircon Motor: the same block as
- * {@link AirconMotorBottomBlock} (same model, terminals, pairing with the fan)
- * but a separate item/recipe, rated for twice the voltage — see
- * {@link AirconMotorBottomBlockEntity}, which scales its voltage bands,
- * resistance and output off {@link #ratedVolts()}.
+ * Legacy 240 V Power Grid Aircon Motor. The supply voltage is picked on the motor's screen now, so this exists only so
+ * worlds that already contain it keep working; it is no longer offered and starts on 240 V.
  */
 public class AirconMotorBottom240Block extends AirconMotorBottomBlock {
     public AirconMotorBottom240Block(Properties properties) {
@@ -13,7 +10,7 @@ public class AirconMotorBottom240Block extends AirconMotorBottomBlock {
     }
 
     @Override
-    public float ratedVolts() {
-        return 240f;
+    public int defaultVoltageIndex() {
+        return 1;
     }
 }

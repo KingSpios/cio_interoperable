@@ -9,6 +9,8 @@ license="${mod_license}"
     authors="${mod_authors}"
     credits='''${mod_credits}'''
     description='''${mod_description}'''
+    # The mod list logo (NeoForge's Mods screen, Prism and other launchers read it from the jar root).
+    logoFile="createinteroperable_logo.png"
 
 [[mixins]]
     config="createinteroperable.mixin.json"
@@ -46,6 +48,12 @@ license="${mod_license}"
 # inert unless both optional mods load.
 [[mixins]]
     config="createinteroperable.pnp.mixin.json"
+
+# Create: Pipes n Physics' goggle lines for density, viscosity and fluid weight are
+# hidden (client only; see com.cio.createinteroperable.mixin.pnpgoggles). Guarded by
+# PnpGogglesMixinPlugin, so inert without Pipes n Physics.
+[[mixins]]
+    config="createinteroperable.pnpgoggles.mixin.json"
 
 # Aircon Motor as its own pump under Create: Pipes n Physics. Patches PnP's
 # internal solver, so AirconEngineMixinPlugin applies it only to the PnP
@@ -90,6 +98,11 @@ license="${mod_license}"
 # com.cio.createinteroperable.mixin.urbandecor).
 [[mixins]]
     config="createinteroperable.urbandecor.mixin.json"
+
+# Advanced Chimneys: steam piped into a chimney smokes WHITE (client particle colour).
+# Name-targeted, non-required: a no-op without Advanced Chimneys (see com.cio.createinteroperable.thermal.ChimneySteam).
+[[mixins]]
+    config="createinteroperable.adchimneys.mixin.json"
 
 # Crayfish node adapters for Urban Decor blocks (its speaker); disabled
 # wholesale without Refurbished Furniture by CrayfishMixinPlugin.
@@ -157,6 +170,24 @@ license="${mod_license}"
 # Guarded by CeeCpgMixinPlugin (Electro Energetics + Power Grid).
 [[mixins]]
     config="createinteroperable.cee.cpg.mixin.json"
+
+# Dramatic Doors bug fix: its 3-tall Create sliding doors on elevators / trains
+# looked open but kept the middle/upper parts solid. Name-targeted, references
+# only Create + vanilla; a no-op without Dramatic Doors.
+[[mixins]]
+    config="createinteroperable.dramaticdoors.mixin.json"
+
+# Special integration (config, off by default). Name-targeted, vanilla types
+# only; applies with both of its mods installed, inert while the option is off.
+[[mixins]]
+    config="createinteroperable.towntopia.mixin.json"
+
+[[mixins]]
+    config="createinteroperable.towntopialights.mixin.json"
+
+# TownTopia crash guards (client), TownTopia only, always on.
+[[mixins]]
+    config="createinteroperable.towntopiafix.mixin.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -237,6 +268,15 @@ license="${mod_license}"
     ordering="AFTER"
     side="BOTH"
 
+# Soft dependency. When present, the climate rooms add to Legendary Survival
+# Overhaul's temperature (see com.cio.createinteroperable.thermal.lso).
+[[dependencies.${mod_id}]]
+    modId="legendarysurvivaloverhaul"
+    type="optional"
+    versionRange="${legendary_survival_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
 # Soft dependency. When present, this mod's own fluid-handler blocks (Steam
 # Outlet, Brass Heater, Multi Radiator) declare their PnP role explicitly
 # (see com.cio.createinteroperable.compat.PipesNPhysicsIntegration, enabled by
@@ -258,6 +298,17 @@ license="${mod_license}"
 # .UrbanRadiatorBlockEntity).
 [[dependencies.${mod_id}]]
     modId="urban_decor"
+    type="optional"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Soft dependency. Orders CIO's resources AFTER Iden's Decor's, so CIO's copies of the
+# Fluorescent Light's "on" models (a lit tube) win over Iden's files, and CIO's renderer
+# for Iden's light block entity replaces the one Iden registers (see
+# com.cio.createinteroperable.iden.IdenFluorescentRaysRenderer).
+[[dependencies.${mod_id}]]
+    modId="iden_decor"
     type="optional"
     versionRange="[0,)"
     ordering="AFTER"

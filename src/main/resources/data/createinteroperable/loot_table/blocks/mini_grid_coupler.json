@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "createinteroperable:mini_grid_coupler"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "createinteroperable:mini_grid_coupler",
+          "properties": {
+            "burnt": "false"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createinteroperable:mini_grid_coupler"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "createinteroperable:blocks/mini_grid_coupler"
+}

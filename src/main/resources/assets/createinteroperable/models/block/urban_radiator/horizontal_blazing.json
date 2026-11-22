@@ -1,0 +1,6 @@
+{
+  "parent": "urban_decor:block/radiator",
+  "textures": {
+    "0": "createinteroperable:block/urban_radiator/horizontal_blazing"
+  }
+}

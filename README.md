@@ -30,7 +30,7 @@ In practice, two things get wired together:
 - **Code** — the large majority of the Java was written by **Anthropic's Claude Code
   (Sonnet 5, High reasoning)**, from the author's direction. I (the author) am a programmer, but not nearly proficient enough in Java to make this from scratch. Help and assistive PRs are welcome.
   `.claude/skills/` holds the engineer-facing context the assistant works from — a
-  lightweight `cio-context` entry point plus specialized skills per API/feature area;
+  lightweight `cio-index` entry point (topic files under `cio-index/topics/`) plus specialized skills per API/feature area;
   this README is the plain-language overview.
 - **Status** — a personal project, shared openly, in **alpha**. It builds and runs, but
   none of it is "done-done", and no part is more settled than another. Suggestions are
@@ -376,7 +376,7 @@ that it's kept off the mod's `main` branch for now — `experimental` branch onl
 **Purely experimental, `experimental` branch only — not on `main`, untested in real play.**
 It patches Immersive Vehicles' (formerly MTS) internals through mixins, so any Immersive
 Vehicles update can break it. Each half has its own config toggle (`mtsAaSpotlight`,
-`mtsPoleLights`) to hand the blocks straight back to Immersive Vehicles.
+`mtsPoleLights`), both **off by default**: set `requirePower = true` to turn one on.
 
 - **AA Spotlight** (MTS Official Content Pack) — won't light its beam, auto-rotate or
   traverse, and every light on it (standby LED included) goes dark; looking at it shows

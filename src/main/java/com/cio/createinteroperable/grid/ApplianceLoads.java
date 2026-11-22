@@ -30,7 +30,7 @@ import java.util.Map;
  *
  * <p>The DEB sums the rated watts of every <em>linked</em> appliance on a rail,
  * but an appliance with a manual power switch (fridge, stove, microwave,
- * recycle bin — everything implementing Crayfish's {@link IHomeControlDevice})
+ * everything implementing Crayfish's {@link IHomeControlDevice})
  * only counts while it is switched <em>on</em> (see {@link #isDrawingPower}).
  * Everything without a switch draws its rated load whenever it is linked. The
  * on/off test reads the appliance's own manual switch, never its
@@ -60,10 +60,10 @@ public final class ApplianceLoads {
         put("range_hood",    Pool.MV, 75);
         put("workbench",     Pool.MV, 100);
         put("freezer",       Pool.MV, 150);
-        put("recycle_bin",   Pool.MV, 400);
         put("toaster",       Pool.MV, 900);
         put("microwave",     Pool.MV, 1000);
         put("stove",         Pool.MV, 1500);
+        // recycle_bin is deliberately absent too: it needs no power (CrayfishRecycleBinUnpoweredMixin).
         // electricity_generator is deliberately absent — its recipe is
         // data-pack'd out and generation is 100% CPG and CEE via the DEB.
 
@@ -146,6 +146,8 @@ public final class ApplianceLoads {
         // Urban Decor stainless steel lanterns (UrbanLanternBlockEntity): twice a Crayfish
         // ceiling light (3 W), billed only while lit (MeteredAppliance).
         put("createinteroperable", "urban_lantern", Pool.LV, 6);
+        // Urban Decor floor lamp (UrbanFloorLampBlockEntity, upper half): the same 6 W, billed only while lit.
+        put("createinteroperable", "urban_floor_lamp", Pool.LV, 6);
         // Urban Decor desk fan (UrbanFanBlockEntity): a small motor, billed only while it blows.
         put("createinteroperable", "urban_fan", Pool.MV, 30);
         // Urban Decor oven: Refurbished Furniture's stove (1500 W on the 120 V rail), billed only
@@ -233,7 +235,7 @@ public final class ApplianceLoads {
      * <p>A {@link MeteredAppliance} reports its own live state (e.g. the
      * gramophone bills only while a disc plays). Otherwise: appliances with a
      * manual power switch — everything implementing Crayfish's
-     * {@link IHomeControlDevice} (fridge, stove, microwave, recycle bin) — only
+     * {@link IHomeControlDevice} (fridge, stove, microwave) — only
      * draw when switched on; everything else draws whenever it is linked. Keyed
      * on the manual switch ({@code isDeviceEnabled()}), never on
      * {@code isNodePowered()}: the DEB drives the latter, so reading it back

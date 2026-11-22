@@ -28,9 +28,8 @@ import java.util.function.Supplier;
  * withTabsBefore relative to one of Create's own tabs, and an explicit
  * displayItems list rather than a registry scan.</p>
  *
- * <p>Sections keep the order the tab had before modules existed: inside a
- * section, entries appear in registration order (core first, then Power Grid,
- * then Electro Energetics, as {@code CIOModules} registers them). The icon is
+ * <p>Sections (see {@link Section}) are shown top to bottom in enum order, each
+ * under its own banner; inside a section, entries appear in registration order. The icon is
  * the highest-priority {@link #offerIcon offer}: {@link CIOItems#TAB_ICON} (an
  * enlarged Domestic Power Kit) when either grid mod's Power Kits exist, else the
  * Steam Outlet. The Brass Heater is registered
@@ -43,18 +42,41 @@ public class CIOCreativeTab {
     private static final DeferredRegister<CreativeModeTab> REGISTER =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateInteroperable.ID);
 
-    /** Tab layout, top to bottom. */
+    /**
+     * Tab layout, top to bottom. Each section that has items starts on its own
+     * row under an animated banner (drawn client-side by
+     * {@code ui.client.CreativeTabBanners}, Create: Aeronautics / Simulated
+     * style). {@link #id} names the banner texture
+     * {@code textures/gui/creative_banner/<id>.png} and the lang key
+     * {@code createinteroperable.creative_section.<id>}.
+     */
     public enum Section {
-        /** Steam Outlet, radiators, aircon. */
-        CLIMATE,
-        /** PG<->CEE bridge content (needs both grid mods). */
-        BRIDGE,
-        /** Power Kits, telephones, connectors, transformer, streetlight. */
-        DEVICES,
-        /** Iden's Decor Electric buttons & switches. */
-        SWITCHES,
-        /** Copycat Pipe Casing. */
-        DECORATION
+        /** Electro Energetics devices. */
+        ELECTRO_ENERGETICS("electro_energetics"),
+        /** CC: Tweaked + ComputerCraft CEE Addon content: radio phones, relay, microphone, Radio Goggles. */
+        COMPUTER_ENERGETICS("computer_energetics"),
+        /** Power Grid devices. */
+        POWER_GRID("power_grid"),
+        /** PG<->CEE bridge content, the Interoperable Telephone and the manual. */
+        INTEROPERABLE("interoperable"),
+        /** Steam Outlet, radiators, aircon, thermostat, Copycat Pipe Casing. Titled after the temperature mod in use. */
+        CLIMATE("climate"),
+        /** Third-party furniture and appliance content (Iden's Decor switches). */
+        FURNITURE("furniture"),
+        /** Texel Utopia cosmetic compatibility: the CEE-wired signals. */
+        TEXEL_UTOPIA("texel_utopia"),
+        /** Experimental content (Mini Display Link, the 3-phase transformers, the CIO Inverter). */
+        EXPERIMENTAL("experimental");
+
+        private final String id;
+
+        Section(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
     }
 
     private record Entry(Section section, Supplier<? extends ItemLike> item, BooleanSupplier shown) {
@@ -63,7 +85,12 @@ public class CIOCreativeTab {
     /** Visibility of the Steam Hearth and Aircon parts; pass to {@link #add(Section, Supplier, BooleanSupplier)}. */
     public static final BooleanSupplier CLIMATE_BLOCKS = TemperatureMods::climateBlocksEnabled;
 
+    /** Visibility of the Texel Utopia (Land of Signals) blocks, per {@link TexelUtopiaContent#enabled()}. */
+    public static final BooleanSupplier TEXEL_UTOPIA = TexelUtopiaContent::enabled;
+
     private static final List<Entry> ENTRIES = new ArrayList<>();
+    /** Items per section (by ordinal) the last time the tab's contents were built. */
+    private static volatile int[] sectionCounts = new int[Section.values().length];
     private static Supplier<? extends ItemLike> icon = CIOItems.STEAM_OUTLET;
     private static int iconPriority = 0;
 
@@ -72,10 +99,17 @@ public class CIOCreativeTab {
                     .title(Component.translatable("itemGroup.createinteroperable"))
                     .withTabsBefore(AllCreativeModeTabs.PALETTES_CREATIVE_TAB.getId())
                     .icon(() -> new ItemStack(icon.get()))
-                    .displayItems((params, output) -> ENTRIES.stream()
-                            .filter(entry -> entry.shown().getAsBoolean())
-                            .sorted(Comparator.comparing(Entry::section)) // stable: keeps registration order
-                            .forEach(entry -> output.accept(entry.item().get())))
+                    .displayItems((params, output) -> {
+                        int[] counts = new int[Section.values().length];
+                        ENTRIES.stream()
+                                .filter(entry -> entry.shown().getAsBoolean())
+                                .sorted(Comparator.comparing(Entry::section)) // stable: keeps registration order
+                                .forEach(entry -> {
+                                    output.accept(entry.item().get());
+                                    counts[entry.section().ordinal()]++;
+                                });
+                        sectionCounts = counts;
+                    })
                     .build());
 
     /** Lists an item in this tab. Call while registering (mod construction). */
@@ -88,6 +122,24 @@ public class CIOCreativeTab {
         ENTRIES.add(new Entry(section, item, shown));
     }
 
+    /**
+     * How many items each section (by ordinal) put in the tab the last time its
+     * contents were built, in tab order. The banner layout trusts these only
+     * when they add up to the tab's real item count (another mod adding to this
+     * tab through NeoForge's event turns the banners off rather than misplacing them).
+     */
+    public static int[] sectionCounts() {
+        return sectionCounts.clone();
+    }
+
+    /** The items {@code section} lists right now, in tab order (the Interoperable Manual's overview pages). */
+    public static List<ItemStack> itemsIn(Section section) {
+        return ENTRIES.stream()
+                .filter(entry -> entry.section() == section && entry.shown().getAsBoolean())
+                .map(entry -> new ItemStack(entry.item().get()))
+                .toList();
+    }
+
     /** Proposes the tab icon; the highest priority wins (the Steam Outlet default is 0). */
     public static void offerIcon(int priority, Supplier<? extends ItemLike> item) {
         if (priority > iconPriority) {
@@ -98,11 +150,17 @@ public class CIOCreativeTab {
 
     public static void register(IEventBus modEventBus) {
         add(Section.CLIMATE, CIOItems.STEAM_OUTLET);
+        add(Section.CLIMATE, CIOItems.COPYCAT_PIPE_CASING);
         add(Section.CLIMATE, CIOItems.RADIATOR_VALVE_NORTH, CLIMATE_BLOCKS);
         add(Section.CLIMATE, CIOItems.RADIATOR_VALVE_SOUTH, CLIMATE_BLOCKS);
+        add(Section.CLIMATE, CIOItems.AIRCON_INTAKE, CLIMATE_BLOCKS);
+        add(Section.CLIMATE, CIOItems.THERMOSTAT, CLIMATE_BLOCKS);
         add(Section.CLIMATE, CIOItems.AIRCON_VENTER, CLIMATE_BLOCKS);
-        add(Section.CLIMATE, CIOItems.AIRCON_MOTOR_TOP, CLIMATE_BLOCKS);
-        add(Section.DECORATION, CIOItems.COPYCAT_PIPE_CASING);
+        add(Section.CLIMATE, CIOItems.STEAM_BUCKET);
+        add(Section.CLIMATE, CIOItems.HOT_AIR_BUCKET);
+        add(Section.CLIMATE, CIOItems.COLD_AIR_BUCKET);
+        add(Section.EXPERIMENTAL, CIOItems.MINI_DISPLAY_LINK);
+        add(Section.INTEROPERABLE, CIOItems.INTEROPERABLE_MANUAL);
         REGISTER.register(modEventBus);
     }
 }

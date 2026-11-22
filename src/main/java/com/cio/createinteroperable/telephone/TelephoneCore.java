@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.telephone;
 
+import com.cio.createinteroperable.grid.GridStandard;
 import com.cio.createinteroperable.CIOSounds;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
@@ -44,10 +45,20 @@ public final class TelephoneCore {
      * above {@code explode} (see #explode).
      */
     public record Rating(float powered, float overheat, float explode) {
-        /** CIO's wired telephones: a 12 V line. */
+        /** Original narrow 12 V range (no longer default for CIO wired telephones). */
         public static final Rating LINE_12V = new Rating(10.5f, 20f, 24f);
-        /** The Radio Telephone: anything from a 12 V to a 240 V supply. */
+        /** Wide range shared by Radio Telephone and the wired telephones as shipped: 12-240 V. */
         public static final Rating WIDE_12_240V = new Rating(10.5f, 252f, 264f);
+
+        /**
+         * What the phones actually use: {@link #WIDE_12_240V} as shipped, or under a grid standard
+         * ({@link GridStandard}) the original narrow phone band on the mains centre
+         * (120 / 240 / 300 V: powered from 0.875×, overheating above 1.67×, exploding at 2×).
+         */
+        public static final Rating GRID = new Rating(
+                (float) GridStandard.mainsBand(10.5, GridStandard.BAND_POWERED),
+                (float) GridStandard.mainsBand(252, GridStandard.BAND_OVERHEAT),
+                (float) GridStandard.mainsBand(264, GridStandard.BAND_LIMIT));
     }
 
     /** Ticks a call rings before an Auto-Answer phone auto-picks-up. Also applies while waiting for a manual answer. */
@@ -135,7 +146,7 @@ public final class TelephoneCore {
     }
 
     public <T extends SmartBlockEntity & CioTelephone> TelephoneCore(T phone) {
-        this(phone, Rating.LINE_12V);
+        this(phone, Rating.GRID);
     }
 
     public <T extends SmartBlockEntity & CioTelephone> TelephoneCore(T phone, Rating rating) {
@@ -938,14 +949,33 @@ public final class TelephoneCore {
 
     // --- readout + NBT ---------------------------------------------------------
 
-    public void addToTooltip(List<Component> tooltip) {
+    /** The whole readout, with the sneak hint when it is the short one. */
+    public void addToTooltip(List<Component> tooltip, boolean details) {
+        addToTooltipBody(tooltip, details);
+        if (!details) {
+            sneakHint(tooltip);
+        }
+    }
+
+    /** The "Hold Sneak for details" line under a short look-at readout. */
+    public static void sneakHint(List<Component> tooltip) {
+        tooltip.add(Lang.component("tooltip.hold_sneak").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /**
+     * The look-at readout. Short ({@code details} false): name, number, label, the call state and
+     * anything wrong (no power, overheating, a pulsing caller). Sneaking adds the settings.
+     */
+    public void addToTooltipBody(List<Component> tooltip, boolean details) {
         tooltip.add(Component.literal("    ").append(phone.telephoneName()).withStyle(ChatFormatting.WHITE));
         tooltip.add(Lang.component("telephone.number", ownNumber()).withStyle(ChatFormatting.GRAY));
         if (!label.isEmpty()) {
             tooltip.add(Component.literal(label).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         }
-        tooltip.add(Lang.component("telephone.powered", Lang.component(powered ? "common.yes" : "common.no"))
-                .withStyle(powered ? ChatFormatting.GREEN : ChatFormatting.RED));
+        if (details || !powered) {
+            tooltip.add(Lang.component("telephone.powered", Lang.component(powered ? "common.yes" : "common.no"))
+                    .withStyle(powered ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
 
         if (ringing && receivingCall) {
             tooltip.add(partnerLine("telephone.incoming_call").withStyle(ChatFormatting.YELLOW));
@@ -959,17 +989,19 @@ public final class TelephoneCore {
             tooltip.add(Lang.component("telephone.idle").withStyle(ChatFormatting.GREEN));
         }
 
+        if (pulsedCall && receivingCall) {
+            tooltip.add(Lang.component("telephone.caller_is_pulsing_this_line").withStyle(ChatFormatting.GOLD));
+        }
+        if (overheating) {
+            tooltip.add(Lang.component("telephone.overheating").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        }
+        if (!details) {
+            return;
+        }
         tooltip.add(Lang.component("telephone.auto_answer_state", Lang.component(autoAnswer() ? "common.on" : "common.off"))
                 .withStyle(autoAnswer() ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         if (pulseMode) {
             tooltip.add(Lang.component("telephone.pulse_3s_on_for_calls_from_here").withStyle(ChatFormatting.GRAY));
-        }
-        if (pulsedCall && receivingCall) {
-            tooltip.add(Lang.component("telephone.caller_is_pulsing_this_line").withStyle(ChatFormatting.GOLD));
-        }
-
-        if (overheating) {
-            tooltip.add(Lang.component("telephone.overheating").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
         }
         tooltip.add(Lang.component("telephone.wiring", phone.wiringLabel()).withStyle(ChatFormatting.GRAY));
     }

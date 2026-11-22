@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.telephone.cpg;
 
+import com.cio.createinteroperable.pole.PoleAppliance;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.CIOValueBox;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
@@ -189,7 +190,7 @@ public class CpgTelephoneBlockEntity extends ElectricBlockEntity implements IHav
         super.electricalTick();
         applyPower(null);
         core.advancePulse();
-        core.serverTick(Math.abs(positiveNode.getVoltage() - negativeNode.getVoltage()));
+        core.serverTick(PoleAppliance.voltsAcross(level, worldPosition, Math.abs(positiveNode.getVoltage() - negativeNode.getVoltage()), COIL_RESISTANCE));
     }
 
     @Override
@@ -234,7 +235,8 @@ public class CpgTelephoneBlockEntity extends ElectricBlockEntity implements IHav
 
     @Override
     public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        core.addToTooltip(tooltip);
+        core.addToTooltip(tooltip, isPlayerSneaking);
+        com.cio.createinteroperable.pole.PoleFedClient.addLine(level, worldPosition, tooltip);
         return true;
     }
 

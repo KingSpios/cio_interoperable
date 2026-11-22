@@ -388,7 +388,7 @@ public class CatSteamHearthGoal extends Goal {
 
     /** @return whether the CURRENT phase's real destination is still legitimate — false forces {@link #retarget} in {@link #tick()}. */
     private boolean currentTargetStillValid(SteamHearth hearth) {
-        if (wantsOnTop && hearth.getHeatTier() == BrassHeaterBlock.HeatLevel.BLAZING) {
+        if (wantsOnTop && hearth.getHeatTier() == HeatLevel.BLAZING) {
             return false;
         }
         boolean checkingTop = wantsOnTop && (phase == Phase.JUMPING || phase == Phase.SETTLED);
@@ -426,10 +426,10 @@ public class CatSteamHearthGoal extends Goal {
         return true;
     }
 
-    private static boolean isAttractive(BrassHeaterBlock.HeatLevel tier) {
-        return tier == BrassHeaterBlock.HeatLevel.WARM
-                || tier == BrassHeaterBlock.HeatLevel.HOT
-                || tier == BrassHeaterBlock.HeatLevel.BLAZING;
+    private static boolean isAttractive(HeatLevel tier) {
+        return tier == HeatLevel.WARM
+                || tier == HeatLevel.HOT
+                || tier == HeatLevel.BLAZING;
     }
 
     /**
@@ -508,7 +508,7 @@ public class CatSteamHearthGoal extends Goal {
         Level level = cat.level();
         Set<BlockPos> room = hearth.getRoomCache();
         boolean allowOnTop = allowOnTopChoice && hearth.catsMayLieOnTop()
-                && hearth.getHeatTier() != BrassHeaterBlock.HeatLevel.BLAZING;
+                && hearth.getHeatTier() != HeatLevel.BLAZING;
 
         if (allowOnTop) {
             List<BlockPos> topCandidates = new ArrayList<>();

@@ -1,0 +1,87 @@
+{
+    "credit": "Made with Blockbench by KingSpios",
+    "textures": {
+        "10": "createinteroperable:block/utility_pole/lever",
+        "particle": "createinteroperable:block/utility_pole/oak_tree16"
+    },
+    "elements": [
+        {
+            "name": "power_lever",
+            "from": [
+                7,
+                7,
+                8.7
+            ],
+            "to": [
+                9,
+                8,
+                9.7
+            ],
+            "rotation": {
+                "angle": -45,
+                "axis": "x",
+                "origin": [
+                    8,
+                    7.5,
+                    9.2
+                ]
+            },
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        4,
+                        2
+                    ],
+                    "texture": "#10"
+                },
+                "east": {
+                    "uv": [
+                        4,
+                        2,
+                        6,
+                        4
+                    ],
+                    "texture": "#10"
+                },
+                "south": {
+                    "uv": [
+                        4,
+                        0,
+                        8,
+                        2
+                    ],
+                    "texture": "#10"
+                },
+                "west": {
+                    "uv": [
+                        4,
+                        4,
+                        6,
+                        6
+                    ],
+                    "texture": "#10"
+                },
+                "up": {
+                    "uv": [
+                        4,
+                        0,
+                        8,
+                        2
+                    ],
+                    "texture": "#10"
+                },
+                "down": {
+                    "uv": [
+                        4,
+                        0,
+                        8,
+                        2
+                    ],
+                    "texture": "#10"
+                }
+            }
+        }
+    ]
+}

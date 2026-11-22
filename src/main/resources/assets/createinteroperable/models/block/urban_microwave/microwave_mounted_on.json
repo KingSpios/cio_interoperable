@@ -1,0 +1,6 @@
+{
+  "parent": "urban_decor:block/microwave_mounted",
+  "textures": {
+    "0": "createinteroperable:block/urban_microwave_on"
+  }
+}

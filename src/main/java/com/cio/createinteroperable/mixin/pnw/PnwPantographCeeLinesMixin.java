@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>PnW raises its pantograph head by intersecting a horizontal head segment,
  * swept upward, with PnW's catenary wire segments. CEE's contact lines are
  * just as straight: its catenary spans run between the bottom centres of two
- * catenary holders, and its taut (zero-sag) wires, the bus bars included, run
- * node to node. This tests those segments with PnW's own intersection routine
+ * catenary holders, and its taut (zero-sag) wires, the Iron Bus and Iron Rail
+ * solid conductors included, run node to node. This tests those segments with PnW's own intersection routine
  * and keeps whichever wire is lower, so the head follows the actual CEE line.</p>
  */
 @Mixin(targets = "de.mrjulsen.paw.blockentity.PantographBlockEntity", remap = false)
@@ -62,6 +62,14 @@ abstract class PnwPantographCeeLinesMixin {
             Vec3 p2 = wire.getFirst().node2().getPosition(level);
             if (p1 == null || p2 == null) {
                 continue;
+            }
+            // Solid conductors (iron rail, iron bus) are thick: the head presses on
+            // the bar's underside, half its thickness below the node line, as CEE's
+            // own pantograph does.
+            double drop = wire.getSecond().wireType().getThickness() * 0.5;
+            if (drop > 0) {
+                p1 = p1.subtract(0, drop, 0);
+                p2 = p2.subtract(0, drop, 0);
             }
             double h = cio$height(p1, p2, worldPosition, upVec, a, b);
             if (h >= 0 && h < best) {

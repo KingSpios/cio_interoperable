@@ -1,0 +1,165 @@
+{
+    "credit": "factory_light_bands' band, hugging a Utility Pole streetlight's arms (y 0.9-1.9): 1 px below and above; inset 0.02 px so they never share a plane with the MID's own bands",
+    "textures": {
+        "6": "createinteroperable:block/utility_pole/mount_south",
+        "particle": "createinteroperable:block/utility_pole/oak_tree16"
+    },
+    "elements": [
+        {
+            "name": "bottom_band_streetlight",
+            "from": [
+                5.02,
+                -0.1,
+                5.02
+            ],
+            "to": [
+                10.98,
+                0.9,
+                10.98
+            ],
+            "rotation": {
+                "angle": 0,
+                "axis": "y",
+                "origin": [
+                    8,
+                    -0.1,
+                    8
+                ]
+            },
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "east": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                },
+                "down": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                }
+            }
+        },
+        {
+            "name": "top_band_streetlight",
+            "from": [
+                5.02,
+                1.9,
+                5.02
+            ],
+            "to": [
+                10.98,
+                2.9,
+                10.98
+            ],
+            "rotation": {
+                "angle": 0,
+                "axis": "y",
+                "origin": [
+                    8,
+                    1.9,
+                    8
+                ]
+            },
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "east": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                },
+                "down": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                }
+            }
+        }
+    ]
+}

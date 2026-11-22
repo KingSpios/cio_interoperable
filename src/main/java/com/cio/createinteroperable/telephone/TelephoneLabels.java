@@ -16,13 +16,13 @@ public final class TelephoneLabels {
     private TelephoneLabels() {
     }
 
-    /** Powers the phone: ~12 V across positive/negative (it overheats above 20 V). */
+    /** Powers the phone: the label states the supply window ({@link com.cio.createinteroperable.grid.GridStandard#mainsRangeText}). */
     public static MutableComponent positive() {
-        return Lang.component("telephone.telephone_positive_12_v_in");
+        return Lang.component("telephone.telephone_positive_12_v_in", com.cio.createinteroperable.grid.GridStandard.mainsRangeText());
     }
 
     public static MutableComponent negative() {
-        return Lang.component("telephone.telephone_negative_12_v_in");
+        return Lang.component("telephone.telephone_negative_12_v_in", com.cio.createinteroperable.grid.GridStandard.mainsRangeText());
     }
 
     /** The call line: phones whose taps are wired together can call each other. */

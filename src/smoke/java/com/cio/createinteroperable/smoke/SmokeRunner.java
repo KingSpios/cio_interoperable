@@ -274,7 +274,7 @@ public final class SmokeRunner {
     }
 
     private static Path argsFile(Path serverDir, String neoVersion) {
-        boolean windows = System.getProperty("os.name").toLowerCase().contains("win");
+        boolean windows = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("win");
         return serverDir.resolve("libraries/net/neoforged/neoforge/" + neoVersion
                 + (windows ? "/win_args.txt" : "/unix_args.txt"));
     }

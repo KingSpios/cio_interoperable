@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -46,6 +47,8 @@ public class StreetlightRenderer<T extends SmartBlockEntity> extends SafeBlockEn
     public static final PartialModel LIT_ANGLED = PartialModel.of(CreateInteroperable.rl("block/streetlamp_lit_angled"));
     public static final PartialModel LIT_BROWN = PartialModel.of(CreateInteroperable.rl("block/streetlamp_lit_brown"));
     public static final PartialModel LIT_BROWN_ANGLED = PartialModel.of(CreateInteroperable.rl("block/streetlamp_lit_brown_angled"));
+    /** The flat metal strap to the pole while a Utility Pole's streetlighting pins feed the lamp ({@link PoleFed}). */
+    public static final PartialModel FEED_ARM = PartialModel.of(CreateInteroperable.rl("block/streetlamp_feed_arm"));
 
     /** Power Grid's {@code ModdedRenderLayers.ADDITIVE}, but colour-only writes so overlapping rays add up instead of hiding each other. */
     public static final RenderType ADDITIVE = RenderType.create("createinteroperable_additive", DefaultVertexFormat.BLOCK,
@@ -74,14 +77,26 @@ public class StreetlightRenderer<T extends SmartBlockEntity> extends SafeBlockEn
     @Override
     protected void renderSafe(T be, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         BlockState state = be.getBlockState();
+        boolean angled = state.getValue(Streetlight.STYLE) == Streetlight.Style.ANGLED;
+        int facingDegrees = -Streetlight.angleFor(state); // blockstate "y": 90 turns north to east, i.e. -90 degrees about +Y
+
+        if (be instanceof PoleFed fed && fed.isPoleFed()) {
+            SuperByteBuffer arm = CachedBuffers.partial(FEED_ARM, state).rotateYCenteredDegrees(facingDegrees);
+            if (angled) {
+                // The angled head's tilt (Streetlight.tilt), so the strap leaves its mount end.
+                arm.translate(0f, (float) Streetlight.TILT_PIVOT_Y, (float) Streetlight.TILT_PIVOT_Z)
+                        .rotateXDegrees((float) Streetlight.TILT_DEGREES)
+                        .translate(0f, (float) -Streetlight.TILT_PIVOT_Y, (float) -Streetlight.TILT_PIVOT_Z);
+            }
+            arm.light(light).renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+        }
+
         Streetlight.Bulb bulb = state.getValue(Streetlight.BULB);
         if (!bulb.lit()) {
             return;
         }
         float strength = state.getValue(Streetlight.LIGHT) / 15f;
         boolean on = bulb == Streetlight.Bulb.ON;
-        boolean angled = state.getValue(Streetlight.STYLE) == Streetlight.Style.ANGLED;
-        int facingDegrees = -Streetlight.angleFor(state); // blockstate "y": 90 turns north to east, i.e. -90 degrees about +Y
 
         // Full-bright glass + bulb: the on texture at full white; a browning-out bulb a little dimmer.
         int lit = on ? 255 : (int) (255 * (0.55f + 0.45f * strength));

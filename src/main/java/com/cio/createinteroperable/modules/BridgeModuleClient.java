@@ -26,5 +26,8 @@ final class BridgeModuleClient {
         MiniGridCouplerRenderer.init();
         event.registerBlockEntityRenderer(BridgeModule.MINI_GRID_COUPLER_BE.get(), MiniGridCouplerRenderer::new);
         event.registerBlockEntityRenderer(BridgeModule.TELEPHONE_BE.get(), TelephoneRenderer::new);
+        // The CEE Rectifier's knob, button and visor, on the Coupling Rectifier (same case).
+        event.registerBlockEntityRenderer(BridgeModule.COUPLING_RECTIFIER_BE.get(),
+                com.cio.createinteroperable.inverter.cee.CeeRectifierRenderer::new);
     }
 }

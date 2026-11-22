@@ -2,15 +2,13 @@ package com.cio.createinteroperable.thermal;
 
 import com.cio.createinteroperable.CIOFluids;
 import com.cio.createinteroperable.CIOParticles;
-import com.cio.createinteroperable.compat.Mods;
-import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWarmthEffect;
+import com.cio.createinteroperable.thermal.climate.SpotWarmth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -64,8 +62,7 @@ final class CIOOpenPipeEffects {
     private CIOOpenPipeEffects() {
     }
 
-    /** Matches SteamOutletBlockEntity's own leak-warmth numbers — see its class doc for why. */
-    private static final int WARMTH_AMPLIFIER = 1;
+    /** How long an open pipe warms anyone at its mouth (SpotWarmth), matching the Steam Outlet leak. */
     private static final int WARMTH_DURATION_TICKS = 20;
     private static final double WARMTH_RADIUS = 2.0;
 
@@ -104,11 +101,9 @@ final class CIOOpenPipeEffects {
             serverLevel.sendParticles(underwater ? ParticleTypes.BUBBLE : CIOParticles.RADIATOR_SMOKE.get(),
                     x, y, z, 0, 0.0, riseSpeed, 0.0, 1.0);
         }
-        if (Mods.COLD_SWEAT.present()) {
-            AABB warmArea = new AABB(mouth).inflate(WARMTH_RADIUS);
-            for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, warmArea)) {
-                ColdSweatWarmthEffect.apply(entity, WARMTH_AMPLIFIER, WARMTH_DURATION_TICKS, true);
-            }
+        if (TemperatureMods.present()) {
+            // Both temperature mods read this on top of the room (Cold Sweat via RoomClimateEffects' one application).
+            SpotWarmth.warm(serverLevel, new AABB(mouth).inflate(WARMTH_RADIUS), SpotWarmth.STEAM_JET_C, WARMTH_DURATION_TICKS);
         }
     }
 }

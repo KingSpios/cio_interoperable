@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "powergrid"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "powergrid:light_bulb"
+    },
+    "X": [
+      {
+        "item": "create:powdered_obsidian"
+      },
+      {
+        "item": "minecraft:end_rod"
+      }
+    ]
+  },
+  "pattern": [
+    "BX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:uv_light_bulb"
+  }
+}

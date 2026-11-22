@@ -35,20 +35,27 @@ public final class AirconVenterAssembly {
     }
 
     /** @return this row's info as measured from {@code pos} — identical for every member of the row. */
-    public static ChainInfo computeChainInfo(Level level, BlockPos pos, Direction facing) {
-        Direction westDir = AirconVenterBlock.rotate(Direction.WEST, facing);
+    public static ChainInfo computeChainInfo(Level level, BlockPos pos, BlockState self) {
+        Direction westDir = AirconVenterBlock.rotate(Direction.WEST, self.getValue(AirconVenterBlock.FACING));
         Direction eastDir = westDir.getOpposite();
-        int westCount = walkBoundary(level, pos, westDir, facing);
-        int eastCount = walkBoundary(level, pos, eastDir, facing);
+        int westCount = walkBoundary(level, pos, westDir, self);
+        int eastCount = walkBoundary(level, pos, eastDir, self);
         return new ChainInfo(westCount + 1 + eastCount, westCount);
     }
 
-    private static int walkBoundary(Level level, BlockPos from, Direction dir, Direction facing) {
+    /** Whether {@code other} is a venter in the same orientation as {@code self}: same duct direction and same vent face. */
+    public static boolean sameOrientation(BlockState other, BlockState self) {
+        return other.getBlock() instanceof AirconVenterBlock && self.getBlock() instanceof AirconVenterBlock
+                && other.getValue(AirconVenterBlock.FACING) == self.getValue(AirconVenterBlock.FACING)
+                && other.getValue(AirconVenterBlock.VENT) == self.getValue(AirconVenterBlock.VENT);
+    }
+
+    private static int walkBoundary(Level level, BlockPos from, Direction dir, BlockState self) {
         int count = 0;
         BlockPos cursor = from.relative(dir);
         while (count < MAX_SCAN_PER_SIDE) {
             BlockState state = level.getBlockState(cursor);
-            if (!(state.getBlock() instanceof AirconVenterBlock) || state.getValue(AirconVenterBlock.FACING) != facing) {
+            if (!sameOrientation(state, self)) {
                 break;
             }
             count++;

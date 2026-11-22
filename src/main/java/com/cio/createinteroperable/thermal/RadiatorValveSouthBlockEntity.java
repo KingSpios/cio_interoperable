@@ -257,35 +257,21 @@ public class RadiatorValveSouthBlockEntity extends KineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        Lang.translate("thermal.water_outlet")
-                .style(ChatFormatting.WHITE)
-                .forGoggles(tooltip);
-        containedFluidTooltip(tooltip, isPlayerSneaking, waterTank);
-
+        ThermalTooltip.title(tooltip, "thermal.water_outlet");
         BlockState state = getBlockState();
         boolean assembled = state.getBlock() instanceof RadiatorValveSouthBlock && state.getValue(RadiatorValveSouthBlock.ASSEMBLED);
-        Lang.translate("thermal.assembled")
-                .style(ChatFormatting.GRAY)
-                .add((assembled ? Lang.translate("thermal.yes_middle", middleCount) : Lang.translate("thermal.no"))
-                        .style(assembled ? ChatFormatting.GREEN : ChatFormatting.RED))
-                .forGoggles(tooltip, 1);
-
-        Lang.translate("thermal.valve")
-                .style(ChatFormatting.GRAY)
-                .add(CreateLang.number(Math.round(pointer.getValue() * 100))
-                        .add(Lang.translate("unit.percent"))
-                        .style(ChatFormatting.AQUA))
-                .forGoggles(tooltip, 1);
-
+        if (!assembled) {
+            ThermalTooltip.problem(tooltip, "thermal.tip.outlet.unassembled");
+        }
+        float water = getWaterFraction();
+        ThermalTooltip.line(tooltip, ThermalTooltip.CALM, water < 0.05f ? "thermal.tip.outlet.dry"
+                : water < 0.8f ? "thermal.tip.outlet.some" : "thermal.tip.outlet.full");
+        ThermalTooltip.valve(tooltip, pointer.getValue());
         if (pointer.getValue() > 0) {
             boolean connected = level != null && isConnectedBelow();
-            Lang.translate("thermal.status")
-                    .style(ChatFormatting.GRAY)
-                    .add(Lang.translate(connected ? "thermal.connected" : "thermal.dripping_wasting_water")
-                            .style(connected ? ChatFormatting.GREEN : ChatFormatting.GOLD))
-                    .forGoggles(tooltip, 1);
+            ThermalTooltip.line(tooltip, connected ? ThermalTooltip.GOOD : ThermalTooltip.WARM,
+                    connected ? "thermal.tip.outlet.draining" : "thermal.tip.outlet.dripping");
         }
-
         return true;
     }
 

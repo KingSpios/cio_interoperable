@@ -1,20 +1,22 @@
 package com.cio.createinteroperable;
 
+import com.cio.createinteroperable.displaylink.MiniDisplayLinkRenderer;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.letsdo.BeachpartyRadioRenderer;
 import com.cio.createinteroperable.pole.client.FenceMountRenderer;
 import com.cio.createinteroperable.copycat.client.CopycatEncasedPipeModel;
 import com.cio.createinteroperable.pole.client.UtilityPoleModelLoader;
 import com.cio.createinteroperable.thermal.AirconMotorTopRenderer;
-import com.cio.createinteroperable.thermal.BrassHeaterRenderer;
-import com.cio.createinteroperable.thermal.BrassHeaterVisual;
 import com.cio.createinteroperable.thermal.RadiatorSmokeParticle;
+import com.cio.createinteroperable.thermal.RoomAirParticle;
 import com.cio.createinteroperable.thermal.SteamOutletRenderer;
 import com.cio.createinteroperable.thermal.SteamOutletVisual;
 import com.cio.createinteroperable.urbandecor.UrbanBathtubRenderer;
 import com.cio.createinteroperable.urbandecor.UrbanColdRenderer;
 import com.cio.createinteroperable.urbandecor.UrbanColdScreen;
 import com.cio.createinteroperable.urbandecor.UrbanCookerScreen;
+import com.cio.createinteroperable.iden.IdenFluorescentRaysRenderer;
+import com.cio.createinteroperable.urbandecor.UrbanFloorLampRenderer;
 import com.cio.createinteroperable.urbandecor.UrbanLanternRenderer;
 import com.cio.createinteroperable.urbandecor.UrbanMachineLampRenderer;
 import com.cio.createinteroperable.urbandecor.UrbanSinkRenderer;
@@ -69,7 +71,8 @@ public class CIOClient {
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(CIOBlockEntities.BRASS_HEATER.get(), BrassHeaterRenderer::new);
+        MiniDisplayLinkRenderer.init();
+        event.registerBlockEntityRenderer(CIOBlockEntities.MINI_DISPLAY_LINK.get(), MiniDisplayLinkRenderer::new);
         event.registerBlockEntityRenderer(CIOBlockEntities.STEAM_OUTLET.get(), SteamOutletRenderer::new);
         // Aircon — the top (fan) registers unconditionally (it's
         // electrical-backend-agnostic, sitting on either the PG or CEE bottom
@@ -78,7 +81,9 @@ public class CIOClient {
         AirconMotorTopRenderer.init();
         // The fence-post brackets' PartialModels, before Flywheel bakes (phones, Power Kits, interconnect).
         FenceMountRenderer.init();
+        com.cio.createinteroperable.thermal.ThermostatRenderer.init();
         event.registerBlockEntityRenderer(CIOBlockEntities.AIRCON_MOTOR_TOP.get(), AirconMotorTopRenderer::new);
+        event.registerBlockEntityRenderer(CIOBlockEntities.THERMOSTAT.get(), com.cio.createinteroperable.thermal.ThermostatRenderer::new);
         // Urban Decor's assembled bathtub (the type never matches a block without Urban Decor).
         event.registerBlockEntityRenderer(CIOBlockEntities.URBAN_BATHTUB.get(), UrbanBathtubRenderer::new);
         event.registerBlockEntityRenderer(CIOBlockEntities.URBAN_TOILET.get(), UrbanToiletRenderer::new);
@@ -86,6 +91,15 @@ public class CIOClient {
         event.registerBlockEntityRenderer(CIOBlockEntities.URBAN_FIXTURE.get(), UrbanSinkRenderer::new);
         // The glow of a lit stainless steel lantern (and, with Refurbished Furniture, its node marker).
         event.registerBlockEntityRenderer(CIOBlockEntities.URBAN_LANTERN.get(), UrbanLanternRenderer::new);
+        event.registerBlockEntityRenderer(CIOBlockEntities.URBAN_FLOOR_LAMP.get(), UrbanFloorLampRenderer::new);
+        // The shared CIO lamp: Iden flood lamps' lit glass and rays, and (with Refurbished Furniture) the node marker.
+        event.registerBlockEntityRenderer(CIOBlockEntities.LETSDO_LAMP.get(), com.cio.createinteroperable.letsdo.LetsDoLampRenderer::new);
+        // The rays of Iden's powered Fluorescent Light, on the type all its lights share (it also draws the Crayfish node
+        // box Iden registered Crayfish's renderer for; CIO is ordered after Iden, so this one is the one that stays).
+        BlockEntityType<?> idenLight = BuiltInRegistries.BLOCK_ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("iden_decor", "light_be"));
+        if (idenLight != null) {
+            registerIdenLight(event, idenLight);
+        }
         // The washer / dryer / dishwasher indicator lamps; with Refurbished Furniture, CrayfishClient draws them with its node.
         if (!Mods.REFURBISHED_FURNITURE.present()) {
             event.registerBlockEntityRenderer(CIOBlockEntities.URBAN_WASHER.get(), UrbanMachineLampRenderer::new);
@@ -107,6 +121,11 @@ public class CIOClient {
         if (speaker != null && !Mods.REFURBISHED_FURNITURE.present() && UrbanSpeakerRenderer.wanted()) {
             registerUrbanSpeaker(event, speaker);
         }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void registerIdenLight(EntityRenderersEvent.RegisterRenderers event, BlockEntityType<?> type) {
+        event.registerBlockEntityRenderer((BlockEntityType) type, (BlockEntityRendererProvider) IdenFluorescentRaysRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -138,24 +157,24 @@ public class CIOClient {
     @SubscribeEvent
     static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CopycatEncasedPipeModel.wrap(event.getModels());
+        com.cio.createinteroperable.thermal.HeatGlowModel.wrap(event.getModels());
     }
 
     @SubscribeEvent
     static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register(CopycatEncasedPipeModel::color, CIOBlocks.COPYCAT_ENCASED_PIPE.get());
+        event.register(CopycatEncasedPipeModel::color, CIOBlocks.COPYCAT_ENCASED_PIPE.get(), CIOBlocks.EMBEDDED_FLUID_VALVE.get());
     }
 
     @SubscribeEvent
     static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(CIOParticles.RADIATOR_SMOKE.get(), RadiatorSmokeParticle.Provider::new);
+        event.registerSpriteSet(CIOParticles.ROOM_WARM_AIR.get(), RoomAirParticle.WarmProvider::new);
+        event.registerSpriteSet(CIOParticles.ROOM_COLD_AIR.get(), RoomAirParticle.ColdProvider::new);
     }
 
     @SubscribeEvent
     static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            SimpleBlockEntityVisualizer.builder(CIOBlockEntities.BRASS_HEATER.get())
-                    .factory(BrassHeaterVisual::new)
-                    .apply();
             SimpleBlockEntityVisualizer.builder(CIOBlockEntities.STEAM_OUTLET.get())
                     .factory(SteamOutletVisual::new)
                     .apply();
@@ -177,6 +196,8 @@ public class CIOClient {
             // from their own module's client class.
             ItemBlockRenderTypes.setRenderLayer(CIOBlocks.AIRCON_MOTOR_TOP.get(), RenderType.cutoutMipped());
             ItemBlockRenderTypes.setRenderLayer(CIOBlocks.AIRCON_VENTER.get(), RenderType.cutoutMipped());
+            ItemBlockRenderTypes.setRenderLayer(CIOBlocks.AIRCON_INTAKE.get(), RenderType.cutoutMipped());
+            ItemBlockRenderTypes.setRenderLayer(CIOBlocks.THERMOSTAT.get(), RenderType.cutout());
         });
     }
 }

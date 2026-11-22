@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "createinteroperable:utility_pole",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:utility_pole_arm",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cpg_utility_pole",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cpg_utility_pole_arm",
+      "required": false
+    }
+  ]
+}

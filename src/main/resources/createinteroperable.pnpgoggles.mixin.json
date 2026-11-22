@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.pnpgoggles",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.pnpgoggles.PnpGogglesMixinPlugin",
+  "mixins": [],
+  "client": [
+    "GoggleOverlayHidePnpPhysicsMixin"
+  ],
+  "minVersion": "0.8"
+}

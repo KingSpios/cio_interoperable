@@ -7,11 +7,13 @@
   "key": {
     "C": { "item": "electroenergetics:connector" },
     "W": { "item": "electroenergetics:copper_wire_spool" },
-    "T": { "item": "electroenergetics:transformer_core_lamination" }
+    "T": { "item": "electroenergetics:transformer_core_lamination" },
+    "O": { "item": "electroenergetics:transformer_oil_bucket" }
   },
   "pattern": [
+    "   ",
     "CWC",
-    " T "
+    "TOT"
   ],
   "result": {
     "count": 1,

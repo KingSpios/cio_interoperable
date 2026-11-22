@@ -1,5 +1,8 @@
 package com.cio.createinteroperable.thermal.cee;
 
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.entity.player.Player;
+import com.cio.createinteroperable.thermal.AirconMotorClient;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.CIOProperties;
 import com.cio.createinteroperable.ShapeRotation;
@@ -72,31 +75,40 @@ public class CeeAirconMotorBottomBlock extends SimpleElectricalDeviceBlock<Airco
      * geometry the PG terminals occupy.
      */
     private static final Map<Integer, Vec3> NODES = nodeMap(new double[][] {
-            {10.0, 1.1, 1.0},  // 0 positive
-            {6.0, 1.1, 1.0},   // 1 negative
+            {14.0, 1.9, 1.0},  // 0 positive
+            {6.0, 1.9, 1.0},   // 1 negative
+            {10.0, 1.9, 1.0},  // 2 (AirconMotorBottomInfo.SIGNAL_NODE) signal/controls, pin_1_data
     });
 
     /** Same rough envelope as {@link AirconMotorBottomBlock}'s own SHAPES â not pixel-perfect, just enough to avoid the full-cube neighbor-culling bug (see that class's own doc). Duplicated rather than shared since that field is private to the PG class. */
     private static final Map<Direction, VoxelShape> SHAPES = ShapeRotation.forHorizontalFacing(
             new ShapeRotation.Box(0, 0, 1, 16, 16, 15),
-            new ShapeRotation.Box(4, 0, 0, 12, 3, 2));
+            new ShapeRotation.Box(5, 0, 0, 15, 3, 2));
 
-    /** Design voltage of this motor variant — 120 V standard; {@link CeeAirconMotorBottom240Block} overrides. Read by the BlockEntity for every voltage-scaled number. */
-    public float ratedVolts() {
-        return 120f;
+    /** Index into {@link com.cio.createinteroperable.thermal.AirconMotorUnit#VOLTS} a new motor starts on (the screen changes it). */
+    public int defaultVoltageIndex() {
+        return 0;
     }
 
     public CeeAirconMotorBottomBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ASSEMBLED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ASSEMBLED, false)
+                .setValue(CIOProperties.AIRCON_LINKED, false).setValue(CIOProperties.AIRCON_SUPPLY_EAST, false)
+                .setValue(CIOProperties.AIRCON_HOT, false).setValue(CIOProperties.AIRCON_STACKED, false)
+                .setValue(CIOProperties.AIRCON_FINISH, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING, ASSEMBLED);
+        builder.add(FACING, ASSEMBLED, CIOProperties.AIRCON_LINKED, CIOProperties.AIRCON_SUPPLY_EAST, CIOProperties.AIRCON_HOT,
+                CIOProperties.AIRCON_STACKED, CIOProperties.AIRCON_FINISH);
     }
 
+    /**
+     * No {@code .getOpposite()} — see {@link AirconMotorBottomBlock#getStateForPlacement} for why: the shared
+     * model's fan/vent face is authored pointing toward FACING itself, not away from it.
+     */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
@@ -117,11 +129,16 @@ public class CeeAirconMotorBottomBlock extends SimpleElectricalDeviceBlock<Airco
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        if (AirconMotorAssembly.tryAssemble(level, pos)) {
+        com.cio.createinteroperable.thermal.AirconLine.Result line = com.cio.createinteroperable.thermal.AirconLine.tryAssemble(level, pos);
+        if (line == com.cio.createinteroperable.thermal.AirconLine.Result.ASSEMBLED) {
             IWrenchable.playRotateSound(level, pos);
             return InteractionResult.SUCCESS;
         }
-        if (state.getValue(ASSEMBLED)) {
+        if (line == com.cio.createinteroperable.thermal.AirconLine.Result.TOO_LONG || line == com.cio.createinteroperable.thermal.AirconLine.Result.TOO_TALL) {
+            com.cio.createinteroperable.thermal.AirconLine.tellTooBig(context, line);
+            return InteractionResult.SUCCESS;
+        }
+        if (state.getValue(ASSEMBLED) || line == com.cio.createinteroperable.thermal.AirconLine.Result.UNCHANGED) {
             return InteractionResult.PASS;
         }
         BlockState rotated = state.setValue(FACING, state.getValue(FACING).getClockWise());
@@ -130,6 +147,37 @@ public class CeeAirconMotorBottomBlock extends SimpleElectricalDeviceBlock<Airco
         }
         IWrenchable.playRotateSound(level, pos);
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Empty-handed clicks on any face open the settings screen (the fan face, = FACING,
+     * faces the placing player). Holding anything PASSes so
+     * CEE's wire item can connect the nodes.
+     */
+    @Override
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            AirconMotorClient.openScreen(pos);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
+                                java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        com.cio.createinteroperable.thermal.AirconTooltips.motor(tooltip);
+    }
+
+    /** A follower whose lead went leads itself again (see {@link com.cio.createinteroperable.thermal.AirconLine#onNeighbourChanged}). */
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
+                                     net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        BlockState next = com.cio.createinteroperable.thermal.AirconLine.onNeighbourChanged(state, direction, neighbor);
+        return super.updateShape(next, direction, neighbor, level, pos, neighborPos);
     }
 
     @Override
@@ -149,14 +197,28 @@ public class CeeAirconMotorBottomBlock extends SimpleElectricalDeviceBlock<Airco
 
     @Override
     public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) {
+        if (state.getValue(CIOProperties.AIRCON_LINKED)) {
+            return Map.of(); // a follower has no pins: CEE drops its nodes and their wires
+        }
         int angle = angleDegrees(state.getValue(FACING));
         Map<Integer, Vec3> out = new HashMap<>();
         NODES.forEach((id, v) -> out.put(id, rotateY(v, angle)));
         return out;
     }
 
+    /** The middle pin names itself "Signal/Controls" for the Peripheral Cable; the power pins keep CEE's default node label. */
+    @Override
+    public net.minecraft.network.chat.MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int id) {
+        return id == com.cio.createinteroperable.thermal.AirconMotorBottomInfo.SIGNAL_NODE
+                ? com.cio.createinteroperable.Lang.component("computer.aircon_signal_nub")
+                : super.getNodeLabel(level, pos, state, id);
+    }
+
     @Override
     public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int id) {
+        if (state.getValue(CIOProperties.AIRCON_LINKED)) {
+            return null;
+        }
         Vec3 v = NODES.get(id);
         return v == null ? null : rotateY(v, angleDegrees(state.getValue(FACING)));
     }

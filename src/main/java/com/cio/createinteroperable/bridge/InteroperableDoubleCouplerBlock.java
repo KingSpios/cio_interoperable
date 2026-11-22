@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.bridge;
 
+import com.cio.createinteroperable.CIOTooltips;
 import com.cio.createinteroperable.CIOClientUtil;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.CIOProperties;
@@ -110,30 +111,55 @@ public class InteroperableDoubleCouplerBlock extends ElectricBlock
             box16(0, 1, 6, 16, 5, 10),     // hinge bars (both, bbox)
     };
 
-    private static AABB rotateAABB(AABB box, int angle) {
-        Vec3 p1 = InteroperableSmallBlock.rotateY(new Vec3(box.minX, 0, box.minZ), angle);
-        Vec3 p2 = InteroperableSmallBlock.rotateY(new Vec3(box.maxX, 0, box.maxZ), angle);
-        return new AABB(Math.min(p1.x, p2.x), box.minY, Math.min(p1.z, p2.z),
-                Math.max(p1.x, p2.x), box.maxY, Math.max(p1.z, p2.z));
+    /**
+     * Carry a block-space point from the authored pose (standing, {@code facing=south}) to the
+     * state's mount &mdash; exactly the blockstate JSON's rotation: {@code x: 180} when
+     * {@link CIOProperties#HANGING}, then {@code y} = {@link InteroperableSmallBlock#angleFor}.
+     * The outline, PG nubs, CEE nodes, slider and needles all go through this one turn.
+     */
+    public static Vec3 orient(BlockState state, Vec3 v) {
+        if (hanging(state))
+            v = new Vec3(v.x, 1 - v.y, 1 - v.z);
+        return InteroperableSmallBlock.rotateY(v, InteroperableSmallBlock.angleFor(state));
     }
 
-    private static VoxelShape buildShape(int angle) {
+    public static boolean hanging(BlockState state) {
+        return state.hasProperty(CIOProperties.HANGING) && state.getValue(CIOProperties.HANGING);
+    }
+
+    private static AABB orientAABB(AABB box, boolean hanging, int angle) {
+        Vec3 a = new Vec3(box.minX, box.minY, box.minZ);
+        Vec3 b = new Vec3(box.maxX, box.maxY, box.maxZ);
+        if (hanging) {
+            a = new Vec3(a.x, 1 - a.y, 1 - a.z);
+            b = new Vec3(b.x, 1 - b.y, 1 - b.z);
+        }
+        a = InteroperableSmallBlock.rotateY(a, angle);
+        b = InteroperableSmallBlock.rotateY(b, angle);
+        return new AABB(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.min(a.z, b.z),
+                Math.max(a.x, b.x), Math.max(a.y, b.y), Math.max(a.z, b.z));
+    }
+
+    private static VoxelShape buildShape(boolean hanging, int angle) {
         VoxelShape shape = Shapes.empty();
         for (AABB box : BODY_BOXES)
-            shape = Shapes.or(shape, Shapes.create(rotateAABB(box, angle)));
-        return shape;
+            shape = Shapes.or(shape, Shapes.create(orientAABB(box, hanging, angle)));
+        return shape.optimize();
     }
 
-    private static final VoxelShape[] ROTATED_SHAPES =
-            { buildShape(0), buildShape(90), buildShape(180), buildShape(270) };
+    /** [hanging ? 1 : 0][angle / 90]. */
+    private static final VoxelShape[][] ROTATED_SHAPES = {
+            { buildShape(false, 0), buildShape(false, 90), buildShape(false, 180), buildShape(false, 270) },
+            { buildShape(true, 0), buildShape(true, 90), buildShape(true, 180), buildShape(true, 270) } };
 
     private static VoxelShape shapeFor(BlockState state) {
-        return ROTATED_SHAPES[InteroperableSmallBlock.angleFor(state) / 90];
+        return ROTATED_SHAPES[hanging(state) ? 1 : 0][InteroperableSmallBlock.angleFor(state) / 90];
     }
 
     public InteroperableDoubleCouplerBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(CIOProperties.PG_FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(CIOProperties.PG_FACING, Direction.NORTH)
+                .setValue(CIOProperties.HANGING, false));
         setTerminalCollection(BlockStateTerminalCollection.builder(this)
                 .forAllStates(InteroperableDoubleCouplerBlock::terminalsFor)
                 .withShapeMapper(InteroperableDoubleCouplerBlock::shapeFor)
@@ -146,14 +172,23 @@ public class InteroperableDoubleCouplerBlock extends ElectricBlock
         BlockState state = super.getStateForPlacement(ctx);
         if (state == null)
             state = defaultBlockState();
-        return state.setValue(CIOProperties.PG_FACING, ctx.getHorizontalDirection().getOpposite());
+        // Under a ceiling (the bottom face clicked, or the top half of a wall) it hangs upside down.
+        // The upside-down turn (x 180) swaps the CPG and CEE ends, so the facing turns round too:
+        // the CPG end lands on the same side as a standing one placed from the same spot.
+        Direction clicked = ctx.getClickedFace();
+        boolean hanging = clicked == Direction.DOWN
+                || clicked != Direction.UP && ctx.getClickLocation().y - ctx.getClickedPos().getY() > 0.5;
+        Direction facing = ctx.getHorizontalDirection().getOpposite();
+        return state.setValue(CIOProperties.PG_FACING, hanging ? facing.getOpposite() : facing)
+                .setValue(CIOProperties.HANGING, hanging);
     }
 
     private static TerminalBoundingBox[] terminalsFor(BlockState state) {
         int angle = InteroperableSmallBlock.angleFor(state);
+        boolean hanging = hanging(state);
         return new TerminalBoundingBox[] {
-                PG_TERMINAL_POSITIVE_BASE.rotateAroundY(angle),
-                PG_TERMINAL_NEGATIVE_BASE.rotateAroundY(angle)
+                (hanging ? PG_TERMINAL_POSITIVE_BASE.rotateAroundX(180) : PG_TERMINAL_POSITIVE_BASE).rotateAroundY(angle),
+                (hanging ? PG_TERMINAL_NEGATIVE_BASE.rotateAroundX(180) : PG_TERMINAL_NEGATIVE_BASE).rotateAroundY(angle)
         };
     }
 
@@ -184,21 +219,12 @@ public class InteroperableDoubleCouplerBlock extends ElectricBlock
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("block.createinteroperable.double_coupler.tooltip")
-                .withStyle(ChatFormatting.GRAY));
-        if (CIOClientUtil.hasShiftDown()) {
-            tooltip.add(Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_1")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-            tooltip.add(Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_2")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-            tooltip.add(Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_3")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-            tooltip.add(Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_4")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        } else {
-            tooltip.add(Component.translatable("block.createinteroperable.double_coupler.tooltip.hold_shift")
-                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        }
+        CIOTooltips.summary(tooltip, Component.translatable("block.createinteroperable.double_coupler.tooltip"));
+        CIOTooltips.details(tooltip,
+                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_1"),
+                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_2"),
+                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_3"),
+                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_4"));
     }
 
     @Override
@@ -220,7 +246,7 @@ public class InteroperableDoubleCouplerBlock extends ElectricBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CIOProperties.PG_FACING);
+        builder.add(CIOProperties.PG_FACING, CIOProperties.HANGING);
     }
 
     @Override
@@ -240,17 +266,14 @@ public class InteroperableDoubleCouplerBlock extends ElectricBlock
 
     @Override
     public Map<Integer, Vec3> getNodePositions(Level level, BlockPos pos, BlockState state) {
-        int angle = InteroperableSmallBlock.angleFor(state);
-        return Map.of(0, InteroperableSmallBlock.rotateY(CEE_NODE_0_BASE, angle),
-                1, InteroperableSmallBlock.rotateY(CEE_NODE_1_BASE, angle));
+        return Map.of(0, orient(state, CEE_NODE_0_BASE), 1, orient(state, CEE_NODE_1_BASE));
     }
 
     @Override
     public Vec3 getNodePosition(Level level, BlockPos pos, BlockState state, int id) {
-        int angle = InteroperableSmallBlock.angleFor(state);
         return switch (id) {
-            case 0 -> InteroperableSmallBlock.rotateY(CEE_NODE_0_BASE, angle);
-            case 1 -> InteroperableSmallBlock.rotateY(CEE_NODE_1_BASE, angle);
+            case 0 -> orient(state, CEE_NODE_0_BASE);
+            case 1 -> orient(state, CEE_NODE_1_BASE);
             default -> null;
         };
     }

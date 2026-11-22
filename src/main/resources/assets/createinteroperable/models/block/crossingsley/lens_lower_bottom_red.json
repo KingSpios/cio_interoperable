@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "createinteroperable:models/block/crossingsley/lens_lower_bottom.obj",
+  "mtl_override": "createinteroperable:models/block/crossingsley/lens_bottom_red.mtl",
+  "flip_v": true,
+  "emissive_ambient": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createinteroperable:block/crossingsley/pole"
+  }
+}
