@@ -5,7 +5,7 @@ import com.cio.createinteroperable.inverter.cee.InverterBlockEntity;
 import com.cio.createinteroperable.inverter.cee.RectifierBlockEntity;
 import com.cio.createinteroperable.powerkit.cee.CeePowerKitTier3BlockEntity;
 import com.cio.createinteroperable.telephone.cee.CeeTelephoneBlockEntity;
-import com.cio.createinteroperable.thermal.cee.CeeAirconMotorBottomBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.cee.CeeAirconMotorBottomBlockEntity;
 import com.newclear.ccceaddon.lua.CEEPeripheralSource;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
  * {@code cee.getPeripheral(pin)}. Everything is answered by {@link CceeComputerLinks}.
  */
 @Mixin({CeeTelephoneBlockEntity.class, CeePowerKitTier3BlockEntity.class, InverterBlockEntity.class, RectifierBlockEntity.class,
-        com.cio.createinteroperable.thermal.ThermostatBlockEntity.class, CeeAirconMotorBottomBlockEntity.class})
+        com.cio.createinteroperable.thermal.thermostat.ThermostatBlockEntity.class, CeeAirconMotorBottomBlockEntity.class})
 abstract class CeePeripheralSourceMixin implements CEEPeripheralSource {
 
     @Override

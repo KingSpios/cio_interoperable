@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.pnw;
 
-import com.cio.createinteroperable.compat.PnwHiddenWires;
+import com.cio.createinteroperable.compat.client.PnwHiddenWires;
 import com.george_vi.electroenergetics.client.WireRenderer;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;

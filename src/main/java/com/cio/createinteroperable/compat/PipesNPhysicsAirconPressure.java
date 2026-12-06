@@ -1,10 +1,10 @@
 package com.cio.createinteroperable.compat;
 
-import com.cio.createinteroperable.thermal.AirconIntakeBlockEntity;
-import com.cio.createinteroperable.thermal.AirconMotorBottomInfo;
-import com.cio.createinteroperable.thermal.AirconMotorUnit;
-import com.cio.createinteroperable.thermal.AirconPortLink;
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconIntakeBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorBottomInfo;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorUnit;
+import com.cio.createinteroperable.thermal.aircon.AirconPortLink;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlockEntity;
 import com.cio.createinteroperable.CIOConfig;
 import de.devin.pipesnphysics.PipesNPhysicsConfig;
 import de.devin.pipesnphysics.engine.boundary.BoundaryColumn;

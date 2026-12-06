@@ -5,6 +5,7 @@ import net.createmod.catnip.lang.FontHelper;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import com.cio.createinteroperable.client.CIOClientUtil;
 
 /**
  * The one shape every CIO item tooltip takes (creative tab, JEI, inventory), so they read alike

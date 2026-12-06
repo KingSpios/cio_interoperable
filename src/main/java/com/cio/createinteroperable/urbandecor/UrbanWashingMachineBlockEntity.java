@@ -42,6 +42,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
+import com.cio.createinteroperable.urbandecor.client.UrbanWasherClient;
 
 /**
  * The drum of an Urban Decor washing machine, replacing the plain chest-like

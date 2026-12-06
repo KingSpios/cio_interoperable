@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.towntopialights;
 
-import com.cio.createinteroperable.towntopia.VillageLookClient;
+import com.cio.createinteroperable.towntopia.client.VillageLookClient;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

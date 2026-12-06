@@ -7,7 +7,7 @@ import com.cio.createinteroperable.letsdo.LetsDoLampBlockEntity;
 import com.cio.createinteroperable.letsdo.LetsDoLampStates;
 import com.cio.createinteroperable.letsdo.SinkBlockEntity;
 import com.cio.createinteroperable.letsdo.SinkStates;
-import com.cio.createinteroperable.thermal.AirconMotorTopBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorTopBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanBathtubBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanDishwasherBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanDryerBlockEntity;
@@ -19,12 +19,12 @@ import com.cio.createinteroperable.urbandecor.UrbanToiletBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanFixtures;
 import com.cio.createinteroperable.urbandecor.UrbanRadiatorBlockEntity;
 import com.cio.createinteroperable.urbandecor.UrbanWashingMachineBlockEntity;
-import com.cio.createinteroperable.thermal.AirconIntakeBlockEntity;
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
-import com.cio.createinteroperable.thermal.RadiatorMiddleBlockEntity;
-import com.cio.createinteroperable.thermal.RadiatorValveNorthBlockEntity;
-import com.cio.createinteroperable.thermal.RadiatorValveSouthBlockEntity;
-import com.cio.createinteroperable.thermal.SteamOutletBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconIntakeBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.radiator.RadiatorMiddleBlockEntity;
+import com.cio.createinteroperable.thermal.radiator.RadiatorValveNorthBlockEntity;
+import com.cio.createinteroperable.thermal.radiator.RadiatorValveSouthBlockEntity;
+import com.cio.createinteroperable.thermal.steam.SteamOutletBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -194,9 +194,9 @@ public class CIOBlockEntities {
                     (pos, state) -> new AirconMotorTopBlockEntity(CIOBlockEntities.AIRCON_MOTOR_TOP.get(), pos, state),
                     CIOBlocks.AIRCON_MOTOR_TOP.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.ThermostatBlockEntity>> THERMOSTAT =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.thermostat.ThermostatBlockEntity>> THERMOSTAT =
             BLOCK_ENTITIES.register("thermostat", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new com.cio.createinteroperable.thermal.ThermostatBlockEntity(CIOBlockEntities.THERMOSTAT.get(), pos, state),
+                    (pos, state) -> new com.cio.createinteroperable.thermal.thermostat.ThermostatBlockEntity(CIOBlockEntities.THERMOSTAT.get(), pos, state),
                     CIOBlocks.THERMOSTAT.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirconIntakeBlockEntity>> AIRCON_INTAKE =

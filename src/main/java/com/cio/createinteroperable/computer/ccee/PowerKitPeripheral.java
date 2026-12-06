@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * A Tier 2&ndash;4 Power Kit (either grid) as a computer peripheral, type

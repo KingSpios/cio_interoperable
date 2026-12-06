@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.List;
+import com.cio.createinteroperable.inverter.cee.client.InverterClient;
 
 /**
  * The DC to AC Inverter's settings and readings. Settings (on/off, frequency, voltage
@@ -44,7 +45,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private static final int REFRESH_TICKS = 10;
     private static final float KNOB_EASE = 0.35f;
     /** The frequency knob's sweep, degrees, as the Radio Telephone Exchange's knobs. */
-    static final float KNOB_SWEEP = 270f;
+    public static final float KNOB_SWEEP = 270f;
     public static final int MAX_SETPOINT = (int) InverterDevice.MAX_DC;
 
     private boolean enabled;
@@ -89,7 +90,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private float freqKnob = Float.NaN, prevFreqKnob;
     private float button, prevButton;
     /** Client-only hum handle, typed loosely so this common class never names a client class. */
-    Object soundInstance;
+    public Object soundInstance;
 
     public InverterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -285,7 +286,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
         return gridTarget;
     }
 
-    GridTie.Note note() {
+    public GridTie.Note note() {
         return note;
     }
 
@@ -526,7 +527,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
     // --- client animation (called from InverterClient) ----------------------------------
 
-    void animate(float freqTarget) {
+    public void animate(float freqTarget) {
         prevFreqKnob = Float.isNaN(freqKnob) ? freqTarget : freqKnob;
         freqKnob = prevFreqKnob + (freqTarget - prevFreqKnob) * KNOB_EASE;
         prevButton = button;
@@ -534,7 +535,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     }
 
     /** Degrees clockwise from straight up for {@code hz} on the frequency knob. */
-    static float knobDegrees(double hz) {
+    public static float knobDegrees(double hz) {
         double fraction = (hz - InverterDevice.MIN_HZ) / (InverterDevice.MAX_HZ - InverterDevice.MIN_HZ);
         return (float) (-KNOB_SWEEP / 2 + KNOB_SWEEP * Math.max(0, Math.min(1, fraction)));
     }

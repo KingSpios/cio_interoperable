@@ -4,7 +4,7 @@ import com.cio.createinteroperable.computer.ccee.CceeComputerLinks;
 import com.cio.createinteroperable.powerkit.cpg.PowerKitTier3BlockEntity;
 import com.cio.createinteroperable.telephone.cpg.CpgTelephoneBlockEntity;
 import com.cio.createinteroperable.telephone.interop.TelephoneBlockEntity;
-import com.cio.createinteroperable.thermal.cpg.AirconMotorBottomBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.cpg.AirconMotorBottomBlockEntity;
 import com.newclear.ccceaddon.lua.CEEPeripheralSource;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.minecraft.world.level.block.entity.BlockEntity;

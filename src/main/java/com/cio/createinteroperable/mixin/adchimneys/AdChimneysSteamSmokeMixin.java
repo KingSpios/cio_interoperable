@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin.adchimneys;
 
-import com.cio.createinteroperable.thermal.ChimneySteamClient;
-import com.cio.createinteroperable.thermal.SteamSmokeMark;
+import com.cio.createinteroperable.thermal.steam.client.ChimneySteamClient;
+import com.cio.createinteroperable.thermal.steam.SteamSmokeMark;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SpriteSet;

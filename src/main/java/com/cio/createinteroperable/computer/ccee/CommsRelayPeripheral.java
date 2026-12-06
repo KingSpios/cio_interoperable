@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * The Radio Telephone Exchange as a computer peripheral, type {@code cio_comms_relay},

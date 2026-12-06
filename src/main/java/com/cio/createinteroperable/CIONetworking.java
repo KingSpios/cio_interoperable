@@ -1,6 +1,6 @@
 package com.cio.createinteroperable;
 
-import com.cio.createinteroperable.thermal.AirconMotorSettingsPacket;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorSettingsPacket;
 import com.cio.createinteroperable.appliance.ApplianceHumPacket;
 import com.cio.createinteroperable.grid.MsgApplianceLinkState;
 import com.cio.createinteroperable.pole.StreetSignPacket;
@@ -42,22 +42,22 @@ public class CIONetworking {
         registrar.playToServer(PowerKitPanelPacket.TYPE, PowerKitPanelPacket.STREAM_CODEC, PowerKitPanelPacket::handle);
         // Aircon Motor settings screen (cooling mode).
         registrar.playToServer(AirconMotorSettingsPacket.TYPE, AirconMotorSettingsPacket.STREAM_CODEC, AirconMotorSettingsPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatIdentityPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatIdentityPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatIdentityPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatSettingsPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatSettingsPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatSettingsPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatMapRequestPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatMapRequestPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatMapRequestPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatAutoDoorsPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatAutoDoorsPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatAutoDoorsPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatParticlesPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatParticlesPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatParticlesPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatTurboPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatTurboPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatTurboPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.thermal.ThermostatZonePacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatZonePacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatZonePacket::handle);
-        registrar.playToClient(com.cio.createinteroperable.thermal.ThermostatMapPacket.TYPE,
-                com.cio.createinteroperable.thermal.ThermostatMapPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ThermostatMapPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatIdentityPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatIdentityPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatIdentityPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatSettingsPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatSettingsPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatSettingsPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatMapRequestPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatMapRequestPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatMapRequestPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatAutoDoorsPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatAutoDoorsPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatAutoDoorsPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatParticlesPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatParticlesPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatParticlesPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatTurboPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatTurboPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatTurboPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.thermal.thermostat.ThermostatZonePacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatZonePacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatZonePacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.thermal.thermostat.ThermostatMapPacket.TYPE,
+                com.cio.createinteroperable.thermal.thermostat.ThermostatMapPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.thermostat.ThermostatMapPacket::handle);
         // Utility Pole street sign text.
         registrar.playToServer(StreetSignPacket.TYPE, StreetSignPacket.STREAM_CODEC, StreetSignPacket::handle);
         // Sounds heard down a telephone line: client-only sounds near a phone (C2S), played at the far phone (S2C).
@@ -73,7 +73,7 @@ public class CIONetworking {
         // Steam piped into an Advanced Chimneys chimney: where its stack smokes white (no-op without the mod).
         registrar.playToClient(com.cio.createinteroperable.thermal.climate.RoomClimateSyncPacket.TYPE,
                 com.cio.createinteroperable.thermal.climate.RoomClimateSyncPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.climate.RoomClimateSyncPacket::handle);
-        registrar.playToClient(com.cio.createinteroperable.thermal.ChimneySteamPacket.TYPE,
-                com.cio.createinteroperable.thermal.ChimneySteamPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.ChimneySteamPacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.thermal.steam.ChimneySteamPacket.TYPE,
+                com.cio.createinteroperable.thermal.steam.ChimneySteamPacket.STREAM_CODEC, com.cio.createinteroperable.thermal.steam.ChimneySteamPacket::handle);
     }
 }

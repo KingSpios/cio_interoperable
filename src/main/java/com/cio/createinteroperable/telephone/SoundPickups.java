@@ -135,7 +135,7 @@ public final class SoundPickups {
     }
 
     /** Live pickups this client sees in {@code level}. Client thread. */
-    static List<BlockPos> clientLive(Level level) {
+    public static List<BlockPos> clientLive(Level level) {
         if (CLIENT.isEmpty()) {
             return List.of();
         }

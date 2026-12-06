@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.cpg.spectral;
 
 import com.cio.createinteroperable.CIOTooltips;
-import com.cio.createinteroperable.CIOClientUtil;
+import com.cio.createinteroperable.client.CIOClientUtil;
 import com.cio.createinteroperable.Lang;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;

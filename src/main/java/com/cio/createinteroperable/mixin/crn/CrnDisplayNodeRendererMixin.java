@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.crn;
 
-import com.cio.createinteroperable.grid.CrayfishClient;
+import com.cio.createinteroperable.grid.client.CrayfishClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;

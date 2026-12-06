@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * A CIO Telephone (CPG, CEE or Interoperable) as a computer peripheral, type

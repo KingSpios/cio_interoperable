@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.cio.createinteroperable.cee.display.client.CeeTransformerDisplaySourceClient;
 
 /**
  * Display Link source for a CEE transformer: the primary voltage, the secondary voltage, both as
@@ -17,7 +18,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class CeeTransformerDisplaySource extends AffixedLineDisplaySource {
     static final String CONFIG_MODE = "Mode";
     /** The selector's entries, in order; the index is what the link stores. */
-    static final String[] MODES = {"raw_primary", "raw_secondary", "raw_both",
+    public static final String[] MODES = {"raw_primary", "raw_secondary", "raw_both",
             "practical_primary", "practical_secondary", "practical_both", "raw_power", "practical_power"};
     private static final int RAW_PRIMARY = 0, RAW_SECONDARY = 1,
             PRACTICAL_PRIMARY = 3, PRACTICAL_SECONDARY = 4, PRACTICAL_BOTH = 5, RAW_POWER = 6, PRACTICAL_POWER = 7;

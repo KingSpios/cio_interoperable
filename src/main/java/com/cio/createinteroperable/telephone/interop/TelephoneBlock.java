@@ -4,7 +4,7 @@ import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.CIOProperties;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.modules.BridgeModule;
-import com.cio.createinteroperable.telephone.TelephoneClient;
+import com.cio.createinteroperable.telephone.client.TelephoneClient;
 import com.cio.createinteroperable.telephone.TelephoneLabels;
 import com.cio.createinteroperable.telephone.TelephoneRedstone;
 import com.cio.createinteroperable.telephone.cee.TelephoneDevice;

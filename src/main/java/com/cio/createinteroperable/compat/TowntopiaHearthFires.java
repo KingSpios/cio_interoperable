@@ -2,8 +2,8 @@ package com.cio.createinteroperable.compat;
 
 import com.alex.test.village.VillageManager;
 import com.cio.createinteroperable.thermal.HeatLevel;
-import com.cio.createinteroperable.thermal.SteamHearth;
-import com.cio.createinteroperable.thermal.SteamHearths;
+import com.cio.createinteroperable.thermal.steam.SteamHearth;
+import com.cio.createinteroperable.thermal.steam.SteamHearths;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;

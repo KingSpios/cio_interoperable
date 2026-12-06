@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import com.cio.createinteroperable.urbandecor.client.UrbanWasherScreen;
 
 /**
  * The washing machine's menu: nine wearable-only slots, the player's inventory,

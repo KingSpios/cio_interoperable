@@ -1,7 +1,6 @@
 package com.cio.createinteroperable.thermal.climate;
 
 import com.cio.createinteroperable.CIOParticles;
-import com.cio.createinteroperable.thermal.RoomClimateComparison;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 

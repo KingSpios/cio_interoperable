@@ -6,6 +6,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
+import com.cio.createinteroperable.api.computer.ComputerLink;
 
 /**
  * Added by every block entity that computers may drive (the Telephones and the

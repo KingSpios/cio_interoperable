@@ -68,10 +68,10 @@ public class RadioBlingBlockEntity extends SmartBlockEntity implements ReceiverD
     private final Set<GridConnection> connections = new HashSet<>();
 
     // Client side only: the needle and knobs ease toward their values.
-    float needleShown = Float.NaN;
-    float frequencyKnobShown = Float.NaN;
-    float volumeKnobShown = Float.NaN;
-    float powerKnobShown = Float.NaN;
+    public float needleShown = Float.NaN;
+    public float frequencyKnobShown = Float.NaN;
+    public float volumeKnobShown = Float.NaN;
+    public float powerKnobShown = Float.NaN;
 
     public RadioBlingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

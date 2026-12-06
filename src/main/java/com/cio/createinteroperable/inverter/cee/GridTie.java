@@ -29,11 +29,11 @@ import java.util.Random;
  *
  * <p>{@link Note} says why it is doing what it does, for the goggles, visor and computers.</p>
  */
-final class GridTie {
+public final class GridTie {
     enum Mode { LISTEN, FORM, FOLLOW, HOLD_OFF }
 
     /** Why the inverter is in its mode. The first three keep it from joining a grid. */
-    enum Note {
+    public enum Note {
         NONE, DC_TOO_LOW, BAD_FREQUENCY, NOT_AC, LOST, FOREIGN, BACKFEED, HOLDING, STANDBY,
         /** The override is on: its own grid, whatever else is on the output. */
         OVERRIDE;

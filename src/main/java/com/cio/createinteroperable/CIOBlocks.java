@@ -3,14 +3,14 @@ package com.cio.createinteroperable;
 import com.cio.createinteroperable.displaylink.MiniDisplayLinkBlock;
 import com.cio.createinteroperable.copycat.CopycatEncasedPipeBlock;
 import com.cio.createinteroperable.copycat.EmbeddedFluidValveBlock;
-import com.cio.createinteroperable.thermal.AirconMotorTopBlock;
-import com.cio.createinteroperable.thermal.AirconIntakeBlock;
-import com.cio.createinteroperable.thermal.AirconVenterBlock;
-import com.cio.createinteroperable.thermal.RadiatorMiddleBlock;
-import com.cio.createinteroperable.thermal.RadiatorValveNorthBlock;
-import com.cio.createinteroperable.thermal.RadiatorValveSouthBlock;
-import com.cio.createinteroperable.thermal.SteamEnginePipeBlock;
-import com.cio.createinteroperable.thermal.SteamOutletBlock;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorTopBlock;
+import com.cio.createinteroperable.thermal.aircon.AirconIntakeBlock;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlock;
+import com.cio.createinteroperable.thermal.radiator.RadiatorMiddleBlock;
+import com.cio.createinteroperable.thermal.radiator.RadiatorValveNorthBlock;
+import com.cio.createinteroperable.thermal.radiator.RadiatorValveSouthBlock;
+import com.cio.createinteroperable.thermal.steam.SteamEnginePipeBlock;
+import com.cio.createinteroperable.thermal.steam.SteamOutletBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -114,8 +114,8 @@ public class CIOBlocks {
                     ));
 
     /** Wall thermostat: controls every heater and air conditioner of its room (thermal/ThermostatBlockEntity). */
-    public static final DeferredBlock<com.cio.createinteroperable.thermal.ThermostatBlock> THERMOSTAT = BLOCKS.register("thermostat",
-            () -> new com.cio.createinteroperable.thermal.ThermostatBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<com.cio.createinteroperable.thermal.thermostat.ThermostatBlock> THERMOSTAT = BLOCKS.register("thermostat",
+            () -> new com.cio.createinteroperable.thermal.thermostat.ThermostatBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(1.0f, 3.0f)
                     .noOcclusion()

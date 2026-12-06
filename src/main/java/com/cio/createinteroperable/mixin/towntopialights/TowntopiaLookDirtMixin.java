@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin.towntopialights;
 
 import com.alex.test.client.VillagerTheme;
-import com.cio.createinteroperable.towntopia.VillageLookClient;
+import com.cio.createinteroperable.towntopia.client.VillageLookClient;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;

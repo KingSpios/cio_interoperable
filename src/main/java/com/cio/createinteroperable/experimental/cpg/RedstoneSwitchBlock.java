@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.experimental.cpg;
 
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.experimental.RedstoneSwitchRenderer;
+import com.cio.createinteroperable.experimental.client.RedstoneSwitchRenderer;
 import com.cio.createinteroperable.experimental.RedstoneSwitchState;
 import com.cio.createinteroperable.experimental.RedstoneSwitchStats;
 import com.cio.createinteroperable.modules.RedstoneSwitchModule;

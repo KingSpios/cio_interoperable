@@ -85,7 +85,7 @@ public class RadioTelephoneBlock extends SimpleElectricalDeviceBlock<RadioTeleph
     };
 
     /** What a click on the phone does. */
-    enum Zone { NONE, HANDSET, DIAL_PLATE, VISOR, FREQ_DIAL }
+    public enum Zone { NONE, HANDSET, DIAL_PLATE, VISOR, FREQ_DIAL }
 
     private static final AABB[] MODEL_BOXES = {
             box16(5, 2, 12, 11, 14, 16),            // body_box + body_box_back
@@ -152,7 +152,7 @@ public class RadioTelephoneBlock extends SimpleElectricalDeviceBlock<RadioTeleph
      * top face (the nubs' face), inside a nub's own box, or with a wire tool in hand.
      * Shared by the block and the frequency knob ({@link RadioKnobClient}).
      */
-    static Zone zoneAt(BlockState state, BlockPos pos, BlockHitResult hit, ItemStack held) {
+    public static Zone zoneAt(BlockState state, BlockPos pos, BlockHitResult hit, ItemStack held) {
         if (!(state.getBlock() instanceof RadioTelephoneBlock) || hit.getDirection() == Direction.UP || CeeWireTools.isWireTool(held)) {
             return Zone.NONE;
         }

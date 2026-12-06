@@ -10,6 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
+import com.cio.createinteroperable.pole.client.PoleFedClient;
 
 /** Server to client, every few ticks: the devices drawing from a Utility Pole feed and the voltage they get, for the look-at readout. */
 public record PoleFedPacket(List<Entry> entries) implements CustomPacketPayload {

@@ -12,7 +12,7 @@ import com.cio.createinteroperable.manual.ManualPages.Category;
 import com.cio.createinteroperable.manual.ManualPages.Note;
 import com.cio.createinteroperable.manual.ManualPages.NoteKind;
 import com.cio.createinteroperable.manual.ManualPages.Page;
-import com.cio.createinteroperable.ui.CreateStyle;
+import com.cio.createinteroperable.ui.client.CreateStyle;
 import com.cio.createinteroperable.ui.client.CreativeTabBanners;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;

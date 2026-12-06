@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin;
 
-import com.cio.createinteroperable.thermal.RemoteEngineLedger;
+import com.cio.createinteroperable.thermal.steam.RemoteEngineLedger;
 import com.simibubi.create.content.fluids.tank.BoilerData;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.core.HolderLookup;

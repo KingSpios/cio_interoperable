@@ -36,6 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 import java.util.Map;
+import com.cio.createinteroperable.inverter.cee.client.InverterClient;
 
 /**
  * The CEE Inverter ({@code cee_style_inverter}, the artist's {@code cee_style_inverter.json}),

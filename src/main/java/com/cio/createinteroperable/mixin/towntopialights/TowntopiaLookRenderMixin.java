@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin.towntopialights;
 
 import com.alex.test.entity.NpcEntity;
-import com.cio.createinteroperable.towntopia.VillageLookClient;
+import com.cio.createinteroperable.towntopia.client.VillageLookClient;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;

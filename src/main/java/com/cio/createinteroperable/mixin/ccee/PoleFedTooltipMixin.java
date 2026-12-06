@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.ccee;
 
-import com.cio.createinteroperable.pole.PoleFedClient;
+import com.cio.createinteroperable.pole.client.PoleFedClient;
 import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;

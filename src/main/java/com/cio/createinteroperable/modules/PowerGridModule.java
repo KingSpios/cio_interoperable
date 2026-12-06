@@ -1,8 +1,8 @@
 package com.cio.createinteroperable.modules;
 
-import com.cio.createinteroperable.thermal.cpg.AirconMotorBottom240Block;
-import com.cio.createinteroperable.thermal.cpg.AirconMotorBottomBlock;
-import com.cio.createinteroperable.thermal.cpg.AirconMotorBottomBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.cpg.AirconMotorBottom240Block;
+import com.cio.createinteroperable.thermal.aircon.cpg.AirconMotorBottomBlock;
+import com.cio.createinteroperable.thermal.aircon.cpg.AirconMotorBottomBlockEntity;
 import com.cio.createinteroperable.cpg.CIOConnectorBlock;
 import com.cio.createinteroperable.cpg.CIOConnectorGlassBlock;
 import com.cio.createinteroperable.CIOCreativeTab;
@@ -56,6 +56,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.patryk3211.powergrid.electricity.wireconnector.ConnectorBlockEntity;
+import com.cio.createinteroperable.modules.client.PowerGridModuleClient;
 
 /**
  * Power Grid content: everything CIO registers only when Power Grid is
@@ -190,8 +191,8 @@ public final class PowerGridModule {
                     ));
 
     /** Duct Heater: auxiliary resistive heat on an HVAC unit's supply duct (thermal/DuctHeaterCore). */
-    public static final DeferredBlock<com.cio.createinteroperable.thermal.cpg.DuctHeaterBlock> DUCT_HEATER = BLOCKS.register("duct_heater",
-            () -> new com.cio.createinteroperable.thermal.cpg.DuctHeaterBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<com.cio.createinteroperable.thermal.aircon.cpg.DuctHeaterBlock> DUCT_HEATER = BLOCKS.register("duct_heater",
+            () -> new com.cio.createinteroperable.thermal.aircon.cpg.DuctHeaterBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(2.0f, 6.0f)
                     ));
@@ -312,9 +313,9 @@ public final class PowerGridModule {
                     (pos, state) -> new AirconMotorBottomBlockEntity(PowerGridModule.AIRCON_MOTOR_BOTTOM_BE.get(), pos, state),
                     PowerGridModule.AIRCON_MOTOR_BOTTOM.get(), PowerGridModule.AIRCON_MOTOR_BOTTOM_240.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.cpg.DuctHeaterBlockEntity>> DUCT_HEATER_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.aircon.cpg.DuctHeaterBlockEntity>> DUCT_HEATER_BE =
             BLOCK_ENTITIES.register("duct_heater", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new com.cio.createinteroperable.thermal.cpg.DuctHeaterBlockEntity(PowerGridModule.DUCT_HEATER_BE.get(), pos, state),
+                    (pos, state) -> new com.cio.createinteroperable.thermal.aircon.cpg.DuctHeaterBlockEntity(PowerGridModule.DUCT_HEATER_BE.get(), pos, state),
                     PowerGridModule.DUCT_HEATER.get()).build(null));
 
     // --- Items ---

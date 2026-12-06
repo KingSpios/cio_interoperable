@@ -28,6 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import com.cio.createinteroperable.cee.client.CeeTriPhaseTransformerClient;
 
 /**
  * Three-Phase Pole Transformer block entity: CEE's "Primary to Secondary Ratio" slider (the
@@ -45,7 +46,7 @@ public class CeeTriPhaseTransformerBlockEntity extends SmartBlockEntity implemen
     protected float temp;
     private int syncTimer;
     /** Client-only hum handle, typed loosely so this common class never names a client class; see {@link CeeTriPhaseTransformerClient}. */
-    Object soundInstance;
+    public Object soundInstance;
 
     /** The 20 kV rating and what happens past it. */
     private final TransformerOvervoltage overvoltage = new TransformerOvervoltage();
@@ -70,7 +71,7 @@ public class CeeTriPhaseTransformerBlockEntity extends SmartBlockEntity implemen
                 ? block.size().maxPower : CeeTriPhaseTransformerBlock.Size.COMPACT.maxPower;
     }
 
-    double getPower() {
+    public double getPower() {
         return power;
     }
 

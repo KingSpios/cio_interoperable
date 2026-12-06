@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
+import com.cio.createinteroperable.appliance.client.ApplianceHumClient;
 
 /**
  * Server &rarr; client, every {@link Appliances#INTERVAL} ticks: the fridges and freezers near

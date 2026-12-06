@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * The DC to AC Inverter as a computer peripheral, type {@code cio_inverter}, cabled from its

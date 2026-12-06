@@ -34,6 +34,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.cio.createinteroperable.modules.client.BridgeModuleClient;
 
 /**
  * PG&lt;-&gt;CEE bridge content, needing both grid mods: the Grid (Double)

@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin.towntopialights;
 
 import com.alex.test.client.VillagerTheme;
-import com.cio.createinteroperable.towntopia.VillageLookClient;
+import com.cio.createinteroperable.towntopia.client.VillageLookClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin;
 
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.thermal.RemoteEngineLedger;
+import com.cio.createinteroperable.thermal.steam.RemoteEngineLedger;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

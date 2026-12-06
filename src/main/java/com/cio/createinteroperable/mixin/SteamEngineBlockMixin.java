@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin;
 
 import com.cio.createinteroperable.pipe.PipeKind;
-import com.cio.createinteroperable.thermal.SteamEnginePipeBlock;
+import com.cio.createinteroperable.thermal.steam.SteamEnginePipeBlock;
 import com.simibubi.create.content.kinetics.steamEngine.SteamEngineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

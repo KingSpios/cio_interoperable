@@ -3,6 +3,7 @@ package com.cio.createinteroperable.modules;
 import com.cio.createinteroperable.compat.Mods;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
+import com.cio.createinteroperable.modules.client.RefurbishedFurnitureModuleClient;
 
 /**
  * MrCrayfish's Refurbished Furniture: CIO's furniture-power layer runs on

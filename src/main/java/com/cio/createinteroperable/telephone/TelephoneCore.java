@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import com.cio.createinteroperable.telephone.client.TelephoneClient;
 
 /**
  * Everything CIO's own three telephones (Interoperable, CPG, CEE) know and do,

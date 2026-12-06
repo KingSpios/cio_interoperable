@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.adchimneys;
 
-import com.cio.createinteroperable.thermal.SteamSmokeMark;
+import com.cio.createinteroperable.thermal.steam.SteamSmokeMark;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;

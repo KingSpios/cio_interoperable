@@ -15,7 +15,7 @@ import com.cio.createinteroperable.streetlight.cee.CeeStreetlightDevice;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.powerkit.cee.DebCeeDevice;
 import com.cio.createinteroperable.telephone.cee.TelephoneDevice;
-import com.cio.createinteroperable.thermal.cee.AirconCeeDevice;
+import com.cio.createinteroperable.thermal.aircon.cee.AirconCeeDevice;
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.content.connector.DoubleConnectorDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;

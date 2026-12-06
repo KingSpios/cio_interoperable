@@ -29,7 +29,7 @@ public record InverterSettingsPacket(BlockPos pos, int setting, double value) im
             ByteBufCodecs.DOUBLE, InverterSettingsPacket::value,
             InverterSettingsPacket::new);
 
-    static InverterSettingsPacket frequency(BlockPos pos, double hz) {
+    public static InverterSettingsPacket frequency(BlockPos pos, double hz) {
         return new InverterSettingsPacket(pos, FREQUENCY, hz);
     }
 

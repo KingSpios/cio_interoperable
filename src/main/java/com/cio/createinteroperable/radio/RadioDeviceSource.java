@@ -3,7 +3,6 @@ package com.cio.createinteroperable.radio;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import com.cio.createinteroperable.radio.RadioPlace;
 
 /**
  * One family of radio devices (radio receivers, Radio Telephones, a modem's speakers): reports

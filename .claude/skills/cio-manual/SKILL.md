@@ -19,7 +19,7 @@ what you need. `ManualPages.java` only needs reading around `PAGES` (search `---
 | `manual/ManualItem.java`, `manual/client/ManualClient.java` | Item (right-click opens, sneak + right-click a block opens the page listing that block's item). |
 | `src/test/.../architecture/ManualPagesTest.java` | Fails on: a key missing in any of the eight langs, an unknown See-also id, a duplicate page id, an item id with no item model (incl. build-generated models). |
 | `.claude/skills/cio-manual/merge_manual_lang.py` | Writes text into all eight lang files after checking them (es_es derived from es_mx by `es_es_from_mx.py` when the JSON leaves it out; review its printout). |
-| Paper/frame drawing | `ui/CreateStyle` (`paper`, wide `frame`, `scrollbar`, `arrow`); see `cio-create-style-ui`. |
+| Paper/frame drawing | `ui/client/CreateStyle` (`paper`, wide `frame`, `scrollbar`, `arrow`); see `cio-create-style-ui`. |
 
 ## Data model (what to write in `PAGES`)
 

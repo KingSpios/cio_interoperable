@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.cio.createinteroperable.thermal.climate.client.RoomClimateSyncClient;
 
 /**
  * Server &rarr; client, about once a second: the climate rooms near this player, replacing what the client had

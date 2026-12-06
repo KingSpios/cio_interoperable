@@ -1,11 +1,11 @@
 package com.cio.createinteroperable.computer.ccee;
 
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
-import com.cio.createinteroperable.thermal.ThermostatAdvice;
-import com.cio.createinteroperable.thermal.ThermostatMapPacket;
-import com.cio.createinteroperable.thermal.ThermostatZones;
-import com.cio.createinteroperable.thermal.ThermostatBlockEntity;
-import com.cio.createinteroperable.thermal.ThermostatDial;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatAdvice;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatMapPacket;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatZones;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatBlockEntity;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatDial;
 import com.cio.createinteroperable.thermal.climate.ClimateRoom;
 import com.cio.createinteroperable.thermal.climate.RoomEscapes;
 import com.cio.createinteroperable.thermal.climate.RoomScan;
@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * The Thermostat as a computer peripheral, type {@code cio_thermostat}, cabled from its data pin (under the frame).

@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin;
 
-import com.cio.createinteroperable.telephone.TelephoneSoundClient;
+import com.cio.createinteroperable.telephone.client.TelephoneSoundClient;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

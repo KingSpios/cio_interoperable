@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import com.cio.createinteroperable.urbandecor.client.UrbanColdScreen;
 
 /**
  * The menu of Urban Decor's fridge and freezer, in place of the plain chest menu: the same 27

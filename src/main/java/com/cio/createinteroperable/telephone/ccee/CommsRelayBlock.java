@@ -31,6 +31,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Map;
+import com.cio.createinteroperable.telephone.ccee.client.CommsRelayClient;
 
 /**
  * The Radio Telephone Exchange ({@code comms_relay}, the artist's {@code comms_relay.json}),
@@ -64,7 +65,7 @@ public class CommsRelayBlock extends SimpleElectricalDeviceBlock<CommsRelayDevic
     private static final AABB[] PINS = {TX_PIN, DATA_PIN, RX_PIN, TAP_PIN, NEGATIVE_PIN, POSITIVE_PIN};
 
     /** What a click on the box does. */
-    enum Zone { NONE, FREQ_KNOB, LEVEL_KNOB, BODY }
+    public enum Zone { NONE, FREQ_KNOB, LEVEL_KNOB, BODY }
 
     private static final AABB[] MODEL_BOXES = {
             box16(2, 1, 0, 14, 15, 4),   // back_plate + body_box
@@ -126,7 +127,7 @@ public class CommsRelayBlock extends SimpleElectricalDeviceBlock<CommsRelayDevic
      * top or bottom face (the connectors' faces), inside a connector's own box, or with a
      * wire tool in hand. Shared by the block and the knobs ({@link CommsRelayClient}).
      */
-    static Zone zoneAt(BlockState state, BlockPos pos, BlockHitResult hit, ItemStack held) {
+    public static Zone zoneAt(BlockState state, BlockPos pos, BlockHitResult hit, ItemStack held) {
         if (!(state.getBlock() instanceof CommsRelayBlock) || hit.getDirection().getAxis() == Direction.Axis.Y
                 || CeeWireTools.isWireTool(held)) {
             return Zone.NONE;

@@ -59,6 +59,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  *     named *Client / *ClientUtil / *ClientEvents / *Renderer / *Visual /
  *     *Screen / *Particle or living in a {@code client} package. Calling such a
  *     class from common code is the project's idiom and is allowed.</li>
+ *     <li>A client class that touches a client-only type itself lives in a
+ *     {@code client} package (mixins excepted). A {@code client} segment takes the
+ *     gate of the package it sits in.</li>
  * </ol>
  *
  * <p>What this can't see: whether a bootstrap call into a module sits behind
@@ -115,9 +118,11 @@ class LoadSafetyTest {
 
     /**
      * Feature packages whose sub-packages are neutral too unless named after a mod
-     * ({@code radio.message}, {@code radio.reception}... but {@code radio.ccee} is gated).
+     * ({@code radio.message}, {@code radio.reception}... but {@code radio.ccee} is gated;
+     * {@code thermal.aircon}, {@code thermal.steam}... but {@code thermal.aircon.cee} is gated;
+     * {@code api.computer} but not {@code api.computer.ccee}).
      */
-    private static final Set<String> NEUTRAL_TREES = Set.of("radio");
+    private static final Set<String> NEUTRAL_TREES = Set.of("radio", "thermal", "api");
 
     /** The presence enum; mixin plugins name their mods by its constants. */
     private static final String MODS = BytecodeModel.CIO + "compat/Mods";
@@ -219,6 +224,28 @@ class LoadSafetyTest {
         report("Optional-mod gating", violations);
     }
 
+    /**
+     * NeoForge's recommended layout, made a rule: client code lives in a {@code client} package
+     * (the client half of the package above it, e.g. {@code telephone.client}, {@code thermal.aircon.client},
+     * {@code inverter.cee.client}), so a reader sees at a glance what never loads on a dedicated server.
+     * Applies to every client class that touches a client-only type directly; mixins stay in their configs' packages.
+     */
+    @Test
+    void clientCodeLivesInClientPackages() {
+        java.util.Set<String> violations = new java.util.TreeSet<>();
+        for (CioClass c : model.cio.values()) {
+            CioClass outer = model.cio.getOrDefault(c.outermost(), c);
+            if (outer.mixin || outer.name.contains("/client/") || !isClientClass(c)) {
+                continue;
+            }
+            boolean direct = c.refs.keySet().stream().anyMatch(r -> !model.cio.containsKey(r) && isClientType(r));
+            if (direct) {
+                violations.add(dotted(outer.name) + " uses client-only types; move it into a client package");
+            }
+        }
+        report("Client code outside client packages", new ArrayList<>(violations));
+    }
+
     @Test
     void commonClassesNeverTouchClientTypes() {
         List<String> violations = new ArrayList<>();
@@ -284,7 +311,12 @@ class LoadSafetyTest {
         if (slash < 0) {
             return null;
         }
-        String[] segments = rel.substring(0, slash).split("/");
+        // A "client" segment holds the client half of whatever package it sits in: same gate.
+        String[] segments = java.util.Arrays.stream(rel.substring(0, slash).split("/"))
+                .filter(s -> !s.equals("client")).toArray(String[]::new);
+        if (segments.length == 0) {
+            return null;
+        }
         for (int i = segments.length - 1; i >= 0; i--) {
             Set<String> mods = PACKAGE_GATES.get(segments[i]);
             if (mods != null) {

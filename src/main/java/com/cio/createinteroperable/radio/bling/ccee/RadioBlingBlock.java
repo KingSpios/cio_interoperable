@@ -132,7 +132,7 @@ public class RadioBlingBlock extends SimpleElectricalDeviceBlock<RadioBlingDevic
     // --- model space -> world -------------------------------------------------------
 
     /** Clockwise quarter turns from the south-facing model to {@code facing} (south 0, west 1, north 2, east 3). */
-    static int quarterTurns(Direction facing) {
+    public static int quarterTurns(Direction facing) {
         return facing.get2DDataValue();
     }
 

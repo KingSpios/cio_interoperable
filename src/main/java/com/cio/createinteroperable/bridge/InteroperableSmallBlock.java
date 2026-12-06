@@ -240,7 +240,7 @@ public class InteroperableSmallBlock extends ElectricBlock
                 .build());
     }
 
-    static int angleFor(BlockState state) {
+    public static int angleFor(BlockState state) {
         return switch (state.getValue(CIOProperties.PG_FACING)) {
             case SOUTH -> 0;
             case WEST -> 90;

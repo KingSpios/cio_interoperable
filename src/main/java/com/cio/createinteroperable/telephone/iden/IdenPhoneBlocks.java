@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.telephone.iden;
 
 import com.cio.createinteroperable.CIOProperties;
-import com.cio.createinteroperable.telephone.TelephoneClient;
+import com.cio.createinteroperable.telephone.client.TelephoneClient;
 import com.cio.createinteroperable.telephone.TelephoneNumbers;
 import com.cio.createinteroperable.telephone.TelephoneRedstone;
 import com.cio.createinteroperable.compat.Mods;
@@ -189,7 +189,7 @@ public final class IdenPhoneBlocks {
         IdenPhoneCore core = phone.phoneCore();
         if (player.isShiftKeyDown()) {
             if (level.isClientSide) {
-                com.cio.createinteroperable.telephone.TelephoneClient.openSettings(pos, core.areaCode(), core.ownNumberText(), core.label(),
+                com.cio.createinteroperable.telephone.client.TelephoneClient.openSettings(pos, core.areaCode(), core.ownNumberText(), core.label(),
                         core.dialTarget(), core.autoAnswer(), false, false);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

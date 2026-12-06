@@ -24,6 +24,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import com.cio.createinteroperable.letterino.client.LetterinoClient;
 
 /**
  * Everything about a Letterino block that doesn't depend on the grid it is wired to: its block state

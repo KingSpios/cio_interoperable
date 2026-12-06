@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.cio.createinteroperable.modules.client.IdenDecorModuleClient;
 
 /**
  * Iden's Decor content: the ten "Electric" buttons & switches (appliance-grid

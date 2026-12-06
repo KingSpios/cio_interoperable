@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.computer.ccee;
 
-import com.cio.createinteroperable.thermal.AirconMotorBottomInfo;
-import com.cio.createinteroperable.thermal.AirconMotorUnit;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorBottomInfo;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorUnit;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
@@ -9,6 +9,7 @@ import dan200.computercraft.api.lua.LuaFunction;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * The Aircon Motor (Power Grid or Electro Energetics twin, both {@link AirconMotorBottomInfo}) as a computer

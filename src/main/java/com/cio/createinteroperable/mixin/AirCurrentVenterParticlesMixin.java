@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin;
 
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlockEntity;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.kinetics.fan.AirCurrent;

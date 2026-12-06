@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.bridge;
 
 import com.cio.createinteroperable.CIOTooltips;
-import com.cio.createinteroperable.CIOClientUtil;
+import com.cio.createinteroperable.client.CIOClientUtil;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.modules.BridgeModule;
 import com.cio.createinteroperable.powerkit.PowerKitGeometry;

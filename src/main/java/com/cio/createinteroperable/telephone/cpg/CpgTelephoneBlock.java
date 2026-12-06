@@ -3,7 +3,7 @@ package com.cio.createinteroperable.telephone.cpg;
 import com.cio.createinteroperable.CIOProperties;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.modules.PowerGridModule;
-import com.cio.createinteroperable.telephone.TelephoneClient;
+import com.cio.createinteroperable.telephone.client.TelephoneClient;
 import com.cio.createinteroperable.telephone.TelephoneLabels;
 import com.cio.createinteroperable.telephone.TelephoneRedstone;
 import com.cio.createinteroperable.telephone.interop.TelephoneBlock;

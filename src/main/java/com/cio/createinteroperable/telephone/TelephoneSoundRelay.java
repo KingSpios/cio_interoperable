@@ -87,7 +87,7 @@ import java.util.UUID;
 public final class TelephoneSoundRelay {
     private static final int SCAN_EVERY_TICKS = 5;
     /** Farthest a phone picks a sound up from. */
-    static final double PICKUP_RANGE = 16.0;
+    public static final double PICKUP_RANGE = 16.0;
     /** The far phone is a small speaker: quieter than being there. */
     private static final float SPEAKER_GAIN = 0.8f;
     /** Below this a relayed sound isn't worth sending. */

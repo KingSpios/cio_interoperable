@@ -20,7 +20,7 @@ public enum SpectralKind {
     /** Hurts, burns and stings; otherwise highlights. */
     public final boolean harmful;
     /** The dark translucent haze drawn under a Factory Light's rays. */
-    final int[] haze;
+    public final int[] haze;
 
     SpectralKind(String id, DyeColor dye, boolean harmful, int[] haze) {
         this.id = id;

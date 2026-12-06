@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin;
 
-import com.cio.createinteroperable.telephone.PhoneLineSound;
+import com.cio.createinteroperable.telephone.client.PhoneLineSound;
 import com.mojang.blaze3d.audio.SoundBuffer;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.resources.ResourceLocation;

@@ -25,7 +25,7 @@ public record RectifierSettingsPacket(BlockPos pos, int setting, double value) i
             ByteBufCodecs.DOUBLE, RectifierSettingsPacket::value,
             RectifierSettingsPacket::new);
 
-    static RectifierSettingsPacket setpoint(BlockPos pos, double volts) {
+    public static RectifierSettingsPacket setpoint(BlockPos pos, double volts) {
         return new RectifierSettingsPacket(pos, SETPOINT, volts);
     }
 

@@ -62,6 +62,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.cio.createinteroperable.modules.client.ComputerModuleClient;
 
 /**
  * CC: Tweaked computers through the ComputerCraft CEE Addon: the Telephones and the

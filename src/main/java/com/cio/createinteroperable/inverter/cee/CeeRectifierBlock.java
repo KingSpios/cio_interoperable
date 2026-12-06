@@ -38,6 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 import java.util.Map;
+import com.cio.createinteroperable.inverter.cee.client.RectifierClient;
 
 /**
  * The CEE Rectifier ({@code cee_rectifier}, the artist's {@code cee_rectifier.json}): a

@@ -29,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import com.cio.createinteroperable.cee.client.CeeCompactTransformerClient;
 
 /**
  * Compact Transformer block entity &mdash; a port of CEE's own
@@ -45,7 +46,7 @@ public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implement
     protected double primaryVoltage;
     protected double secondaryVoltage;
     /** Client-only hum handle, typed loosely so this common class never names a client class; see {@link CeeCompactTransformerClient}. */
-    Object soundInstance;
+    public Object soundInstance;
 
     @Override
     public double cio$primaryVoltage() {
@@ -93,7 +94,7 @@ public class CeeCompactTransformerBlockEntity extends SmartBlockEntity implement
         this.secondaryVoltage = secondaryVoltage;
     }
 
-    double getPower() {
+    public double getPower() {
         return power;
     }
 

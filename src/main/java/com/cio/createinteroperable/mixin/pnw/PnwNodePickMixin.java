@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.pnw;
 
-import com.cio.createinteroperable.compat.PnwNodePicker;
+import com.cio.createinteroperable.compat.client.PnwNodePicker;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.BlockHitResult;

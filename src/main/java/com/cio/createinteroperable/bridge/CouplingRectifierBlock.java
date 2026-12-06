@@ -6,7 +6,7 @@ import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.inverter.cee.CeeRectifierBlock;
 import com.cio.createinteroperable.inverter.cee.CouplingRectifierDevice;
 import com.cio.createinteroperable.inverter.cee.InverterTooltips;
-import com.cio.createinteroperable.inverter.cee.RectifierClient;
+import com.cio.createinteroperable.inverter.cee.client.RectifierClient;
 import com.cio.createinteroperable.modules.BridgeModule;
 import com.cio.createinteroperable.telephone.cee.CeeTelephoneBlock;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;

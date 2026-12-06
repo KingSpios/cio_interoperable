@@ -47,6 +47,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.cio.createinteroperable.telephone.ccee.client.CommsRelayClient;
+import com.cio.createinteroperable.telephone.ccee.client.CommsRelaySoundClient;
 
 /**
  * The Radio Telephone Exchange ({@code comms_relay}): joins Radio Telephones to the old
@@ -1252,7 +1254,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
             tooltip.add(Lang.component(enabled ? "comms_relay.on" : "comms_relay.off")
                     .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.GOLD));
         }
-        com.cio.createinteroperable.pole.PoleFedClient.addLine(level, worldPosition, tooltip);
+        com.cio.createinteroperable.pole.client.PoleFedClient.addLine(level, worldPosition, tooltip);
         tooltip.add(Lang.component("comms_relay.band", channel, lastChannel()).withStyle(ChatFormatting.AQUA));
         if (!radioAvailable) {
             tooltip.add(Lang.component("telephone.radio.unavailable").withStyle(ChatFormatting.RED));

@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.powergrid;
 
-import com.cio.createinteroperable.cpg.spectral.SpectralBulbRenderer;
+import com.cio.createinteroperable.cpg.spectral.client.SpectralBulbRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import org.patryk3211.powergrid.general.ceilingtile.lamp.CeilingTileLampBlockEntity;

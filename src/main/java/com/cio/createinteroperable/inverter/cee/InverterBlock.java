@@ -36,6 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 import java.util.Map;
+import com.cio.createinteroperable.inverter.cee.client.InverterClient;
 
 /**
  * The DC to AC Inverter ({@code cee_inverter}, the artist's {@code dc_to_ac_inverter.json}),

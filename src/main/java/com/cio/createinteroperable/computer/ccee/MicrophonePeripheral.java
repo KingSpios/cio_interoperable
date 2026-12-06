@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
 
 /**
  * The Microphone as a computer peripheral, type {@code cio_microphone}, cabled from its data

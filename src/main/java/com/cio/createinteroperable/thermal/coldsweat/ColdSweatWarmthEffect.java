@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.thermal.coldsweat;
 
 import com.cio.createinteroperable.compat.Mods;
-import com.cio.createinteroperable.thermal.RadiatorValveNorthBlockEntity;
+import com.cio.createinteroperable.thermal.radiator.RadiatorValveNorthBlockEntity;
 import com.momosoftworks.coldsweat.api.temperature.modifier.SimpleTempModifier;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.api.util.placement.Matcher;

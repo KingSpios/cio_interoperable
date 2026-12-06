@@ -1,8 +1,8 @@
 package com.cio.createinteroperable.mixin;
 
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.thermal.SteamEngineNetwork;
-import com.cio.createinteroperable.thermal.SteamEnginePipeBlock;
+import com.cio.createinteroperable.thermal.steam.SteamEngineNetwork;
+import com.cio.createinteroperable.thermal.steam.SteamEnginePipeBlock;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

@@ -1,6 +1,5 @@
 package com.cio.createinteroperable.thermal.climate;
 
-import com.cio.createinteroperable.thermal.RoomClimateComparison;
 import com.cio.createinteroperable.thermal.coldsweat.ColdSweatChillEffect;
 import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWarmthEffect;
 import com.cio.createinteroperable.thermal.coldsweat.ColdSweatWorldTemp;

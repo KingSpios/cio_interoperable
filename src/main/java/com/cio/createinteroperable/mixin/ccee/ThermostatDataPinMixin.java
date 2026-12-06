@@ -2,8 +2,8 @@ package com.cio.createinteroperable.mixin.ccee;
 
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.thermal.ThermostatBlock;
-import com.cio.createinteroperable.thermal.ThermostatDial;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatBlock;
+import com.cio.createinteroperable.thermal.thermostat.ThermostatDial;
 import com.george_vi.electroenergetics.devices.device.SimulatedDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;

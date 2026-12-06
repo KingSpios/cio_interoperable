@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Optional;
+import com.cio.createinteroperable.thermal.aircon.PipeContents;
 
 /**
  * Two different fluids met in a pipe and one of them is a CIO gas (steam, hot air, cold air): instead of Create's

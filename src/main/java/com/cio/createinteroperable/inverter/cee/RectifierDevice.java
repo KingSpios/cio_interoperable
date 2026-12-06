@@ -35,7 +35,7 @@ public class RectifierDevice extends SimpleElectricalDevice {
     public static final double MIN_LINE = RectifierCore.MIN_LINE;
     public static final double MAX_LINE = RectifierCore.MAX_LINE;
     public static final int MAX_SETPOINT = 4000;
-    static final int TAPS = RectifierCore.TAPS;
+    public static final int TAPS = RectifierCore.TAPS;
 
     public enum State {
         OFF, NO_AC, OVERVOLTAGE, RUNNING, LIMIT, TRIPPED;

@@ -236,7 +236,7 @@ public class CpgTelephoneBlockEntity extends ElectricBlockEntity implements IHav
     @Override
     public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         core.addToTooltip(tooltip, isPlayerSneaking);
-        com.cio.createinteroperable.pole.PoleFedClient.addLine(level, worldPosition, tooltip);
+        com.cio.createinteroperable.pole.client.PoleFedClient.addLine(level, worldPosition, tooltip);
         return true;
     }
 

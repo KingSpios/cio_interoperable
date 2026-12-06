@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.computer.ccee;
 
-import com.cio.createinteroperable.computer.ComputerLink;
+import com.cio.createinteroperable.api.computer.ComputerLink;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
 import com.cio.createinteroperable.inverter.cee.InverterBlockEntity;
 import com.cio.createinteroperable.inverter.cee.InverterDevice;
@@ -11,13 +11,14 @@ import com.cio.createinteroperable.microphone.ccee.MicrophoneDevice;
 import com.cio.createinteroperable.powerkit.PowerKitComputerAccess;
 import com.cio.createinteroperable.powerkit.PowerKitSignalNub;
 import com.cio.createinteroperable.telephone.CioTelephone;
-import com.cio.createinteroperable.thermal.AirconMotorBottomInfo;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorBottomInfo;
 import com.cio.createinteroperable.telephone.ccee.CommsRelayBlockEntity;
 import com.cio.createinteroperable.telephone.ccee.CommsRelayDevice;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
+import com.cio.createinteroperable.api.computer.ccee.CceeLink;
 
 /**
  * The ComputerCraft CEE Addon side of {@link com.cio.createinteroperable.computer.ComputerLinks}:
@@ -79,7 +80,7 @@ public final class CceeComputerLinks {
         if (be instanceof RectifierBlockEntity rectifier) {
             return new CceeLink(be, new RectifierPeripheral(be, rectifier.rectifier()), RectifierDevice.DATA);
         }
-        if (be instanceof com.cio.createinteroperable.thermal.ThermostatBlockEntity thermostat) {
+        if (be instanceof com.cio.createinteroperable.thermal.thermostat.ThermostatBlockEntity thermostat) {
             return new CceeLink(be, new ThermostatPeripheral(be, thermostat), ThermostatPeripheral.DATA_NODE);
         }
         if (be instanceof PowerKitComputerAccess kit) {

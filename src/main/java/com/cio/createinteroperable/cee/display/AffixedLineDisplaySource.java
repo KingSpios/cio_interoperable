@@ -15,6 +15,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.cio.createinteroperable.cee.display.client.AffixedLineDisplaySourceClient;
 
 /**
  * A single-line Display Link source with a label on each side of the value: Create's own label

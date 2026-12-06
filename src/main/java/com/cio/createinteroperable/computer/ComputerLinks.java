@@ -4,6 +4,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
+import com.cio.createinteroperable.api.computer.ComputerLink;
 
 /**
  * Where a computer integration plugs in: its module installs a factory at

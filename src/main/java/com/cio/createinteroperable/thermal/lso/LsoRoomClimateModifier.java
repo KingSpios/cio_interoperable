@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.thermal.lso;
 
 import com.cio.createinteroperable.thermal.TemperatureMods;
-import com.cio.createinteroperable.thermal.climate.RoomClimateSyncClient;
+import com.cio.createinteroperable.thermal.climate.client.RoomClimateSyncClient;
 import com.cio.createinteroperable.thermal.climate.RoomClimates;
 import com.cio.createinteroperable.thermal.climate.SpotWarmth;
 import net.minecraft.core.BlockPos;

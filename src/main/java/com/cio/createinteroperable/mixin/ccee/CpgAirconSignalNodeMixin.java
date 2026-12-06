@@ -2,8 +2,8 @@ package com.cio.createinteroperable.mixin.ccee;
 
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.thermal.AirconMotorBottomInfo;
-import com.cio.createinteroperable.thermal.cpg.AirconMotorBottomBlock;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorBottomInfo;
+import com.cio.createinteroperable.thermal.aircon.cpg.AirconMotorBottomBlock;
 import com.george_vi.electroenergetics.devices.device.SimulatedDevice;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;

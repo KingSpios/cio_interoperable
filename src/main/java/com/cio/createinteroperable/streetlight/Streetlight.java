@@ -111,8 +111,8 @@ public final class Streetlight {
      * the earlier angled model's "shift (0, +1.465, -0.623), then tilt about (8, 2.588, 5.75)" folded into one
      * rotation, so every streetlamp_angled_22h element keeps streetlamp_basic's own from/to.
      */
-    static final double TILT_PIVOT_Y = 0.28907 / 16, TILT_PIVOT_Z = 2.37949 / 16;
-    static final double TILT_DEGREES = -22.5;
+    public static final double TILT_PIVOT_Y = 0.28907 / 16, TILT_PIVOT_Z = 2.37949 / 16;
+    public static final double TILT_DEGREES = -22.5;
     private static final double TILT = Math.toRadians(TILT_DEGREES);
 
     private static final Map<Direction, VoxelShape> FLAT_SHAPES = ShapeRotation.forHorizontalFacing(

@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.cio.createinteroperable.telephone.client.TelephoneSoundClient;
 
 /**
  * Server &rarr; client: a sound heard down a telephone line, coming out of the phone at
@@ -34,7 +35,7 @@ public record TelephoneSoundPacket(int op, BlockPos phone, int key, ResourceLoca
     }
 
     /** The {@link PhoneLineFilter} quality for {@code filter}; 0 for none. */
-    static float qualityOf(int filter) {
+    public static float qualityOf(int filter) {
         return switch (filter) {
             case FILTER_LINE -> PhoneLineFilter.FULL;
             case FILTER_POOR -> PhoneLineFilter.POOR;

@@ -40,7 +40,7 @@ A powered lamp is four Java classes and three "glow" models on top of an ordinar
 | Kind | File |
 |---|---|
 | Java (new) | `walllamp/cee/WallLampBlock.java`, `WallLampDevice.java`, `WallLampBlockEntity.java`, `WallLampRenderer.java` |
-| Java (edit) | `CIODevices.java` (device type), `modules/ElectroEnergeticsModule.java` (block, BE, item, tab), `modules/ElectroEnergeticsModuleClient.java` (renderer) |
+| Java (edit) | `CIODevices.java` (device type), `modules/ElectroEnergeticsModule.java` (block, BE, item, tab), `modules/client/ElectroEnergeticsModuleClient.java` (renderer) |
 | Blockstate | `blockstates/cee_wall_lamp.json` |
 | Models | `models/block/cee_wall_lamp.json` (body), `models/block/cee_wall_lamp_lit.json` (glass, drawn bright), `models/block/cee_wall_lamp_glow.json` (rays), `models/item/cee_wall_lamp.json` |
 | Textures | `textures/block/cee_wall_lamp.png`, `cee_wall_lamp_lit.png`, `cee_wall_lamp_glow.png` |
@@ -312,7 +312,7 @@ public class WallLampBlockEntity extends SmartBlockEntity {
 package com.cio.createinteroperable.walllamp.cee;
 
 import com.cio.createinteroperable.CreateInteroperable;
-import com.cio.createinteroperable.streetlight.StreetlightRenderer;
+import com.cio.createinteroperable.streetlight.client.StreetlightRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -422,7 +422,7 @@ CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_WALL_LAMP_ITEM
 
 `noOcclusion()` is required: the lamp is not a full cube.
 
-**Renderer**, in `modules/ElectroEnergeticsModuleClient.java`, inside `registerRenderers`, next to the streetlight's two lines:
+**Renderer**, in `modules/client/ElectroEnergeticsModuleClient.java`, inside `registerRenderers`, next to the streetlight's two lines:
 
 ```java
 WallLampRenderer.init();

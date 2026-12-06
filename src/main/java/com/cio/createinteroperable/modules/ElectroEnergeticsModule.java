@@ -3,9 +3,9 @@ package com.cio.createinteroperable.modules;
 import com.cio.createinteroperable.CIOCreativeTab;
 import com.cio.createinteroperable.CIOItems;
 import com.cio.createinteroperable.CIODevices;
-import com.cio.createinteroperable.thermal.cee.CeeAirconMotorBottom240Block;
-import com.cio.createinteroperable.thermal.cee.CeeAirconMotorBottomBlock;
-import com.cio.createinteroperable.thermal.cee.CeeAirconMotorBottomBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.cee.CeeAirconMotorBottom240Block;
+import com.cio.createinteroperable.thermal.aircon.cee.CeeAirconMotorBottomBlock;
+import com.cio.createinteroperable.thermal.aircon.cee.CeeAirconMotorBottomBlockEntity;
 import com.cio.createinteroperable.cee.CeeCompactTransformerBlock;
 import com.cio.createinteroperable.cee.display.CeeDisplaySources;
 import com.cio.createinteroperable.cee.CeeCompactTransformerBlockEntity;
@@ -62,6 +62,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.cio.createinteroperable.modules.client.ElectroEnergeticsModuleClient;
 
 /**
  * Electro Energetics content: the CEE Aircon motor bottoms, the CEE
@@ -240,8 +241,8 @@ public final class ElectroEnergeticsModule {
                     ));
 
     /** CEE Duct Heater: auxiliary resistive heat on an HVAC unit's supply duct (thermal/DuctHeaterCore). */
-    public static final DeferredBlock<com.cio.createinteroperable.thermal.cee.CeeDuctHeaterBlock> CEE_DUCT_HEATER = BLOCKS.register("cee_duct_heater",
-            () -> new com.cio.createinteroperable.thermal.cee.CeeDuctHeaterBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<com.cio.createinteroperable.thermal.aircon.cee.CeeDuctHeaterBlock> CEE_DUCT_HEATER = BLOCKS.register("cee_duct_heater",
+            () -> new com.cio.createinteroperable.thermal.aircon.cee.CeeDuctHeaterBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(2.0f, 6.0f)
                     ));
@@ -357,9 +358,9 @@ public final class ElectroEnergeticsModule {
                     (pos, state) -> new CeeAirconMotorBottomBlockEntity(ElectroEnergeticsModule.CEE_AIRCON_MOTOR_BOTTOM_BE.get(), pos, state),
                     ElectroEnergeticsModule.CEE_AIRCON_MOTOR_BOTTOM.get(), ElectroEnergeticsModule.CEE_AIRCON_MOTOR_BOTTOM_240.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.cee.CeeDuctHeaterBlockEntity>> CEE_DUCT_HEATER_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.thermal.aircon.cee.CeeDuctHeaterBlockEntity>> CEE_DUCT_HEATER_BE =
             BLOCK_ENTITIES.register("cee_duct_heater", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new com.cio.createinteroperable.thermal.cee.CeeDuctHeaterBlockEntity(ElectroEnergeticsModule.CEE_DUCT_HEATER_BE.get(), pos, state),
+                    (pos, state) -> new com.cio.createinteroperable.thermal.aircon.cee.CeeDuctHeaterBlockEntity(ElectroEnergeticsModule.CEE_DUCT_HEATER_BE.get(), pos, state),
                     ElectroEnergeticsModule.CEE_DUCT_HEATER.get()).build(null));
 
     // --- Items ---

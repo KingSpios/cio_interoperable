@@ -44,6 +44,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
+import com.cio.createinteroperable.telephone.ccee.client.RadioKnobClient;
 
 /**
  * The Radio Telephone: a CEE telephone that also calls over the ComputerCraft CEE
@@ -881,7 +882,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
     @Override
     public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         core.addToTooltipBody(tooltip, isPlayerSneaking);
-        com.cio.createinteroperable.pole.PoleFedClient.addLine(level, worldPosition, tooltip);
+        com.cio.createinteroperable.pole.client.PoleFedClient.addLine(level, worldPosition, tooltip);
         tooltip.add((bandWidth > 1 ? Lang.component("telephone.radio.band", channel, channel + bandWidth - 1)
                 : Lang.component("telephone.radio.channel", channel)).withStyle(ChatFormatting.AQUA));
         if (callChannel >= 0 && bandWidth > 1) {

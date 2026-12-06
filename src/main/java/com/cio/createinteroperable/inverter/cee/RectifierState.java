@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import com.cio.createinteroperable.inverter.cee.client.RectifierClient;
 
 /**
  * A three-phase rectifier's settings and readings, shared by every block that is one: the CEE
@@ -45,7 +46,7 @@ public final class RectifierState {
     private static final int SYNC_EVERY_TICKS = 4;
     private static final int REFRESH_TICKS = 10;
     public static final int MAX_SETPOINT = RectifierDevice.MAX_SETPOINT;
-    static final float KNOB_SWEEP = 270f;
+    public static final float KNOB_SWEEP = 270f;
 
     private final SmartBlockEntity be;
     private final Host host;
@@ -74,7 +75,7 @@ public final class RectifierState {
     /** Client: the output knob's eased angle. */
     private float outputKnob = Float.NaN, prevOutputKnob;
     /** Client-only hum handle, typed loosely so this common class never names a client class. */
-    Object soundInstance;
+    public Object soundInstance;
 
     public <T extends SmartBlockEntity & Host> RectifierState(T be, double maxPower) {
         this.be = be;
@@ -329,7 +330,7 @@ public final class RectifierState {
 
     // --- client animation (called from RectifierClient) ----------------------------------
 
-    void animate(float knobTarget) {
+    public void animate(float knobTarget) {
         prevOutputKnob = Float.isNaN(outputKnob) ? knobTarget : outputKnob;
         outputKnob = prevOutputKnob + (knobTarget - prevOutputKnob) * 0.35f;
         prevButton = button;
@@ -337,7 +338,7 @@ public final class RectifierState {
     }
 
     /** Degrees clockwise from straight up for {@code volts} (0 = unregulated, at the knob's low end). */
-    static float knobDegrees(double volts) {
+    public static float knobDegrees(double volts) {
         double fraction = volts / (double) MAX_SETPOINT;
         return (float) (-KNOB_SWEEP / 2 + KNOB_SWEEP * Math.max(0, Math.min(1, fraction)));
     }

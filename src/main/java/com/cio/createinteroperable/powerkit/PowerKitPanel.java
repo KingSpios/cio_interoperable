@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import com.cio.createinteroperable.powerkit.client.PowerKitClient;
 
 /**
  * A Power Kit with a control panel GUI ({@link PowerKitPanelScreen}): the tier-4
