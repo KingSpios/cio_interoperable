@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 import java.util.List;
 
 /**
- * A Radio Telephone (or Radio Telephone Interconnect) set to "keep chunk loaded" holds its
+ * A Radio Telephone (or Radio Telephone Exchange) set to "keep chunk loaded" holds its
  * own chunk loaded and ticking, so it can ring, answer, carry and stay on a call with nobody
  * nearby. The tickets are
  * NeoForge's forced chunks, owned by the phone's position: saved with the world, checked

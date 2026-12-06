@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * The name of the network a phone is on, for its visor's top row: an optional module installs a
- * namer ({@code ComputerModule}: the label of the Radio Telephone Interconnect serving the phone's
+ * namer ({@code ComputerModule}: the label of the Radio Telephone Exchange serving the phone's
  * tap wire). Server-side; needs no optional mod. No namer, or none with an answer: "" (the visor
  * then reads as a local line).
  */

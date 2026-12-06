@@ -2,8 +2,8 @@ package com.cio.createinteroperable.bridge;
 
 import com.cio.createinteroperable.CIOGlyphs;
 import com.cio.createinteroperable.CIOValueBox;
+import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -13,62 +13,57 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIc
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.utility.CreateLang;
-import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
+import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
+import org.patryk3211.powergrid.electricity.sim.node.FloatingNode;
 import org.patryk3211.powergrid.electricity.sim.node.ProvidedVoltageSourceCoupling;
+import org.patryk3211.powergrid.electricity.sim.special.PNJunctionWire;
 import org.patryk3211.powergrid.utility.sound.SoundScapes;
 
 import java.util.List;
 
 /**
- * Functional half of {@link InteroperableDoubleCouplerBlock} — the current-carrying
- * PG&harr;CEE bridge. Electrically identical to what {@link InteroperableCouplerBlockEntity}
- * did before the single coupler was repurposed as a to-ground signal relay: a real
- * two-terminal winding on each side, the source side sensing at
- * {@link InteroperableDevice#SENSE_RESISTANCE} and the sink side delivering at
- * {@link InteroperableDevice#DELIVERY_RESISTANCE}, so a downstream load draws real
- * current and reflects back onto the source grid.
+ * Functional half of {@link InteroperableDoubleCouplerBlock}, the Grid Coupler: a set of large
+ * connectors with a direction switch between a Power Grid circuit and an Electro Energetics circuit.
+ * It never transforms power; the electrical maths lives in {@link GridCouplerLink}: a wave exchange for
+ * DC through a Power Grid diode set by the direction switch, and the long-standing resistive mirror for
+ * AC from CEE.
  *
- * Flow control ({@code mode}): 0 = {@code CEE -> CPG}, 1 = {@code OFF}
- * (the default a freshly placed coupler starts in), 2 = {@code CPG -> CEE} (PG
- * source). These ordinals only matter for two things: the {@code ScrollValue}
- * NBT int persisted per coupler, and left-to-right position in Create's own
- * {@code ValueSettingsScreen} popup (column {@code == value}, column 0 pinned
- * to the left of that popup's track — confirmed by reading
- * {@code ValueSettingsScreen#getCoordinateOfValue}; there's no separate flag to
- * mirror that layout, the ordinal assignment IS the layout). 0/2 were swapped
- * 2026-09-06 purely to flip that popup track left-to-right to match the real
- * block (CPG south, CEE north, scroll slot on the east face) — everything
- * electrical ({@link #pgIsSource()}) and the on-model needle
- * ({@link #targetAngle()}) key off the named {@code MODE_*} constants, not the
- * raw ordinal, so neither changed behavior. (Already-placed couplers' saved
- * {@code ScrollValue} will read as the other direction after this change —
- * only the freshly-authored ordinal mapping is "correct" going forward.) The
- * gauge needle eases toward {@link #targetAngle()} at
- * {@value InteroperableCouplerBlockEntity#STEP_DEG_PER_TICK}
- * deg/tick; a full +45&harr;-45 reversal is 60 ticks (3&nbsp;s) and transfer is
- * hard-cut ({@link InteroperableDevice#setTransferEnabled}) until the needle
- * settles &mdash; so every direction change costs ~3&nbsp;s of dead time. Four
- * needle plates (two per unit) are drawn by {@link InteroperableDoubleCouplerRenderer}.
+ * <p>Flow control ({@code mode}): 0 = {@code CEE -> CPG}, 1 = {@code OFF} (the default a freshly
+ * placed coupler starts in), 2 = {@code CPG -> CEE}. These ordinals only matter for the
+ * {@code ScrollValue} NBT int persisted per coupler and for left-to-right position in Create's
+ * {@code ValueSettingsScreen} popup (column {@code == value}, column 0 pinned left; 0/2 were swapped
+ * 2026-09-06 to match the real block: CPG south, CEE north, slider on the east face). Everything
+ * electrical and the on-model needle key off the named {@code MODE_*} constants. The gauge needle eases
+ * toward {@link #targetAngle()} at {@value InteroperableCouplerBlockEntity#STEP_DEG_PER_TICK} deg/tick;
+ * a full +45&harr;-45 reversal is 60 ticks (3&nbsp;s) and transfer is cut until the needle settles.</p>
+ *
+ * <p><b>Tripping.</b> In CPG -&gt; CEE, a live AC line on the CEE side (its port voltage reverses inside a
+ * tick, or twice, {@link GridCouplerLink.AcTracker}) trips the coupler open, as a real installation's protection would:
+ * a short arc between the CEE pins, Electro Energetics' Voltage Regulator step sound, the needle drops
+ * to Off, and the goggles say "Disarmed due to Alternating Current". It stays open, also across a
+ * reload, until the slider is set to Off and back; closing it into the same AC trips it again.</p>
  */
 public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
 
     private static final float SETTLE_EPS = 0.5f;
 
-    /** EMA weight for the reflected source resistance (0..1); higher = snappier, lower = steadier. */
-    private static final float REFLECT_SMOOTHING = 0.5f;
+    /** How long the arc shows after a trip, ticks. */
+    private static final int ARC_TICKS = 16;
 
     /** Goggle-tooltip lang key prefix. */
     private static final String GK = "createinteroperable.goggle.coupler.";
@@ -78,14 +73,10 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     public static final int MODE_CPG_TO_CEE = 2;
 
     /**
-     * The three flow options. {@link ScrollOptionBehaviour} maps this enum
-     * one-value-per-scroll-step (enum ordinal == popup column, column 0 pinned
-     * left in Create's {@code ValueSettingsScreen}), and its {@code createBoard()}
-     * uses {@code ScrollOptionSettingsFormatter} — the value-settings screen
-     * then runs in "icon mode": one auto-sized panel that fits the widest
-     * option name and shows a single centred label instead of cramped
-     * overlapping bubbles. Ordinals must stay aligned with MODE_CEE_TO_CPG /
-     * MODE_OFF / MODE_CPG_TO_CEE.
+     * The three flow options. {@link ScrollOptionBehaviour} maps this enum one-value-per-scroll-step
+     * (enum ordinal == popup column), and its {@code createBoard()} uses
+     * {@code ScrollOptionSettingsFormatter}, so the value-settings screen runs in "icon mode". Ordinals
+     * must stay aligned with MODE_CEE_TO_CPG / MODE_OFF / MODE_CPG_TO_CEE.
      */
     public enum CIOFlowMode implements INamedIconOptions {
         CEE_TO_CPG(AllIcons.I_MTD_RIGHT, "cee_cpg"),
@@ -115,23 +106,48 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     private InteroperableDevice ceeDevice;
     private ScrollValueBehaviour mode;
 
-    // Init to the OFF resting angle (needle straight up) — the default mode.
+    // Init to the OFF resting angle (needle straight up), the default mode.
     private float pointerAngle = 0f;
     private float pointerAnglePrev = 0f;
     private float lastTransferCurrent = 0f;
-    /** Volts across the bridge right now (source sensed / sink delivered). Synced for the goggle readout. */
+    /** Volts across the PG side right now. Synced for the goggle readout. */
     private float lastTransferVoltage = 0f;
 
+    /** Tripped by AC in CPG -> CEE; cleared when the slider is set to Off. Saved and synced. */
+    private boolean disarmed = false;
+    /** Ticks of arc left to show after a trip (counted down on both sides, synced). */
+    private int arcTicks = 0;
+
+    /** What PG is handed for its next solve (read by the coupling's providers before the solve). */
+    private double pgEmf = 0;
+    private double pgResistance = GridCouplerLink.SENSE;
+    /** The wave resistance, following the receiving side. Server only. */
+    private final GridCouplerLink.Impedance impedance = new GridCouplerLink.Impedance();
+
+    // PG diode branches (see buildCircuit).
+    private SwitchedWire forwardSwitch;
+    private SwitchedWire reverseSwitch;
+    private SwitchedWire wireSwitch;
+    /** PG's own diode component's silicon (saturation current, ideality), as a large connector (low series resistance). */
+    private static final double DIODE_IS = 5.47e-9;
+    private static final double DIODE_RS = 0.001;
+    private static final double DIODE_TEMP = 22.0;
+    private static final double DIODE_N = 1.783;
+    private static final float SWITCH_OHMS = 0.001f;
+
     /**
-     * Server-side, EMA-smoothed. What the SOURCE side of the bridge presents as
-     * its series resistance: {@code V_sensed / I_delivered}, so the source grid
-     * feels the sink-side load reflected through (1:1, converges to the sink's
-     * load resistance). Sits at {@link InteroperableDevice#SENSE_RESISTANCE} when
-     * nothing is drawing on the sink side (pure voltmeter). Read by the PG-side
-     * resistance provider when PG is source, and pushed to {@link #ceeDevice} for
-     * the mirror case.
+     * Resistance the CEE side presents on the AC mirror path (fast AC from CEE): the load PG presents,
+     * eased. Not restored from NBT: it re-derives within a few ticks, and a stale low value applied
+     * before this session has measured anything would be a short waiting to happen.
      */
-    private float reflectedSourceResistance = InteroperableDevice.SENSE_RESISTANCE;
+    private double mirrorResistance = GridCouplerLink.SENSE;
+
+    /** Reversals of the CEE port voltage while the coupler is closed (AC detection). Server only. */
+    private final GridCouplerLink.AcTracker acTracker = new GridCouplerLink.AcTracker();
+
+    /** Growing swings of the exchanged current (amps) and the CEE port voltage (volts) on the wave path. Server only. */
+    private final GridCouplerLink.Runaway runawayAmps = new GridCouplerLink.Runaway(0.5);
+    private final GridCouplerLink.Runaway runawayVolts = new GridCouplerLink.Runaway(5.0);
 
     public InteroperableDoubleCouplerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -142,8 +158,8 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         super.addBehaviours(behaviours);
         mode = new FlowModeBehaviour(
                 Component.translatable("createinteroperable.coupler.direction"), this, hingeTipSlot());
-        // Default position = OFF. FlowModeBehaviour.read() keeps this for a
-        // freshly placed coupler; already-placed ones restore from NBT.
+        // Default position = OFF. FlowModeBehaviour.read() keeps this for a freshly placed coupler;
+        // already-placed ones restore from NBT.
         mode.value = MODE_OFF;
         behaviours.add(mode);
     }
@@ -169,14 +185,9 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
             if (!nbt.contains("ScrollValue")) {
                 value = fallback;               // fresh placement -> keep OFF, don't snap to 0
             } else if (value < MODE_CEE_TO_CPG || value > MODE_CPG_TO_CEE) {
-                // ScrollValueBehaviour.read() assigns nbt.getInt("ScrollValue")
-                // with no clamp, and ScrollOptionBehaviour.get() indexes a bare
-                // options[value]. A value persisted by an earlier build whose
-                // slider had a wider range (the needle-angle math sits in 0..45,
-                // so a stale ~40 is exactly what that looks like) — or any
-                // external NBT edit — would otherwise crash ScrollValueRenderer
-                // on the client the moment the player looks at the block. Snap
-                // anything out of range back to the safe OFF position.
+                // ScrollValueBehaviour.read() assigns nbt.getInt("ScrollValue") with no clamp, and
+                // ScrollOptionBehaviour.get() indexes a bare options[value]: an out-of-range value from
+                // an older build or an NBT edit would crash ScrollValueRenderer. Snap it to OFF.
                 value = MODE_OFF;
             }
         }
@@ -187,13 +198,12 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     }
 
     /**
-     * Keyed off the named {@code MODE_*} constants, not raw ordinal arithmetic
-     * ({@code getMode()*45} would have re-tied the needle to whichever ordinal
-     * a mode happens to have, which changed under the popup-track reorder
-     * above) — so the on-model needle's swing direction per mode is exactly
-     * what it always was, untouched by that reorder.
+     * Keyed off the named {@code MODE_*} constants, not raw ordinals, so the needle's swing per mode
+     * is untouched by the popup-track reorder. A tripped coupler rests at Off whatever the slider says.
      */
     private float targetAngle() {
+        if (disarmed)
+            return 0f;
         return switch (getMode()) {
             case MODE_CPG_TO_CEE -> 45f;
             case MODE_CEE_TO_CPG -> -45f;
@@ -206,7 +216,7 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     }
 
     private boolean transferEnabled() {
-        return getMode() != MODE_OFF && settled();
+        return getMode() != MODE_OFF && !disarmed && settled();
     }
 
     private boolean pgIsSource() {
@@ -224,27 +234,40 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         super.tick();
         pointerAnglePrev = pointerAngle;
         pointerAngle = approach(pointerAngle, targetAngle(), InteroperableCouplerBlockEntity.STEP_DEG_PER_TICK);
+        if (arcTicks > 0) {
+            if (level != null && level.isClientSide)
+                spawnArc();
+            arcTicks--;
+        }
     }
 
+    /**
+     * PG circuit: + terminal, then one of three switched branches to an inner node, then the coupling
+     * source to the - terminal. Forward diode (CPG -&gt; CEE), reverse diode (CEE -&gt; CPG) or a plain
+     * wire (AC mirror and open). The diodes are Power Grid's own junction model, solved inside each PG
+     * tick (see {@link GridCouplerLink}); parameters are PG's own diode component's silicon with a series
+     * resistance fit for a large connector.
+     */
     @Override
     public void buildCircuit(CircuitBuilder builder) {
         builder.setTerminalCount(2);
+        FloatingNode plus = builder.terminalNode(0);
+        FloatingNode minus = builder.terminalNode(1);
+        FloatingNode inner = builder.addInternalNode();
         coupling = builder.addInternalNode(ProvidedVoltageSourceCoupling.class,
-                builder.terminalNode(0), builder.terminalNode(1), InteroperableDevice.SENSE_RESISTANCE);
-        coupling.setVoltageProvider(() ->
-                transferEnabled() && !pgIsSource() && ceeDevice != null ? ceeDevice.getLastVoltage() : 0.0);
-        // ceeDevice == null (not yet reconnected this session — see
-        // InteroperableSmallBlockEntity's matching comment and
-        // InteroperableDevice's "linked" doc) forces the safe SENSE branch
-        // regardless of role, which also protects against reflectedSourceResistance
-        // still holding a stale, possibly near-DELIVERY value restored from
-        // before the last save (see #read — that restore was removed for the
-        // same reason: a value that low, applied before this session has
-        // measured any real current of its own, is a short waiting to happen).
-        coupling.setResistanceProvider(() ->
-                !transferEnabled() || ceeDevice == null ? InteroperableDevice.SENSE_RESISTANCE
-                        : pgIsSource() ? reflectedSourceResistance          // PG is source: reflect the CEE-side load
-                        : InteroperableDevice.DELIVERY_RESISTANCE);          // PG is sink: drive the PG-side load
+                inner, minus, InteroperableDevice.SENSE_RESISTANCE);
+        FloatingNode afterForward = builder.addInternalNode();
+        FloatingNode afterReverse = builder.addInternalNode();
+        builder.add(new PNJunctionWire(DIODE_IS, DIODE_RS, DIODE_TEMP, DIODE_N, plus, afterForward));   // anode at +
+        forwardSwitch = builder.connectSwitch(SWITCH_OHMS, afterForward, inner, false);
+        builder.add(new PNJunctionWire(DIODE_IS, DIODE_RS, DIODE_TEMP, DIODE_N, inner, afterReverse));  // anode inside
+        reverseSwitch = builder.connectSwitch(SWITCH_OHMS, afterReverse, plus, false);
+        wireSwitch = builder.connectSwitch(SWITCH_OHMS, plus, inner, true);
+        // Read before every PG solve. ceeDevice == null (not yet reconnected this session) forces the
+        // passive tap regardless of mode, so nothing low-resistance is applied before this session has
+        // measured anything of its own.
+        coupling.setVoltageProvider(() -> transferEnabled() && ceeDevice != null ? pgEmf : 0.0);
+        coupling.setResistanceProvider(() -> transferEnabled() && ceeDevice != null ? pgResistance : GridCouplerLink.SENSE);
     }
 
     @Override
@@ -258,43 +281,106 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         if (ceeDevice == null)
             return;
 
+        // Re-arming: setting the slider to Off closes the reset handle.
+        if (disarmed && getMode() == MODE_OFF) {
+            disarmed = false;
+            notifyUpdate();
+        }
+
         boolean enabled = transferEnabled();
         boolean pgSource = pgIsSource();
-        ceeDevice.setPgIsSource(pgSource);
+        ceeDevice.setPgIsSource(pgSource);      // also the "linked this session" signal
         ceeDevice.setTransferEnabled(enabled);
 
-        double pgVolts = coupling.getPositive().getVoltage() - coupling.getNegative().getVoltage();
-        if (enabled && pgSource)
-            ceeDevice.setPowerGridVoltage(pgVolts);
+        // This tick's PG solve, and the last finished CEE solve.
+        double vPg = coupling.getPositive().getVoltage() - coupling.getNegative().getVoltage();
+        double iPg = coupling.getCurrent();     // into the + terminal: from PG into the coupler
+        double[] vCee = ceeDevice.getSamplesV();
+        double[] iCee = ceeDevice.getSamplesI();
 
-        // Reflected impedance: the SOURCE side presents R = V_sensed / I_delivered
-        // instead of a fixed near-open SENSE_RESISTANCE, so a sink-side load pulls
-        // real current back through the source grid (1:1, so R converges to the
-        // sink-side load resistance; power in ~= power out). Degrades to a pure
-        // voltmeter at no load (I -> 0). Clamped to [DELIVERY, SENSE] and lightly
-        // EMA-smoothed against co-sim lag; the fixed point R_source = R_load is
-        // voltage-independent, so it settles rather than oscillating.
-        float target = InteroperableDevice.SENSE_RESISTANCE;
-        if (enabled) {
-            double vSensed = pgSource ? Math.abs(pgVolts) : Math.abs(ceeDevice.getLastVoltage());
-            double iSink = pgSource ? ceeDevice.getLastCurrent() : Math.abs(coupling.getCurrent());
-            if (iSink > 1.0e-4) {
-                double r = vSensed / iSink;
-                target = (float) Math.max(InteroperableDevice.DELIVERY_RESISTANCE,
-                        Math.min(InteroperableDevice.SENSE_RESISTANCE, r));
+        GridCouplerLink.Drive drive = GridCouplerLink.OPEN;
+        if (enabled && vCee.length > 0) {
+            acTracker.update(vCee);
+            if (pgSource && acTracker.isAc(2)) {
+                trip(serverLevel);
+            } else if (!pgSource && acTracker.isAc(1)) {
+                double vAc = GridCouplerLink.acValue(vCee);
+                mirrorResistance = GridCouplerLink.mirrorResistance(mirrorResistance, vAc, iPg);
+                drive = GridCouplerLink.mirror(vAc, mirrorResistance);
+            } else {
+                // rho follows the receiving side: CEE in CPG -> CEE, PG (inside its diode) in CEE -> CPG.
+                double rho = pgSource
+                        ? impedance.update(GridCouplerLink.mean(vCee), GridCouplerLink.mean(iCee))
+                        : impedance.update(vPg, -iPg);
+                drive = GridCouplerLink.wave(rho, vPg, iPg, vCee, iCee);
+                // Both detectors see every tick, so neither misses a turning point.
+                boolean ampsRunaway = runawayAmps.update(GridCouplerLink.mean(iCee));
+                boolean voltsRunaway = runawayVolts.update(GridCouplerLink.mean(vCee));
+                if (ampsRunaway || voltsRunaway) {
+                    trip(serverLevel);
+                    drive = GridCouplerLink.OPEN;
+                }
             }
         }
-        reflectedSourceResistance += (target - reflectedSourceResistance) * REFLECT_SMOOTHING;
-        ceeDevice.setSourceResistance(reflectedSourceResistance);
+        if (!enabled)
+            acTracker.reset();
+        if (drive.path() != GridCouplerLink.Path.WAVE) {
+            impedance.reset();
+            runawayAmps.reset();
+            runawayVolts.reset();
+        }
+        if (drive.path() != GridCouplerLink.Path.AC_MIRROR)
+            mirrorResistance = GridCouplerLink.SENSE;
+        pgEmf = drive.pgEmf();
+        pgResistance = drive.pgResistance();
+        ceeDevice.drive(drive.ceeEmf(), drive.ceeResistance());
+        boolean wave = drive.path() == GridCouplerLink.Path.WAVE;
+        if (forwardSwitch != null) {
+            forwardSwitch.setState(wave && pgSource);
+            reverseSwitch.setState(wave && !pgSource);
+            wireSwitch.setState(!wave);
+        }
 
-        lastTransferCurrent = !enabled ? 0f
-                : pgSource ? (float) ceeDevice.getLastCurrent()
-                : (float) Math.abs(coupling.getCurrent());
-        lastTransferVoltage = !enabled ? 0f
-                : pgSource ? (float) Math.abs(pgVolts)
-                : (float) Math.abs(ceeDevice.getLastVoltage());
+        boolean open = drive.path() == GridCouplerLink.Path.OPEN;
+        lastTransferCurrent = open ? 0f : (float) Math.abs(iPg);
+        lastTransferVoltage = open ? 0f : (float) Math.abs(vPg);
         if ((level.getGameTime() & 3) == 0)
             notifyUpdate();
+    }
+
+    /** Unstable voltage (live AC fed from CPG, or a runaway swing): open the link, arc, step sound, needle to Off. */
+    private void trip(ServerLevel serverLevel) {
+        disarmed = true;
+        arcTicks = ARC_TICKS;
+        serverLevel.playSound(null, worldPosition, CEESoundEvents.VOLTAGE_REGULATOR.get(), SoundSource.BLOCKS, 0.5f, 1.0f);
+        notifyUpdate();
+    }
+
+    /** Client: Electro Energetics' HV Switch arc look between the two CEE pins (sparks along a sagging line). */
+    private void spawnArc() {
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof InteroperableDoubleCouplerBlock block))
+            return;
+        Vec3 a = block.getNodePosition(level, worldPosition, state, 0);
+        Vec3 b = block.getNodePosition(level, worldPosition, state, 1);
+        if (a == null || b == null)
+            return;
+        Vec3 base = Vec3.atLowerCornerOf(worldPosition);
+        a = base.add(a);
+        b = base.add(b);
+        RandomSource random = level.random;
+        float distance = (float) a.distanceTo(b);
+        float lift = random.nextFloat() / 5.0f + 0.3f;
+        Vec3 up = InteroperableDoubleCouplerBlock.hanging(state) ? new Vec3(0, -1, 0) : new Vec3(0, 1, 0);
+        int points = (int) (distance * 20.0f);
+        for (int k = 0; k < points; k++) {
+            float t = (float) k / (distance * 20.0f + 0.1f);
+            double bow = (1.0 - Math.pow(t * 2.0f - 1.0f, 2.0)) * distance * lift;
+            Vec3 p = VecHelper.lerp(t, a, b).add(up.scale(bow)).offsetRandom(random, 0.05f);
+            if (random.nextFloat() > 0.8f)
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 0, 0, 0);
+            level.addParticle(ParticleTypes.BUBBLE_POP, p.x, p.y, p.z, 0, 0, 0);
+        }
     }
 
     @Override
@@ -312,7 +398,7 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         return pointerAnglePrev;
     }
 
-    /** Amps crossing the bridge (synced) — the needle-buzz amplitude scales with it. */
+    /** Amps crossing the bridge (synced): the needle-buzz amplitude scales with it. */
     public float getLastTransferCurrent() {
         return lastTransferCurrent;
     }
@@ -321,8 +407,12 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         return transferEnabled() && lastTransferCurrent > 0.001f;
     }
 
-    // --- value box slot: centre of the EAST face of the model's `gauge_side`
-    // cube (x 15.1..16.1, y 1.5..4.5, z 6.5..9.5 -> east-face centre 16.1,3,8). ---
+    public boolean isDisarmed() {
+        return disarmed;
+    }
+
+    // --- value box slot: centre of the EAST face of the model's `gauge_side` cube
+    // (x 15.1..16.1, y 1.5..4.5, z 6.5..9.5 -> east-face centre 16.1,3,8). ---
 
     private static final Vec3 SLOT_BASE = VecHelper.voxelSpace(16.1, 3.0, 8.0);
 
@@ -337,14 +427,9 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         super.read(tag, registries, clientPacket);
         lastTransferCurrent = tag.getFloat("LastTransferCurrent");
         lastTransferVoltage = tag.getFloat("LastTransferVoltage");
-        // reflectedSourceResistance is deliberately NOT restored from NBT — it
-        // stays at its field initializer (SENSE_RESISTANCE) every load. It's a
-        // fast-converging derived quantity (EMA half-life ~1 tick at
-        // REFLECT_SMOOTHING=0.5); a value persisted while under real load could
-        // be near DELIVERY_RESISTANCE, and applying that immediately — before
-        // this session has measured any current of its own — was a real short
-        // waiting to happen the moment the coupling resolves before ceeDevice
-        // does. Re-derives safely within a couple of ticks either way.
+        disarmed = tag.getBoolean("Disarmed");
+        if (clientPacket)
+            arcTicks = tag.getInt("ArcTicks");
         if (tag.contains("PointerAngle")) {
             pointerAngle = tag.getFloat("PointerAngle");
             pointerAnglePrev = pointerAngle;
@@ -356,7 +441,9 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         super.write(tag, registries, clientPacket);
         tag.putFloat("LastTransferCurrent", lastTransferCurrent);
         tag.putFloat("LastTransferVoltage", lastTransferVoltage);
-        tag.putFloat("ReflectedR", reflectedSourceResistance);
+        tag.putBoolean("Disarmed", disarmed);
+        if (clientPacket)
+            tag.putInt("ArcTicks", arcTicks);
         tag.putFloat("PointerAngle", pointerAngle);
     }
 
@@ -367,9 +454,8 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     }
 
     /**
-     * Live goggle readout. The first line uses {@code forGoggles(tooltip)} (row 0)
-     * so it gets the 4-space indent buffer past the goggle icon; every following
-     * line is {@code forGoggles(tooltip, 1)}.
+     * Live goggle readout. The first line uses {@code forGoggles(tooltip)} (row 0) so it gets the
+     * 4-space indent buffer past the goggle icon; every following line is {@code forGoggles(tooltip, 1)}.
      */
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
@@ -383,6 +469,16 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
                         Component.literal(modeLabel(m)).withStyle(ChatFormatting.AQUA)))
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
+
+        if (disarmed) {
+            CreateLang.builder()
+                    .add(Component.translatable(GK + "status.disarmed").withStyle(ChatFormatting.RED))
+                    .forGoggles(tooltip, 1);
+            CreateLang.builder()
+                    .add(Component.translatable(GK + "rearm").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC))
+                    .forGoggles(tooltip, 1);
+            return true;
+        }
 
         String status = m == MODE_OFF ? "status.off"
                 : !settled() ? "status.reversing"
@@ -399,14 +495,6 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
                             num(lastTransferVoltage * lastTransferCurrent)))
                     .style(ChatFormatting.GRAY)
                     .forGoggles(tooltip, 1);
-
-            if (reflectedSourceResistance < InteroperableDevice.SENSE_RESISTANCE * 0.5f) {
-                CreateLang.builder()
-                        .add(Component.translatable(GK + "reflected",
-                                Component.literal(num(reflectedSourceResistance)).withStyle(ChatFormatting.AQUA)))
-                        .style(ChatFormatting.GRAY)
-                        .forGoggles(tooltip, 1);
-            }
         }
         return true;
     }

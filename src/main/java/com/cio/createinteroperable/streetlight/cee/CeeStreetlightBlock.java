@@ -99,6 +99,12 @@ public class CeeStreetlightBlock extends SimpleElectricalDeviceBlock<CeeStreetli
     }
 
     @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean moving) {
+        super.neighborChanged(state, level, pos, block, fromPos, moving);
+        StreetlightCore.onNeighborChanged(level, pos, fromPos);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
             StreetlightCore.clearProjection(level, pos);

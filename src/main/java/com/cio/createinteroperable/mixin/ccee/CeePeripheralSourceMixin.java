@@ -18,9 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
  * {@code cee.getPeripheral(pin)}. Everything is answered by {@link CceeComputerLinks}.
  */
 @Mixin({CeeTelephoneBlockEntity.class, CeePowerKitTier3BlockEntity.class, InverterBlockEntity.class, RectifierBlockEntity.class,
-        com.cio.createinteroperable.thermal.ThermostatBlockEntity.class, CeeAirconMotorBottomBlockEntity.class,
-        com.cio.createinteroperable.trafficsignal.cee.TrafficSignalBlockEntity.class,
-        com.cio.createinteroperable.trafficsignal.cee.TrainSignalBlockEntity.class})
+        com.cio.createinteroperable.thermal.ThermostatBlockEntity.class, CeeAirconMotorBottomBlockEntity.class})
 abstract class CeePeripheralSourceMixin implements CEEPeripheralSource {
 
     @Override

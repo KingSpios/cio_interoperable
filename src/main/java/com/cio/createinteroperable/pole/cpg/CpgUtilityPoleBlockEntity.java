@@ -1,5 +1,7 @@
 package com.cio.createinteroperable.pole.cpg;
 
+import com.cio.createinteroperable.fairylights.FairyLightsKnots;
+import com.cio.createinteroperable.fairylights.FairyLightsPower;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.pole.PoleLighting;
 import com.cio.createinteroperable.pole.UtilityPoleBlock;
@@ -74,7 +76,19 @@ import java.util.Set;
 public class CpgUtilityPoleBlockEntity extends ElectricBlockEntity implements IElectric, UtilityPoleFittings {
     /** The first riser pin's terminal; riser pins follow the pole's, in {@link UtilityPoleRisers#IDS} order. */
     static final int RISER_TERMINAL = UtilityPoleNodes.POLE_IDS.length;
-    private static final int TERMINALS = RISER_TERMINAL + UtilityPoleRisers.IDS.length;
+    /**
+     * A Fairy Lights knot tied to this pole: its two terminals, live (A) and neutral (B), at the knot
+     * ({@code fairylights.cpg.FairyLightsPg}). They exist only while a knot hangs here and
+     * "Enforce Fairy Lights hanging lights power need" is on; only a Power Grid cord reaches them
+     * (one click on the knot), never a plain wire: the pole's hit test skips them.
+     */
+    public static final int FAIRY_LIGHTS_A = RISER_TERMINAL + UtilityPoleRisers.IDS.length, FAIRY_LIGHTS_B = FAIRY_LIGHTS_A + 1;
+    private static final int TERMINALS = FAIRY_LIGHTS_B + 1;
+    /** The knot is a 6 px cube in the middle of the block: A in its upper half, B in its lower. */
+    private static final TerminalBoundingBox FAIRY_LIGHTS_A_BOX = new TerminalBoundingBox(Lang.component("fairy_lights.node.live"),
+            5, 8, 5, 11, 11, 11).withOrigin(new Vec3(8, 9.5, 8));
+    private static final TerminalBoundingBox FAIRY_LIGHTS_B_BOX = new TerminalBoundingBox(Lang.component("fairy_lights.node.neutral"),
+            5, 5, 5, 11, 8, 11).withOrigin(new Vec3(8, 6.5, 8));
     /** By riser terminal - RISER_TERMINAL; the same for every segment and facing (the riser's side is in its id). */
     private static final TerminalBoundingBox[] RISER_BOXES = new TerminalBoundingBox[UtilityPoleRisers.IDS.length];
     /** How often (ticks) a riser base re-checks its links. */
@@ -339,6 +353,10 @@ public class CpgUtilityPoleBlockEntity extends ElectricBlockEntity implements IE
         if (index < 0 || index >= TERMINALS || !state.hasProperty(UtilityPoleBlock.SEGMENT)) {
             return null;
         }
+        if (index >= FAIRY_LIGHTS_A) {
+            boolean knot = level != null && FairyLightsPower.requirePower() && FairyLightsKnots.hasKnot(level, worldPosition);
+            return !knot ? null : index == FAIRY_LIGHTS_A ? FAIRY_LIGHTS_A_BOX : FAIRY_LIGHTS_B_BOX;
+        }
         if (index >= RISER_TERMINAL) {
             int id = UtilityPoleRisers.IDS[index - RISER_TERMINAL];
             return level != null && UtilityPoleRisers.node(level, worldPosition, layout, id) != null ? RISER_BOXES[index - RISER_TERMINAL] : null;
@@ -349,6 +367,25 @@ public class CpgUtilityPoleBlockEntity extends ElectricBlockEntity implements IE
             return null;
         }
         return BOXES[segment.ordinal()][facing.get2DDataValue()][index];
+    }
+
+    /** The pole's own pins only: a Fairy Lights knot's terminals take a cord, never a wire click. */
+    @Override
+    public int terminalIndexAt(BlockState state, Vec3 pos) {
+        for (int i = 0; i < FAIRY_LIGHTS_A; i++) {
+            ITerminalPlacement terminal = terminal(state, i);
+            if (terminal != null && terminal.check(pos)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    @Nullable
+    @Override
+    public ITerminalPlacement terminalAt(BlockState state, Vec3 pos) {
+        int index = terminalIndexAt(state, pos);
+        return index < 0 ? null : terminal(state, index);
     }
 
     /** Every Power Grid wire, not only the light ones: poles carry the heavy lines too. */

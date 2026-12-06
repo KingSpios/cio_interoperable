@@ -136,8 +136,8 @@ public class MicrophoneBlock extends SimpleElectricalDeviceBlock<MicrophoneDevic
     @Override
     public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int id) {
         return switch (id) {
-            case MicrophoneDevice.POSITIVE -> Lang.component("microphone.node.positive", com.cio.createinteroperable.grid.GridStandard.lowRangeText());
-            case MicrophoneDevice.NEGATIVE -> Lang.component("microphone.node.negative", com.cio.createinteroperable.grid.GridStandard.lowRangeText());
+            case MicrophoneDevice.POSITIVE -> Lang.component("microphone.node.positive", com.cio.createinteroperable.grid.GridStandard.current().wideRangeText());
+            case MicrophoneDevice.NEGATIVE -> Lang.component("microphone.node.negative", com.cio.createinteroperable.grid.GridStandard.current().wideRangeText());
             default -> Lang.component("microphone.node.data");
         };
     }

@@ -46,11 +46,10 @@ import java.util.Map;
  * real Hearth's OWN room tracking ({@link HearthBlockEntity#getPathLookup()},
  * a public, real API, confirmed by reading its actual source — a genuine
  * incremental {@code SpreadPath} system, not a periodic BFS like ours) and
- * OWN live strength ({@link HearthBlockEntity#getHeatingLevel()}/
- * {@link HearthBlockEntity#getCoolingLevel()}, already 0 whenever that fuel
- * type isn't actively in use — confirmed by reading their real
- * implementation, {@code usingHotFuel ? insulationLevel : 0}, so no separate
- * "is it on" check is needed), scaled down to a flat
+ * OWN live strength (Cold Sweat 2.4.5: {@link HearthBlockEntity#getInsulationLevel()},
+ * the warm-up-blended potion level, counted only while
+ * {@link HearthBlockEntity#isUsingHotFuel()}/{@link HearthBlockEntity#isUsingColdFuel()}
+ * — 2.4.5 removed {@code getHeatingLevel}/{@code getCoolingLevel}), scaled down to a flat
  * {@link #HEARTH_NERF_MAX_C} ceiling that never reaches even our own
  * weakest tier (the venter's Low, 6°C) — this only touches the ambient
  * READING (what a thermometer/PG's ThermalBehaviour sees), not the real
@@ -243,12 +242,12 @@ public abstract class AirconClimateAmbientTempMixin {
         if (max <= 0) {
             return 0.0;
         }
-        int heating = hearth.getHeatingLevel();
+        int heating = hearth.isUsingHotFuel() ? hearth.getInsulationLevel() : 0;
         if (heating > 0) {
             double fraction = Mth.clamp(heating / (double) max, 0.0, 1.0);
             return Temperature.convert(fraction * HEARTH_NERF_MAX_C, Temperature.Units.C, Temperature.Units.MC, true);
         }
-        int cooling = hearth.getCoolingLevel();
+        int cooling = hearth.isUsingColdFuel() ? hearth.getInsulationLevel() : 0;
         if (cooling > 0) {
             double fraction = Mth.clamp(cooling / (double) max, 0.0, 1.0);
             return -Temperature.convert(fraction * HEARTH_NERF_MAX_C, Temperature.Units.C, Temperature.Units.MC, true);

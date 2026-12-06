@@ -1,0 +1,4 @@
+newmtl needle
+map_Kd createinteroperable:block/radio_bling/needle_lit
+newmtl paper
+map_Kd createinteroperable:block/radio_bling/paper_lit

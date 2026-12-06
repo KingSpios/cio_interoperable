@@ -77,6 +77,23 @@ public class CeeEmbeddedConnectorBlock extends SimpleElectricalDeviceBlock<Doubl
         return layout.shape(state);
     }
 
+    /** Light stops at the walls ({@link EmbeddedLayout#occlusionShape}), not only at whole blocks. */
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return layout.occlusionShape(state);
+    }
+
+    /** Sky light does not fall through the hollow inside (it would, as a non-full block, down a ceiling box). */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {

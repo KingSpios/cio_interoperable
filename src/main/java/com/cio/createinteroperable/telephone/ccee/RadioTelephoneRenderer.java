@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
 /**
  * The Radio Telephone's plates (as on every CIO phone, drawn in front of its visor lids), save
  * that its status plate's top row is the radio readout - on its own antennas the channel with 0-3
- * signal bars beside it on a radio call, on the RTI route the interconnect it uses, off the air
+ * signal bars beside it on a radio call, on the RTI route the exchange it uses, off the air
  * "Wire only" - and the status ("Free", or the call's status, number and label in turn) sits on
  * the row below; and the frequency knob: the
  * dial and its pointer, cut out of {@code radio_telephone.json} by {@code build.gradle} (which

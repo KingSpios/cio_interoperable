@@ -152,6 +152,15 @@ public final class CIOConfig {
     public static final ModConfigSpec.BooleanValue BEACHPARTY_APPLIANCES_REQUIRE_POWER;
 
     /**
+     * "Enforce Fairy Lights hanging lights power need", <b>off by default</b> (our own instances set it
+     * on): Fairy Lights' hanging lights become grid loads. A string lights only while its own switch is
+     * on and an Electro Energetics or Power Grid feed powers it ({@code fairylights.FairyLightsPower});
+     * an unfed string stays dark. Every bit of the Fairy Lights grid support (string-end nodes, pole
+     * terminals) is active only while this is on. A no-op unless Fairy Lights is installed.
+     */
+    public static final ModConfigSpec.BooleanValue FAIRY_LIGHTS_ENFORCE_POWER;
+
+    /**
      * Master switch for the Bibliocraft appliance integration, <b>on by
      * default</b>. The Fancy Crafter's vanilla redstone {@code POWERED} gate
      * (the one its own ticker already refuses to run without) is driven by
@@ -254,13 +263,6 @@ public final class CIOConfig {
      */
     public static final ModConfigSpec.BooleanValue CLIMATE_BLOCKS_WITHOUT_TEMPERATURE_MOD;
 
-    /**
-     * On by default. Whether the Texel Utopia content (the traffic and cosmetic blocks first
-     * made for Land of Signals: the CEE Traffic Signal so far) is offered: creative tab and
-     * recipes. Registered either way, so placed ones never vanish. Read through
-     * {@link TexelUtopiaContent#enabled()}.
-     */
-    public static final ModConfigSpec.BooleanValue TEXEL_UTOPIA_CONTENT;
 
     /**
      * <b>Off by default.</b> CIO's own CC: Tweaked apps (Folio, Radiotronic, Redsignal,
@@ -278,6 +280,9 @@ public final class CIOConfig {
      * {@link com.cio.createinteroperable.compat.TowntopiaDoors#active()}.
      */
     public static final ModConfigSpec.BooleanValue SPECIAL_INTEGRATION_TT33;
+
+    /** Off by default; unnamed like the one above. A second reserved switch, read by compat/TowntopiaThirst. */
+    public static final ModConfigSpec.BooleanValue SPECIAL_INTEGRATION_TT34;
 
     /**
      * On by default. Only matters with both Legendary Survival Overhaul and Cold Sweat
@@ -305,6 +310,8 @@ public final class CIOConfig {
     public static final ModConfigSpec.DoubleValue CLIMATE_DIRECTIONAL_LEAK;
     /** Leak multiplier for a major hole (3x3 = 9 faces or more, or an opening into a huge space). */
     public static final ModConfigSpec.DoubleValue CLIMATE_MAJOR_HOLE_MULTIPLIER;
+    /** On by default. CEE's Resistive Heater counts as a Create boiler heater; see cee.CeeResistiveHeaterBoiler. */
+    public static final ModConfigSpec.BooleanValue CLIMATE_CEE_HEATER_HEATS_BOILERS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -446,6 +453,17 @@ public final class CIOConfig {
                         "Beachparty is installed. Set false to restore their vanilla behaviour.")
                 .translation("createinteroperable.configuration.beachpartyAppliances.requirePower")
                 .define("requirePower", true);
+        b.pop();
+
+        b.translation("createinteroperable.configuration.fairyLights").push("fairyLights");
+        FAIRY_LIGHTS_ENFORCE_POWER = b
+                .comment("OFF by default. Enforce Fairy Lights hanging lights power need: strings get",
+                        "Electro Energetics nodes and Power Grid terminals at their ends and light only",
+                        "while their own switch is on and a grid feeds them; an unfed string stays dark.",
+                        "Off, Fairy Lights behaves as shipped and none of this support is active.",
+                        "A no-op unless Fairy Lights is installed.")
+                .translation("createinteroperable.configuration.fairyLights.enforcePowerNeed")
+                .define("enforcePowerNeed", false);
         b.pop();
 
         b.translation("createinteroperable.configuration.bibliocraftAppliances").push("bibliocraftAppliances");
@@ -635,6 +653,12 @@ public final class CIOConfig {
                         "leaks this many times faster per face than a small one.")
                 .translation("createinteroperable.configuration.climate.majorHoleMultiplier")
                 .defineInRange("majorHoleMultiplier", 4.0, 1.0, 50.0);
+        CLIMATE_CEE_HEATER_HEATS_BOILERS = b
+                .comment("Electro Energetics' Resistive Heater heats a Create boiler (Fluid Tank) above it,",
+                        "like a Blaze Burner: low power counts as passive heat, kindled as 1 heat level,",
+                        "seething as 2. ON by default. Off, it heats only Basins and cooking pots.")
+                .translation("createinteroperable.configuration.climate.ceeHeaterHeatsBoilers")
+                .define("ceeHeaterHeatsBoilers", true);
         b.pop();
 
         b.translation("createinteroperable.configuration.telephoneVoice").push("telephoneVoice");
@@ -684,24 +708,12 @@ public final class CIOConfig {
                 .define("allowChunkLoading", true);
         b.pop();
 
-        b.translation("createinteroperable.configuration.texelUtopia").push("texelUtopia");
-        TEXEL_UTOPIA_CONTENT = b
-                .comment("Texel Utopia Content enabled?",
-                        "ON by default. Enables the traffic and cosmetic blocks developed for Land of Signals",
-                        "back in the day (the CEE Traffic Signal). False: they leave the creative tab and their",
-                        "recipes are withheld. Blocks already placed keep working either way.",
-                        "Takes effect when a world is next loaded.")
-                .translation("createinteroperable.configuration.texelUtopia.contentEnabled")
-                .worldRestart()
-                .define("contentEnabled", true);
-        b.pop();
-
         b.translation("createinteroperable.configuration.computerApps").push("computerApps");
         COMPUTER_APPS_PREINSTALLED = b
                 .comment("Pre-install CIO's computer apps?",
                         "OFF by default. Needs CC: Tweaked. On: every computer (CC: Tweaked and the CEE addon's)",
                         "gets CIO's apps built in - folio, radiotronic, redsignal, publister, telecontrol,",
-                        "kitcontrol, microcast, greenlight and frostfire - run by typing their name; 'help apps'",
+                        "kitcontrol, microcast, greenlight, frostfire, wordshare and wordserver - run by typing their name; 'help apps'",
                         "lists them. They are",
                         "read-only and update with the mod. Takes effect when a world is next loaded.")
                 .translation("createinteroperable.configuration.computerApps.preinstall")
@@ -729,6 +741,11 @@ public final class CIOConfig {
                         "Reserved. Leave off.")
                 .translation("createinteroperable.configuration.special.tt33")
                 .define("tt33", false);
+        SPECIAL_INTEGRATION_TT34 = b
+                .comment("Special Integration #TT34",
+                        "Reserved. Leave off.")
+                .translation("createinteroperable.configuration.special.tt34")
+                .define("tt34", false);
         b.pop();
 
         SPEC = b.build();

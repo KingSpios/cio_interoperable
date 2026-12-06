@@ -150,6 +150,8 @@ public final class ApplianceLoads {
         put("createinteroperable", "urban_floor_lamp", Pool.LV, 6);
         // Urban Decor desk fan (UrbanFanBlockEntity): a small motor, billed only while it blows.
         put("createinteroperable", "urban_fan", Pool.MV, 30);
+        // Bling Radio (RadioBlingBlockEntity) on a Power Kit network: billed while switched on.
+        put("createinteroperable", "radio_bling", Pool.LV, 10);
         // Urban Decor oven: Refurbished Furniture's stove (1500 W on the 120 V rail), billed only
         // while it cooks. It rides on Urban Decor's own smoker block entity, shared with the
         // microwave, which is never a node (UrbanOvenNodeMixin.applianceValid).

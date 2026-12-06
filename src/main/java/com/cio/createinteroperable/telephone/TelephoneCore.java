@@ -133,6 +133,9 @@ public final class TelephoneCore {
     private String networkName = "";
     private String partnerNumber = "";
     private String partnerLabel = "";
+    /** Server: a fax going out on this phone's call, if any (not saved). */
+    @Nullable
+    private FaxSession fax;
     /** How often the network's name is looked up again. */
     private static final int NETWORK_NAME_EVERY_TICKS = 40;
 
@@ -427,6 +430,9 @@ public final class TelephoneCore {
         }
 
         checkCallStillConnected();
+        if (fax != null && !fax.tick(this)) {
+            fax = null;
+        }
         syncVisor(level);
 
         if (attemptTicks > 0) {
@@ -711,7 +717,7 @@ public final class TelephoneCore {
      * physically be sustained. Called every tick while busy: if the partner is
      * gone or no longer reachable (the wire got cut), silently resets this
      * phone, and the partner too while its call is still with this one. The
-     * partner can't be left to notice by itself: over an interconnect trunk it
+     * partner can't be left to notice by itself: over an exchange trunk it
      * may be far off, loaded but not ticking, and would stay "in call".
      */
     private void checkCallStillConnected() {
@@ -805,6 +811,68 @@ public final class TelephoneCore {
         }
         hangUp();
         return true;
+    }
+
+    // --- fax ----------------------------------------------------------------------
+
+    /**
+     * A computer faxes {@code doc}: to {@code number} (dialled now, hung up when done) or, with
+     * no number, over the call already answered. Null when it is under way, else why not
+     * ("fax_busy", "external", "no_call", "in_call", or a dial result such as "not_found").
+     * See {@link FaxSession}.
+     */
+    @Nullable
+    public String computerFax(@Nullable String number, com.cio.createinteroperable.telephone.fax.FaxDocument doc) {
+        if (fax != null) {
+            return "fax_busy";
+        }
+        if (number == null) {
+            if (!callState().equals("in_call")) {
+                return "no_call";
+            }
+            if (externalCall) {
+                return "external";
+            }
+            fax = FaxSession.onCall(this, doc);
+            return null;
+        }
+        DialResult result = computerDial(number);
+        if (result != DialResult.CALLING) {
+            return result.name().toLowerCase(java.util.Locale.ROOT);
+        }
+        if (externalCall) {
+            // Only a computer carries an external call: no fax line there.
+            computerHangUp();
+            return "external";
+        }
+        fax = FaxSession.dialing(doc, number);
+        return null;
+    }
+
+    /** The fax going out, for a computer; null when none is. */
+    @Nullable
+    public java.util.Map<String, Object> faxStatus() {
+        return fax == null ? null : fax.describe();
+    }
+
+    /** A computer gives up on the fax going out. False when none is. */
+    public boolean cancelFax() {
+        if (fax == null) {
+            return false;
+        }
+        FaxSession going = fax;
+        fax = null;
+        going.cancel(this);
+        return true;
+    }
+
+    /** Characters a second a fax crosses the line. */
+    public static int faxBytesPerSecond() {
+        return FaxSession.BYTES_PER_TICK * 20;
+    }
+
+    SmartBlockEntity blockEntity() {
+        return be;
     }
 
     /** "idle", "calling" (placed, not yet answered), "ringing" (incoming) or "in_call". */

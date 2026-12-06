@@ -12,7 +12,7 @@
 -- village modem pair, each call through it gets its own channel (a line) in the
 -- village's band.
 --
--- Radio Telephone Interconnects (CIO 0.1.188+) cabled here show under Relays:
+-- Radio Telephone Exchanges (CIO 0.1.188+) cabled here show under Relays:
 -- band, TX level, area code, the on/off switch, and the calls they carry
 -- between radio phones and wired phones (hang any one up).
 --
@@ -220,7 +220,7 @@ end
 
 local function selPhone() return S.phones[S.sel] end
 
--- Radio Telephone Interconnects (cio_comms_relay), mounted on a side by their data cable.
+-- Radio Telephone Exchanges (cio_comms_relay), mounted on a side by their data cable.
 local function discoverRelays()
     local list, old = {}, {}
     for _, r in ipairs(S.relays) do old[r.name] = r end
@@ -1236,9 +1236,9 @@ local function drawRelays()
     local top = 3
     if #S.relays == 0 then
         local msg = {
-            "No Radio Telephone Interconnect found.",
+            "No Radio Telephone Exchange found.",
             "",
-            "Run a Peripheral Cable from an interconnect's",
+            "Run a Peripheral Cable from an exchange's",
             "data connector (middle, on top) to one of this",
             "computer's signal pins, then press Refresh.",
             "(Create: Interoperable 0.1.188 or newer.)",
@@ -1266,7 +1266,7 @@ local function drawRelays()
     local x = lw + 2
     local rw = W - x
     put(x, top + 1, fit(relayName(r), rw), C.orange, C.bg)
-    put(x, top + 2, fit("Interconnect on " .. r.name, rw), C.muted, C.bg)
+    put(x, top + 2, fit("Exchange on " .. r.name, rw), C.muted, C.bg)
     local function row(y, k, v, col)
         put(x, y, fit(k, 9), C.muted, C.bg)
         put(x + 9, y, fit(v, rw - 9), col or C.paper, C.bg)
@@ -1339,9 +1339,9 @@ EXCHANGE: makes this station the exchange for one area code. Give it one village
 
 RADIO: with Radio Modems (a TX and an RX station, see Radiotronic), turn Radio Line on. A number no wired phone has then goes out over the air to the station that has it, which rings its phone. Voice travels both ways. Radiotronic's Phones tab speaks the same TeleLink protocol, so both apps reach each other. Both stations need the same channel.
 
-RELAYS: Radio Telephone Interconnects cabled here (data connector, the middle one on top). An interconnect joins CIO Radio Telephones to the wired phones on its tap: a radio phone dials a wired number, or a wired phone a radio number, and the interconnect carries the call on its own channel of its band. Band sets the lowest and highest channel (up to 32), Level the TX level, Area the area code it serves (blank: every area), On / Off its switch (off drops every call), Label its name. Hang ends one call. Keys: O on/off, B band, L level, A area, N label.
+RELAYS: Radio Telephone Exchanges cabled here (data connector, the middle one on top). An exchange joins CIO Radio Telephones to the wired phones on its tap: a radio phone dials a wired number, or a wired phone a radio number, and the exchange carries the call on its own channel of its band. Band sets the lowest and highest channel (up to 32), Level the TX level, Area the area code it serves (blank: every area), On / Off its switch (off drops every call), Label its name. Hang ends one call. Keys: O on/off, B band, L level, A area, N label.
 
-KEYS: Tab / Shift+Tab switch tabs (1-6 too, except on Dial, where digits dial), Up / Down pick a phone or interconnect, Ctrl+Q quits.
+KEYS: Tab / Shift+Tab switch tabs (1-6 too, except on Dial, where digits dial), Up / Down pick a phone or exchange, Ctrl+Q quits.
 ]]
 
 local function drawHelp()
@@ -1734,7 +1734,7 @@ local function tune()
     end)
 end
 
--- A job on the selected interconnect, then read it again.
+-- A job on the selected exchange, then read it again.
 local function relayJob(r, fn)
     enqueue(function()
         fn(r.h)
@@ -1780,7 +1780,7 @@ end
 local function relayLabel()
     local r = selRelay()
     if not r or not r.st then return end
-    local v = prompt("Label", "Interconnect label (up to 16):", r.st.label or "", 16)
+    local v = prompt("Label", "Exchange label (up to 16):", r.st.label or "", 16)
     if not v then return end
     relayJob(r, function(h) call(h, "setLabel", (v:gsub("%c", ""))) end)
 end
@@ -1991,7 +1991,7 @@ local function poller()
             if manual then findSpeakers() end
             lastDiscover = os.clock()
             if manual then
-                setStatus(("Found %d telephone%s, %d interconnect%s."):format(#S.phones, #S.phones == 1 and "" or "s",
+                setStatus(("Found %d telephone%s, %d exchange%s."):format(#S.phones, #S.phones == 1 and "" or "s",
                     #S.relays, #S.relays == 1 and "" or "s"))
             end
         end

@@ -39,7 +39,7 @@ import java.util.Map;
 
 /**
  * The DC to AC Inverter ({@code cee_inverter}, the artist's {@code dc_to_ac_inverter.json}),
- * a wall box in the Radio Telephone Interconnect's shape. Model coordinates are the
+ * a wall box in the Radio Telephone Exchange's shape. Model coordinates are the
  * south-facing model's (back plate on the wall at z 0, front at z 4), turned with
  * {@link CeeTelephoneBlock#rotateY} by {@link #angleFor}.
  *

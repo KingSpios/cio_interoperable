@@ -35,7 +35,7 @@ import java.util.Set;
  * changes them, the link logs once and stops mounting, and the
  * {@code cee.getPeripheral} route (its documented interface) keeps working.</p>
  */
-final class CceeLink implements ComputerLink {
+public final class CceeLink implements ComputerLink {
 
     /** How often the cable is walked for computers. */
     private static final int MOUNT_EVERY_TICKS = 20;
@@ -49,7 +49,7 @@ final class CceeLink implements ComputerLink {
     private int ticks;
     private boolean broken;
 
-    CceeLink(SmartBlockEntity be, CioPeripheral peripheral, int signalNode) {
+    public CceeLink(SmartBlockEntity be, CioPeripheral peripheral, int signalNode) {
         this.be = be;
         this.peripheral = peripheral;
         this.signalNode = signalNode;

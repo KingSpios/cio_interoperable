@@ -5,8 +5,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Ways for one phone to reach another other than its own tap wire: an optional module
- * installs one ({@code ComputerModule}: the Radio Telephone Interconnect, which joins radio
- * phones to the wired phones on its tap, and the wired phones of two interconnects' taps to
+ * installs one ({@code ComputerModule}: the Radio Telephone Exchange, which joins radio
+ * phones to the wired phones on its tap, and the wired phones of two exchanges' taps to
  * each other over a radio trunk). {@link TelephoneNode#canReach} asks these after the wire,
  * so phones never need to know which module bridged them. Needs no optional mod.
  */

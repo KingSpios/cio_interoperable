@@ -63,12 +63,27 @@ The computer itself is the far end (radio links):
 * `isExternalRouting()` `isExternalCall()`
 * `ringExternal(number [, label])` `connectExternal()` `setExternalLabel(text)`
 
+## Fax
+Pages cross an answered call at 6,000 characters a second, after 2 s of handshake.
+* `fax(number, doc)` - dial, wait up to 30 s for an answer, send, hang up
+* `fax(doc)` - send over the call already answered
+* doc: a string (one page) or {title=, owner=, pages={"...", ...}}; a printed page is 25x21
+* Results: true, or false and "fax_busy", "no_call", "external", or a dial result
+* `getFaxStatus()` - {state=, number=, title=, pages=, sent=, total=, seconds=} or nil
+* `cancelFax()` `getFaxRate()`
+* Answer `telephone_fax_ring` calls with `answer()`, or let a fax machine pick up
+
 ## Events
 * `telephone_ring` (name, number, label)
 * `telephone_answer` (name, number, label)
 * `telephone_hangup` (name)
 * `telephone_dial` (name, number) - external call placed
 * `telephone_audio` (name), `telephone_mic` (name) - audio waiting
+* `telephone_fax_ring` (name, number, label) - the ringing call is a fax
+* `telephone_fax_incoming` (name, number, label, title, bytes)
+* `telephone_fax` (name, number, label, fax) - a whole fax arrived
+* `telephone_fax_start` (name, number, bytes), `telephone_fax_sent` (name, number, pages, receivers)
+* `telephone_fax_failed` (name, number, reason) - "rejected", "no_answer", "line_dropped", "cancelled"
 
 ## Example
   local p = peripheral.find("cio_telephone")
@@ -77,4 +92,4 @@ The computer itself is the far end (radio links):
     if ev == "telephone_ring" then p.answer() end
   end
 
-See also: `help power kit`, `help cio`. Ready-made app: Telecontrol.
+See also: `help power kit`, `help cio`. Ready-made apps: Telecontrol, Wordshare (fax).

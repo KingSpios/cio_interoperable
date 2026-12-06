@@ -318,6 +318,26 @@ public final class CreateStyle {
         fitCentered(g, font, right, x + half * 1.5, ty, half - 3, rightChosen ? TEXT_DARK : 0xFF8A8A8E, false);
     }
 
+    /**
+     * An I / O rocker switch on a card (the Urban Decor machines' POWER): a dark slot, the half
+     * pushed in sits dark and low, the other half stands raised in light grey with a shaded lower
+     * edge, so the rocker visibly tips. O on the left, I on the right; hover lightens the raised half.
+     */
+    public static void rocker(GuiGraphics g, Font font, int x, int y, int w, int h, boolean on, boolean hover) {
+        g.fill(x, y, x + w, y + h, METER_DARK);
+        int half = w / 2;
+        int downX = on ? x + 1 : x + half, upX = on ? x + half : x + 1;
+        int upW = on ? w - half - 1 : half - 1, downW = on ? half - 1 : w - half - 1;
+        g.fill(downX, y + 1, downX + downW, y + h - 1, 0xFF5A5960);
+        g.fill(downX, y + 1, downX + downW, y + 3, 0xFF3A3940);
+        g.fill(upX, y + 1, upX + upW, y + h - 1, hover ? 0xFFEAE8E4 : 0xFFDCDAD6);
+        g.fill(upX, y + 1, upX + upW, y + 2, 0xFFF6F4F0);
+        g.fill(upX, y + h - 4, upX + upW, y + h - 1, 0xFF9A9894);
+        double ty = y + (h - 8) / 2.0;
+        fitCentered(g, font, "O", x + half / 2.0 + 0.5, ty + (on ? 1 : -1), half - 2, on ? CAPTION : TEXT_DARK, false);
+        fitCentered(g, font, "I", x + half * 1.5, ty + (on ? -1 : 1), half - 2, on ? TEXT_DARK : CAPTION, false);
+    }
+
     // --- tabs and keys ------------------------------------------------------------------
 
     /** Gap between two tabs. */

@@ -22,9 +22,6 @@ public class CIOConditions {
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<ClimateBlocksCondition>> CLIMATE_BLOCKS_ENABLED =
             CONDITION_CODECS.register("climate_blocks_enabled", () -> ClimateBlocksCondition.CODEC);
 
-    /** {@code createinteroperable:texel_utopia_enabled} — the Texel Utopia (Land of Signals) blocks' recipes. */
-    public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<TexelUtopiaContent.Condition>> TEXEL_UTOPIA_ENABLED =
-            CONDITION_CODECS.register("texel_utopia_enabled", () -> TexelUtopiaContent.Condition.CODEC);
 
     public static void register(IEventBus modEventBus) {
         CONDITION_CODECS.register(modEventBus);

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Client side of the Thermostat: opens its panel, and turns its knob the way the Radio Telephone Interconnect's and
+ * Client side of the Thermostat: opens its panel, and turns its knob the way the Radio Telephone Exchange's and
  * the Radio Modem's knobs turn: hold right-click on the knob and scroll. One notch is half a degree C (one degree in
  * Fahrenheit); a quick run of notches speeds up to five at a time. The target pointer and the knob follow at once,
  * the action bar reads the value, and the change goes to the server ({@link ThermostatSettingsPacket}) each tick it

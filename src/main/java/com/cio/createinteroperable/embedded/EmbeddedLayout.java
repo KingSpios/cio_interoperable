@@ -102,6 +102,15 @@ public final class EmbeddedLayout {
         return shapes[state.getValue(EmbeddedConnector.FACING).get3DDataValue() * 2 + (state.getValue(EmbeddedConnector.OPEN) ? 1 : 0)];
     }
 
+    /**
+     * What stops light: the walls without the lid, open or shut. The back and the four sides are whole faces, so no
+     * light comes through the wall the box is set in; the opening is only a ring, so the room's light still reaches
+     * the inside (a shut lid counting as a whole face would leave the box unlit and drawn black).
+     */
+    public VoxelShape occlusionShape(BlockState state) {
+        return shapes[state.getValue(EmbeddedConnector.FACING).get3DDataValue() * 2 + 1];
+    }
+
     /** The hollow inside, in block units: from the back wall's face out to the opening. */
     public AABB cavity(Direction facing) {
         double lo = inset / 16.0, hi = 1 - lo;

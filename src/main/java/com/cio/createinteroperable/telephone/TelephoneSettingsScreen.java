@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  *       start, the band's width and transmit level, the band / reach readout, Keep Chunk Loaded
  *       &mdash; a {@link RadioTuningPacket} and a {@link RadioKeepLoadedPacket}.</li>
  *   <li><b>RTI</b> (settings): the route (Direct / RTI / Off, {@link RadioRouting}), the key-switch
- *       locking it to the interconnect ID in the window beside it, PING RTI and the LCD with its
+ *       locking it to the exchange ID in the window beside it, PING RTI and the LCD with its
  *       answer &mdash; a {@link RadioRoutePacket}, sent as it changes.</li>
  * </ul>
  * Dial mode (CIO: right-click the front) has the Dial tab only and sends a {@link TelephoneDialPacket};
@@ -256,7 +256,7 @@ public class TelephoneSettingsScreen extends Screen {
         setFocused(first);
     }
 
-    /** The typed interconnect ID, or {@link RadioRouting#NO_LOCK}. */
+    /** The typed exchange ID, or {@link RadioRouting#NO_LOCK}. */
     private int typedRtiId() {
         String text = rtiIdBox.getValue();
         int id = text.isEmpty() ? RadioRouting.NO_LOCK : Integer.parseInt(text);

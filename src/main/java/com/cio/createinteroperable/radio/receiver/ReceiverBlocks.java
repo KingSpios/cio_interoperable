@@ -95,13 +95,28 @@ public final class ReceiverBlocks implements RadioDeviceSource {
     /** From the tuning screen's packet: retunes the receiver at {@code pos}. */
     void retune(ServerPlayer player, BlockPos pos, Tuning tuning) {
         if (!(player.level() instanceof ServerLevel level) || !level.isLoaded(pos) || !player.canInteractWithBlock(pos, 8)
-                || !level.getBlockState(pos).is(RECEIVERS)) {
+                || !level.getBlockState(pos).is(RECEIVERS) || level.getBlockEntity(pos) instanceof ReceiverDevice) {
+            return;
+        }
+        tune(level, pos, tuning);
+    }
+
+    /**
+     * Sets the tuning of the receiver at {@code pos} (volume 0 = off): what it played stops when it
+     * goes off or changes channel, and the new channel comes in on the next scan. A
+     * {@link ReceiverDevice} calls this whenever its own controls change. Server thread.
+     */
+    public static void tune(ServerLevel level, BlockPos pos, Tuning tuning) {
+        if (!level.getBlockState(pos).is(RECEIVERS)) {
             return;
         }
         ReceiverSettings settings = ReceiverSettings.of(level);
+        if (tuning.equals(settings.tunings.get(pos))) {
+            return;
+        }
         Tuning before = settings.tunings.put(pos.immutable(), tuning);
         settings.setDirty();
-        silenceOwnPlayer(level, pos);
+        INSTANCE.silenceOwnPlayer(level, pos);
         boolean isOn = tuning.volume() > 0 && powered(level, pos);
         RadioReception reception = RadioReception.of(level.getServer());
         if (!isOn || before == null || before.channel() != tuning.channel()) {
@@ -128,6 +143,9 @@ public final class ReceiverBlocks implements RadioDeviceSource {
 
     /** False for a receiver with a power node that has no power (when power is required). */
     static boolean powered(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof ReceiverDevice device) {
+            return device.receiverPowered();
+        }
         return !(level.getBlockEntity(pos) instanceof ApplianceNode node) || node.appliancePowered()
                 || !CIOConfig.BEACHPARTY_APPLIANCES_REQUIRE_POWER.get();
     }
@@ -170,7 +188,7 @@ public final class ReceiverBlocks implements RadioDeviceSource {
                     showState(level, pos, false, false);
                     RadioHiss.stopHiss(level, pos);
                     if (air != null) {
-                        for (BlockPos sp : air.wiredSpeakers(level, pos, BeachpartyRadio.SPEAKER_NODE)) {
+                        for (BlockPos sp : speakersWiredTo(air, level, pos)) {
                             RadioHiss.stopHiss(level, sp);
                         }
                     }
@@ -187,7 +205,7 @@ public final class ReceiverBlocks implements RadioDeviceSource {
                 scan.listener(new RadioListener(place, tuning.channel(), Selectivity.ADJACENT, tuning.gain(), rx, Set.of(),
                         RadioListener.everything(), true, this));
                 // Its speakers: the same channel, antennas and volume, each playing at its own place.
-                List<BlockPos> spks = air.wiredSpeakers(level, pos, BeachpartyRadio.SPEAKER_NODE);
+                List<BlockPos> spks = speakersWiredTo(air, level, pos);
                 wiredSpeakers.put(place, List.copyOf(spks));
                 for (BlockPos speaker : spks) {
                     scan.listener(new RadioListener(RadioPlace.of(level, speaker), tuning.channel(), Selectivity.ADJACENT,
@@ -247,7 +265,8 @@ public final class ReceiverBlocks implements RadioDeviceSource {
      * stops now, as on a retune; whatever the rest still hear comes back.
      */
     private List<BlockPos> wiredAntennas(ServerLevel level, AirBackend air, RadioPlace place) {
-        List<BlockPos> now = List.copyOf(air.wiredRxAntennas(level, place.pos(), BeachpartyRadio.ANTENNA_NODE));
+        List<BlockPos> now = antennaNode(level, place.pos()) == ReceiverDevice.NO_NODE ? List.of()
+                : List.copyOf(air.wiredRxAntennas(level, place.pos(), antennaNode(level, place.pos())));
         List<BlockPos> before = wired.put(place, now);
         if (before != null && !now.equals(before)) {
             RadioReception.of(level.getServer()).antennasChanged(place);
@@ -259,12 +278,23 @@ public final class ReceiverBlocks implements RadioDeviceSource {
         return now;
     }
 
+    /** The receiver's antenna pin: Beachparty's, or a {@link ReceiverDevice}'s own. */
+    private static int antennaNode(ServerLevel level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof ReceiverDevice device ? device.receiverAntennaNode() : BeachpartyRadio.ANTENNA_NODE;
+    }
+
+    /** The speakers wired to the receiver's speaker-out pin, if it has one. */
+    private static List<BlockPos> speakersWiredTo(AirBackend air, ServerLevel level, BlockPos pos) {
+        int node = level.getBlockEntity(pos) instanceof ReceiverDevice device ? device.receiverSpeakerNode() : BeachpartyRadio.SPEAKER_NODE;
+        return node == ReceiverDevice.NO_NODE ? List.of() : air.wiredSpeakers(level, pos, node);
+    }
+
     // --- events -------------------------------------------------------------------
 
     /** Right-click: the tuning screen, instead of whatever the block did. Both sides cancel the click. */
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().getBlockState(event.getPos()).is(RECEIVERS) || event.getEntity().isSecondaryUseActive()
-                && !event.getItemStack().isEmpty()) {
+                && !event.getItemStack().isEmpty() || event.getLevel().getBlockEntity(event.getPos()) instanceof ReceiverDevice) {
             return;
         }
         if (isForWiring(event)) {

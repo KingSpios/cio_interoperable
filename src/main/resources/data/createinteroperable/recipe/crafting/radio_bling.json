@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "createinteroperable:radio_bling" }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "CSC",
+    "PCP"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "G": { "tag": "c:glass_blocks" },
+    "C": { "item": "electroenergetics:connector" },
+    "S": [
+      { "item": "minecraft:note_block" },
+      { "item": "computercraft_cee_addon:cee_speaker" }
+    ]
+  },
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:radio_bling"
+  }
+}

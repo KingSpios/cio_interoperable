@@ -13,10 +13,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Radio Telephone Interconnects as one family of radio devices: the wired phone's side of every
- * call an interconnect carries (a radio phone's leg, a trunk) is on the air from its antennas, so
+ * Radio Telephone Exchanges as one family of radio devices: the wired phone's side of every
+ * call an exchange carries (a radio phone's leg, a trunk) is on the air from its antennas, so
  * CIO's radios it reaches on the call's channel hear that side as they hear a radio phone's own
- * ({@link CallTransmitter}). Interconnects don't listen as radios.
+ * ({@link CallTransmitter}). Exchanges don't listen as radios.
  */
 public final class RelayCalls implements RadioDeviceSource {
     public static final RelayCalls INSTANCE = new RelayCalls();

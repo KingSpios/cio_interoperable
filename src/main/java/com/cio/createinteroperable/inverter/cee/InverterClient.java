@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Client side of the DC to AC Inverter: opens its panel, turns its frequency knob (hold
  * right-click on the west knob and scroll, 1 Hz a notch, speeding up to 5 Hz in a quick run,
- * as the Radio Telephone Interconnect's knobs do), and plays CEE's own electric hum while it
+ * as the Radio Telephone Exchange's knobs do), and plays CEE's own electric hum while it
  * runs. The hum's pitch follows the frequency (a transformer hums at twice its line
  * frequency, so a faster inverter hums higher) and its volume the load. Only touched on the
  * client.

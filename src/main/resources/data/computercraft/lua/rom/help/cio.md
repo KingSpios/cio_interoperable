@@ -1,10 +1,10 @@
 # Create: Interoperable
-CIO's telephones, Radio Telephone Interconnects, Microphones, Power Kits and Inverters can be run from this computer through the ComputerCraft CEE Addon's Peripheral Cable.
+CIO's telephones, Radio Telephone Exchanges, Microphones, Power Kits and Inverters can be run from this computer through the ComputerCraft CEE Addon's Peripheral Cable.
 
 ## Topics
 * `help telephone` - CIO Telephones (`cio_telephone`)
 * `help power kit` - Power Kits, Tier 2 to 4 (`cio_power_kit`)
-* `help interconnect` - Radio Telephone Interconnects (`cio_comms_relay`)
+* `help exchange` - Radio Telephone Exchanges (`cio_comms_relay`)
 * `help microphone` - Microphones (`cio_microphone`)
 * `help inverter` - CIO and CEE Inverters (`cio_inverter`)
 * `help traffic` - CEE-wired Traffic Lights (`cio_traffic_signal`)
@@ -12,6 +12,6 @@ CIO's telephones, Radio Telephone Interconnects, Microphones, Power Kits and Inv
 * `help apps` - CIO's ready-made apps (Folio, Radiotronic, Redsignal, Publister, Telecontrol, KitControl, Microcast, Greenlight, Frostfire), when the server has them turned on
 
 ## Quick start
-* Cable the phone's tap, the interconnect's, microphone's or inverter's data pin, or the kit's signal nub, to this computer's signal pin.
+* Cable the phone's tap, the exchange's, microphone's or inverter's data pin, or the kit's signal nub, to this computer's signal pin.
 * Type `peripherals` to see what is connected.
 * Type `lua`, then `peripheral.find("cio_telephone")`, `peripheral.find("cio_microphone")` or `peripheral.find("cio_power_kit")`.

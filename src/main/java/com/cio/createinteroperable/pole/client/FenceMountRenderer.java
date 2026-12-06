@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * pole: a fence, a wall or CEE's concrete pole, iron bars. The bracket reaches into the
  * post's space (it carries no pins, so it may: only parts with connection points must stay
  * in their own block); the post itself is the pole's middle. Telephones, Power Kits and the
- * Radio Telephone Interconnect call {@link #render} from their renderers.
+ * Radio Telephone Exchange call {@link #render} from their renderers.
  *
  * <p>Which bracket: the one the device hangs on on a pole (the tall one, or the square
  * fixture plate for those tagged {@code utility_pole_fixtures}). Which size: the post's tag,

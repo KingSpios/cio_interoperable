@@ -85,6 +85,11 @@ public final class LetterinoSettings {
     public boolean locked = false;
     /** The model's base plate (the strip along the letters' feet) is not drawn; its pins and pick box stay. */
     public boolean hidePlate = false;
+    /**
+     * The neon halo (soft glow copies around each letter) is drawn for the bundled TrueType fonts too; off
+     * draws it only for the Minecraft font, where it always shows.
+     */
+    public boolean neonBlur = true;
 
     public LetterinoSettings copy() {
         LetterinoSettings c = new LetterinoSettings();
@@ -110,6 +115,7 @@ public final class LetterinoSettings {
         fit = o.fit;
         locked = o.locked;
         hidePlate = o.hidePlate;
+        neonBlur = o.neonBlur;
     }
 
     /** Pulls every field into its legal range (packets are not trusted). */
@@ -156,6 +162,7 @@ public final class LetterinoSettings {
         tag.putInt("Fit", fit.ordinal());
         tag.putBoolean("Locked", locked);
         tag.putBoolean("HidePlate", hidePlate);
+        tag.putBoolean("NeonBlur", neonBlur);
     }
 
     public void read(CompoundTag tag) {
@@ -176,6 +183,7 @@ public final class LetterinoSettings {
         fit = pick(Fit.values(), tag.getInt("Fit"));
         locked = tag.getBoolean("Locked");
         hidePlate = tag.getBoolean("HidePlate");
+        neonBlur = !tag.contains("NeonBlur") || tag.getBoolean("NeonBlur");
         clamp();
     }
 
@@ -206,6 +214,7 @@ public final class LetterinoSettings {
             s.fit = pick(Fit.values(), ByteBufCodecs.VAR_INT.decode(buf));
             s.locked = ByteBufCodecs.BOOL.decode(buf);
             s.hidePlate = ByteBufCodecs.BOOL.decode(buf);
+            s.neonBlur = ByteBufCodecs.BOOL.decode(buf);
             return s.clamp();
         }
 
@@ -228,6 +237,7 @@ public final class LetterinoSettings {
             ByteBufCodecs.VAR_INT.encode(buf, s.fit.ordinal());
             ByteBufCodecs.BOOL.encode(buf, s.locked);
             ByteBufCodecs.BOOL.encode(buf, s.hidePlate);
+            ByteBufCodecs.BOOL.encode(buf, s.neonBlur);
         }
     };
 
@@ -235,11 +245,12 @@ public final class LetterinoSettings {
     public boolean equals(Object o) {
         return o instanceof LetterinoSettings s && text.equals(s.text) && colour == s.colour && mode == s.mode
                 && overflow == s.overflow && align == s.align && background == s.background && wool == s.wool && size == s.size && speed == s.speed && both == s.both && sw == s.sw
-                && font == s.font && bold == s.bold && italic == s.italic && fit == s.fit && locked == s.locked && hidePlate == s.hidePlate;
+                && font == s.font && bold == s.bold && italic == s.italic && fit == s.fit && locked == s.locked && hidePlate == s.hidePlate
+                && neonBlur == s.neonBlur;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(text, colour, mode, overflow, align, background, wool, size, speed, both, sw, font, bold, italic, fit, locked, hidePlate);
+        return Objects.hash(text, colour, mode, overflow, align, background, wool, size, speed, both, sw, font, bold, italic, fit, locked, hidePlate, neonBlur);
     }
 }

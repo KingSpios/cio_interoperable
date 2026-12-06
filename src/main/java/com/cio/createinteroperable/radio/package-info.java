@@ -27,7 +27,7 @@
  *     ({@code StationDirectory}) and where it comes out ({@code RadioPlayback}, the one place line
  *     quality is applied).</li>
  *     <li><b>{@code radio.station}</b>: CIO stations with antenna pins (Radio Telephone, Radio
- *     Telephone Interconnect): their antennas, their hold on a channel, links between two of them,
+ *     Telephone Exchange): their antennas, their hold on a channel, links between two of them,
  *     interference ({@code RadioLinks}).</li>
  *     <li><b>{@code radio.receiver}</b>: radio receiver blocks (Beachparty's radio): one device
  *     family. The others live with their devices: {@code telephone.ccee.RadioPhones},

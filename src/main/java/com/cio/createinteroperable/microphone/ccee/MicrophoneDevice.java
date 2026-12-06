@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 /**
  * The Microphone in Electro Energetics' circuit: its supply pins are a constant-power load
  * of {@link MicrophoneBlockEntity#LOAD_WATTS}, sized from the last solved voltage, as the
- * Radio Telephone Interconnect's. The data pin (2) only takes a Peripheral Cable and is
+ * Radio Telephone Exchange's. The data pin (2) only takes a Peripheral Cable and is
  * left out of the circuit.
  */
 public class MicrophoneDevice extends SimpleElectricalDevice {

@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 
 /**
  * Pole-fed appliances: anything standing against a Utility Pole column (telephones, Radio
- * Telephones, Interconnects, the C:EE addon's computers, monitors and speakers) runs on the BASE's
+ * Telephones, Exchanges, the C:EE addon's computers, monitors and speakers) runs on the BASE's
  * streetlighting feed ({@link PoleLighting}) exactly like a Streetlight does: while the feed is
  * live it replaces the device's own supply voltage and its load is billed to the pole.
  */

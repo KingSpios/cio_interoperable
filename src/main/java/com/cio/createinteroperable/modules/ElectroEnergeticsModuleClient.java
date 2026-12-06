@@ -2,8 +2,6 @@ package com.cio.createinteroperable.modules;
 
 import com.cio.createinteroperable.thermal.AirconMotorBottomRenderer;
 import com.cio.createinteroperable.streetlight.StreetlightRenderer;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalRenderer;
-import com.cio.createinteroperable.trafficsignal.cee.TrainSignalRenderer;
 import com.cio.createinteroperable.pole.client.StreetSignRenderer;
 import com.cio.createinteroperable.telephone.TelephoneRenderer;
 import com.cio.createinteroperable.powerkit.cee.CeeDebRectifierRenderer;
@@ -47,14 +45,6 @@ final class ElectroEnergeticsModuleClient {
         StreetlightRenderer.init();
         event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_STREETLIGHT_BE.get(), StreetlightRenderer::new);
         event.registerBlockEntityRenderer(ElectroEnergeticsModule.LETTERINO_BE.get(), com.cio.createinteroperable.letterino.LetterinoRenderer::new);
-        // Traffic signal: full-bright lenses and additive halo / god rays.
-        TrafficSignalRenderer.init();
-        event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_TRAFFIC_SIGNAL_BE.get(), TrafficSignalRenderer::new);
-        TrainSignalRenderer.init();
-        event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_FLARESLEY_SIGNAL_BE.get(), TrainSignalRenderer::new);
-        event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_SEARCHSLEY_SIGNAL_BE.get(), TrainSignalRenderer::new);
-        event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_TOPSLEY_SIGNAL_BE.get(), TrainSignalRenderer::new);
-        event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_CROSSINGSLEY_SIGNAL_BE.get(), TrainSignalRenderer::new);
         // The inverter's visor, frequency knob and push button; init() registers its partials before Flywheel bakes.
         InverterRenderer.init();
         event.registerBlockEntityRenderer(ElectroEnergeticsModule.CEE_INVERTER_BE.get(), InverterRenderer::new);

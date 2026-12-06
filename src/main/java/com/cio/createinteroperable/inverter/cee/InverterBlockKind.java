@@ -7,7 +7,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * What differs between the two inverter blocks that share one device, block entity, panel and
- * peripheral: the CIO Inverter ({@link InverterBlock}, 15 kW, the interconnect's box) and the
+ * peripheral: the CIO Inverter ({@link InverterBlock}, 15 kW, the exchange's box) and the
  * CEE Inverter ({@link CeeStyleInverterBlock}, 20 kW, the synchroscope's case).
  */
 public interface InverterBlockKind {

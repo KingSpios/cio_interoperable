@@ -15,6 +15,7 @@
     "IdenTelephoneNodeMixin",
     "LetsDoLampNodeMixin",
     "MtsAaPowerNodeCrayfishMixin",
+    "RadioBlingNodeMixin",
     "RefurbishedFixtureTapMixin",
     "UrbanFanNodeMixin",
     "UrbanWashingMachineNodeMixin"

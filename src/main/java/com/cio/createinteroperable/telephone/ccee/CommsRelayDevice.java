@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 
 /**
- * The Radio Telephone Interconnect in Electro Energetics' circuit: its supply pins are a
+ * The Radio Telephone Exchange in Electro Energetics' circuit: its supply pins are a
  * constant-power load sized from the last solved voltage, as the Radio Telephone's
  * ({@link CommsRelayBlockEntity#loadWatts}). The tap (2), the data pin (3) and the TX / RX
  * antenna pins (6 / 7) only take cables and are left out of the circuit, like every CIO

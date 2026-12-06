@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 
 /**
  * A CIO block on the air with its own antenna pins: the Radio Telephone (one channel at a time)
- * and the Radio Telephone Interconnect (one channel per call it carries). {@link RadioLinks}
+ * and the Radio Telephone Exchange (one channel per call it carries). {@link RadioLinks}
  * finds its antennas, measures its links and puts it on the air through this.
  */
 public interface RadioStation {

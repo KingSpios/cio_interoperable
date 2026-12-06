@@ -197,6 +197,10 @@ public final class RoomDemand {
                 || Double.isNaN(setpointC)) {
             return Plan.NONE;
         }
+        if (room.isOpen()) {
+            // Open air can't be held anywhere: run nothing (and learn nothing) rather than blow flat out at the sky.
+            return Plan.NONE;
+        }
         double regulated = 0, hearthCapacity = 0, lag = ACTUATOR_LAG_TICKS;
         int venters = 0;
         boolean turbo = false;

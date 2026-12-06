@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.fairylightscee",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.fairylightscee.FairyLightsCeeMixinPlugin",
+  "mixins": [],
+  "client": [
+    "FairyLightsCeeWireRendererMixin",
+    "FairyLightsCeeNodeViewMixin",
+    "FairyLightsCeeNodePickMixin"
+  ],
+  "minVersion": "0.8"
+}

@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -219,10 +220,14 @@ public class AirconVenterBlock extends Block implements IBE<AirconVenterBlockEnt
     /**
      * The back plate only: light from behind the venter (the sky over a ceiling one, the far side of a wall) stays
      * out, and it hides only the neighbour's face pressed against its back.
+     * <p>
+     * Trimmed to the body's own footprint ({@link #shapeOf}): the model is 14 px deep, so a full 16x16 plate claimed
+     * the two 1 px strips the model leaves open, the neighbour behind culled its face there, and you could see
+     * through the world down the slot beside the fins.
      */
     @Override
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return BACK_PLATE[ventOf(state).getOpposite().get3DDataValue()];
+        return Shapes.join(BACK_PLATE[ventOf(state).getOpposite().get3DDataValue()], shapeOf(state), BooleanOp.AND);
     }
 
     @Override

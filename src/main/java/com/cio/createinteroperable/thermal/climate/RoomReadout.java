@@ -13,15 +13,15 @@ import java.util.Locale;
  * A device's view of its room, copied from the server's {@link ClimateRoom} into the device's client sync so goggles
  * can show it. Immutable; {@link #NONE} until the device has a room.
  */
-public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, float naturalC, float temperatureC,
-                          float targetC, float heatingHU, float coolingHU, float loadPerC) {
-    public static final RoomReadout NONE = new RoomReadout(0, 0, false, Float.NaN, Float.NaN, Float.NaN, 0, 0, 0);
+public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, boolean open, float naturalC,
+                          float temperatureC, float targetC, float heatingHU, float coolingHU, float loadPerC) {
+    public static final RoomReadout NONE = new RoomReadout(0, 0, false, false, Float.NaN, Float.NaN, Float.NaN, 0, 0, 0);
 
     public static RoomReadout of(ClimateRoom room) {
         if (room == null || room.isRemoved()) {
             return NONE;
         }
-        return new RoomReadout(room.airBlocks(), room.leakFaces(), room.majorLeak(), (float) room.naturalC(),
+        return new RoomReadout(room.airBlocks(), room.leakFaces(), room.majorLeak(), room.isOpen(), (float) room.naturalC(),
                 (float) room.temperatureC(), (float) room.targetTemperatureC(), (float) room.heatingHU(),
                 (float) room.coolingHU(), (float) room.loadPerC());
     }
@@ -33,7 +33,7 @@ public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, float
     /** Whether this differs enough from {@code other} to be worth a client sync. */
     public boolean differsFrom(RoomReadout other) {
         return airBlocks != other.airBlocks || leakFaces != other.leakFaces || majorLeak != other.majorLeak
-                || far(temperatureC, other.temperatureC, 0.05f) || far(targetC, other.targetC, 0.05f)
+                || open != other.open || far(temperatureC, other.temperatureC, 0.05f) || far(targetC, other.targetC, 0.05f)
                 || far(naturalC, other.naturalC, 0.05f) || far(heatingHU, other.heatingHU, 0.05f)
                 || far(coolingHU, other.coolingHU, 0.05f);
     }
@@ -53,6 +53,7 @@ public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, float
         t.putInt("Air", airBlocks);
         t.putInt("Leaks", leakFaces);
         t.putBoolean("Major", majorLeak);
+        t.putBoolean("Open", open);
         t.putFloat("Natural", naturalC);
         t.putFloat("Temp", temperatureC);
         t.putFloat("Target", targetC);
@@ -67,7 +68,8 @@ public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, float
             return NONE;
         }
         CompoundTag t = tag.getCompound("CioRoom");
-        return new RoomReadout(t.getInt("Air"), t.getInt("Leaks"), t.getBoolean("Major"), t.getFloat("Natural"),
+        return new RoomReadout(t.getInt("Air"), t.getInt("Leaks"), t.getBoolean("Major"), t.getBoolean("Open"),
+                t.getFloat("Natural"),
                 t.getFloat("Temp"), t.getFloat("Target"), t.getFloat("Heat"), t.getFloat("Cool"), t.getFloat("Load"));
     }
 
@@ -80,6 +82,11 @@ public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, float
     public void addGoggleLines(List<Component> tooltip, boolean leaks) {
         if (!known()) {
             ThermalTooltip.line(tooltip, ThermalTooltip.HINT, "climate.tip.measuring");
+            return;
+        }
+        if (open) {
+            // No room to report on: the temperature is the outside's and the holes are the whole sky.
+            ThermalTooltip.problem(tooltip, "climate.tip.open_space");
             return;
         }
         if (!Float.isNaN(temperatureC)) {
@@ -96,12 +103,12 @@ public record RoomReadout(int airBlocks, int leakFaces, boolean majorLeak, float
 
     /** Whether {@link #addLeakLines} would add anything. */
     public boolean hasLeakLines() {
-        return known() && (majorLeak || leakFaces > 0);
+        return known() && !open && (majorLeak || leakFaces > 0);
     }
 
-    /** The room's leak lines: heat pouring / cold spilling out of a major hole, or a draught. */
+    /** The room's leak lines: heat pouring / cold spilling out of a major hole, or a draught. None in open space. */
     public void addLeakLines(List<Component> tooltip) {
-        if (!known()) {
+        if (!known() || open) {
             return;
         }
         if (majorLeak) {

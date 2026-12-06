@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The Radio Telephone Interconnect's visor readout and its two knobs.
+ * The Radio Telephone Exchange's visor readout and its two knobs.
  *
  * <p>The visor ({@code visor_plate}, x 6&ndash;10, y 9&ndash;13 on the front at z 4) is 4 px
  * of an 8x8 texel sheet: 0.5 px per texel. Its lit 6x6 texels inside the frame are six text

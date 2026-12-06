@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Map;
 
 /**
- * The Radio Telephone Interconnect ({@code comms_relay}, the artist's {@code comms_relay.json}),
+ * The Radio Telephone Exchange ({@code comms_relay}, the artist's {@code comms_relay.json}),
  * a wall box. Model coordinates are the south-facing model's (back plate on the wall at z 0,
  * front at z 4), turned with {@link CeeTelephoneBlock#rotateY} by {@link #angleFor}.
  *

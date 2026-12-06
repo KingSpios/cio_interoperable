@@ -9,8 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Client &rarr; server: the Radio Telephone Interconnect's PING button was pressed, to ping the
- * interconnect(s) with station ID {@code target} ({@link CommsRelayBlockEntity#ping}). The answer
+ * Client &rarr; server: the Radio Telephone Exchange's PING button was pressed, to ping the
+ * exchange(s) with station ID {@code target} ({@link CommsRelayBlockEntity#ping}). The answer
  * comes back on the block entity's own sync.
  */
 public record CommsRelayPingPacket(BlockPos pos, int target) implements CustomPacketPayload {

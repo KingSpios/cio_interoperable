@@ -69,7 +69,7 @@ final class MicrophonePeripheral extends CioPeripheral {
     }
 
     @Override
-    void unload() {
+    protected void unload() {
         CallAudio.MIC.unlisten(audioKey, onAudio);
         mic.onSounds(null);
     }

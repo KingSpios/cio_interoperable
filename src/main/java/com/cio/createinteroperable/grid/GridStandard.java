@@ -17,7 +17,9 @@ import com.cio.createinteroperable.CIOConfig;
  *       bulbs; Streetlight, traffic / train signals, Letterino (cut-off 1.5× the centre); the
  *       C:EE addon's computers, monitors, speakers, modems, signal ports, data scribers; a new
  *       CEE Creative Battery.</li>
- *   <li><b>Low voltage (12 / 24 / 30 V)</b>: Microphone, Power Grid's LV Light Bulb.</li>
+ *   <li><b>Low voltage (12 / 24 / 30 V)</b>: Power Grid's LV Light Bulb.</li>
+ *   <li><b>Wide range (low centre to mains centre: 12-120 / 24-240 / 30-300 V)</b>: Microphone,
+ *       with {@link #WIDE_UNDER_TOLERANCE} / {@link #WIDE_OVER_TOLERANCE} either side.</li>
  * </ul>
  *
  * <p>A STARTUP config: read once when the game starts, never synced, so server and
@@ -45,6 +47,17 @@ public enum GridStandard {
 
     /** The narrow phone band (the original 12 V phone rating), as multiples of the centre. */
     public static final double BAND_POWERED = 0.875, BAND_OVERHEAT = 20.0 / 12.0, BAND_LIMIT = 2.0;
+
+    /**
+     * A wide-range device under a standard still runs this far outside its rated window:
+     * down to 0.875x the low centre (21 V at 24/240) and up to 1.1x the mains centre (264 V).
+     * OFF keeps the shipped 10.5-252 V for a 12-240 V rating.
+     */
+    public static final double WIDE_UNDER_TOLERANCE = 0.875, WIDE_OVER_TOLERANCE = 1.10;
+
+    /** Shipped wide-range rating and its working limits (standard OFF). */
+    public static final double SHIPPED_WIDE_MIN = 12.0, SHIPPED_WIDE_MAX = 240.0,
+            SHIPPED_WIDE_POWERED = 10.5, SHIPPED_WIDE_LIMIT = 252.0;
 
     /** A PG bulb rated at or below this counts as a low-voltage bulb. */
     private static final float LOW_VOLTAGE_CEILING = 48f;
@@ -109,6 +122,33 @@ public enum GridStandard {
     public static String lowRangeText() {
         GridStandard s = current();
         return s == OFF ? "12-240" : volts(s.lowCentre());
+    }
+
+    // ---- wide range (low centre to mains centre) ----
+
+    /** Bottom of the rated window: 12 V when OFF, else the low centre (12 / 24 / 30 V). */
+    public double wideMin() {
+        return this == OFF ? SHIPPED_WIDE_MIN : lowCentre();
+    }
+
+    /** Top of the rated window: 240 V when OFF, else the mains centre (120 / 240 / 300 V). */
+    public double wideMax() {
+        return this == OFF ? SHIPPED_WIDE_MAX : mainsCentre();
+    }
+
+    /** Lowest supply it still runs on (under-voltage tolerance). */
+    public double widePowered() {
+        return this == OFF ? SHIPPED_WIDE_POWERED : WIDE_UNDER_TOLERANCE * wideMin();
+    }
+
+    /** Highest supply it still runs on; above this it shuts down (over-voltage tolerance). */
+    public double wideLimit() {
+        return this == OFF ? SHIPPED_WIDE_LIMIT : WIDE_OVER_TOLERANCE * wideMax();
+    }
+
+    /** The rated window as text: "12-240" when OFF, "12-120" / "24-240" / "30-300" under a standard. */
+    public String wideRangeText() {
+        return volts(wideMin()) + "-" + volts(wideMax());
     }
 
     // ---- mains side ----

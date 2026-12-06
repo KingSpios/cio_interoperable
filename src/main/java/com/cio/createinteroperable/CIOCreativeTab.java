@@ -63,7 +63,7 @@ public class CIOCreativeTab {
         CLIMATE("climate"),
         /** Third-party furniture and appliance content (Iden's Decor switches). */
         FURNITURE("furniture"),
-        /** Texel Utopia cosmetic compatibility: the CEE-wired signals. */
+        /** Texel Utopia: CIO lists none itself now (its blocks moved to Texel Utopia in 0.1.472); kept for the manual tab. */
         TEXEL_UTOPIA("texel_utopia"),
         /** Experimental content (Mini Display Link, the 3-phase transformers, the CIO Inverter). */
         EXPERIMENTAL("experimental");
@@ -85,8 +85,6 @@ public class CIOCreativeTab {
     /** Visibility of the Steam Hearth and Aircon parts; pass to {@link #add(Section, Supplier, BooleanSupplier)}. */
     public static final BooleanSupplier CLIMATE_BLOCKS = TemperatureMods::climateBlocksEnabled;
 
-    /** Visibility of the Texel Utopia (Land of Signals) blocks, per {@link TexelUtopiaContent#enabled()}. */
-    public static final BooleanSupplier TEXEL_UTOPIA = TexelUtopiaContent::enabled;
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
     /** Items per section (by ordinal) the last time the tab's contents were built. */
@@ -151,6 +149,7 @@ public class CIOCreativeTab {
     public static void register(IEventBus modEventBus) {
         add(Section.CLIMATE, CIOItems.STEAM_OUTLET);
         add(Section.CLIMATE, CIOItems.COPYCAT_PIPE_CASING);
+        add(Section.CLIMATE, CIOItems.FLOORING_COPYCAT);
         add(Section.CLIMATE, CIOItems.RADIATOR_VALVE_NORTH, CLIMATE_BLOCKS);
         add(Section.CLIMATE, CIOItems.RADIATOR_VALVE_SOUTH, CLIMATE_BLOCKS);
         add(Section.CLIMATE, CIOItems.AIRCON_INTAKE, CLIMATE_BLOCKS);

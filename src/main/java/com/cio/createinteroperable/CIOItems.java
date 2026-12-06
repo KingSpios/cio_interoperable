@@ -49,6 +49,9 @@ public class CIOItems {
     public static final DeferredItem<CopycatPipeCasingItem> COPYCAT_PIPE_CASING = ITEMS.registerItem(
             "copycat_pipe_casing", CopycatPipeCasingItem::new);
 
+    public static final DeferredItem<BlockItem> FLOORING_COPYCAT = ITEMS.registerSimpleBlockItem(
+            "flooring_copycat", CIOBlocks.FLOORING_COPYCAT);
+
     // --- Mini Display Link: a Display Link for Create's click-to-link tool ---
 
     public static final DeferredItem<DisplayLinkBlockItem> MINI_DISPLAY_LINK = ITEMS.registerItem(
@@ -70,6 +73,7 @@ public class CIOItems {
     public static final DeferredItem<com.cio.createinteroperable.thermal.GasBucketItem> COLD_AIR_BUCKET = ITEMS.registerItem(
             "cold_air_bucket", properties -> new com.cio.createinteroperable.thermal.GasBucketItem(CIOFluids.COLD_AIR_STILL.get(),
                     properties.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+
 
     // --- Creative tab icon ---
 

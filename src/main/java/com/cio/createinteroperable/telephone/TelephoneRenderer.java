@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
  * argument). Two plates, both light, so the inks are dark:
  * <ul>
  *   <li><b>info_plate_bottom</b> (x6-10, y7-10, three 1 px rows): the network the phone is on
- *   (the label of the interconnect on its wire, else a local line), its number as
+ *   (the label of the exchange on its wire, else a local line), its number as
  *   {@code (AAA)-NNNNNN}, and its name in colour.</li>
  *   <li><b>info_plate_top</b> (x6-10, y11-13, lit only): "Free" across both rows; on a call the
  *   status ("Incoming call", "Calling", "In call") above the far end, whose number and label

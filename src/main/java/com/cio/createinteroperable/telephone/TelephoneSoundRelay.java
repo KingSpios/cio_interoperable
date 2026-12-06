@@ -896,6 +896,7 @@ public final class TelephoneSoundRelay {
         KEPT.clear();
         PICKED.clear();
         SoundPickups.clearServer();
+        TelephoneListeners.clearFeeds();
         RECENT.clear();
         ONCE_BUCKETS.clear();
         REPORT_BUCKETS.clear();

@@ -2,6 +2,7 @@ package com.cio.createinteroperable.streetlight.cee;
 
 import com.cio.createinteroperable.modules.ElectroEnergeticsModule;
 import com.cio.createinteroperable.streetlight.PoleFed;
+import com.cio.createinteroperable.streetlight.ProjectingLamp;
 import com.cio.createinteroperable.streetlight.Streetlight;
 import com.cio.createinteroperable.streetlight.StreetlightCore;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -22,7 +23,7 @@ import java.util.List;
  * itself runs on the {@link CeeStreetlightDevice}, which reads the switch from
  * here and hands its output back.
  */
-public class CeeStreetlightBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, PoleFed {
+public class CeeStreetlightBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, PoleFed, ProjectingLamp {
     /**
      * Made on first use, without an initialiser: {@code addBehaviours} runs
      * inside the superclass constructor, before field initialisers would.
@@ -53,6 +54,11 @@ public class CeeStreetlightBlockEntity extends SmartBlockEntity implements IHave
 
     void applyOutput(Streetlight.Bulb bulb, double effectiveness, double voltage, double power, boolean poleFed) {
         core().applyOutput(bulb, effectiveness, voltage, power, poleFed);
+    }
+
+    @Override
+    public void requestReproject() {
+        core().requestReproject();
     }
 
     @Override

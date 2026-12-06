@@ -10,13 +10,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Every loaded Radio Telephone Interconnect, and the bridge {@code ComputerModule} installs in
+ * Every loaded Radio Telephone Exchange, and the bridge {@code ComputerModule} installs in
  * {@link TelephoneBridges}:
  * <ul>
- *   <li>a radio phone and a wired phone reach each other when an interconnect hears the radio
+ *   <li>a radio phone and a wired phone reach each other when an exchange hears the radio
  *   phone on its band and its tap wire reaches the wired phone ({@link CommsRelayBlockEntity#canCarry});</li>
- *   <li>two wired phones reach each other over a trunk: one interconnect's tap reaches the
- *   first, another's the second, and the two interconnects hear each other on a shared part
+ *   <li>two wired phones reach each other over a trunk: one exchange's tap reaches the
+ *   first, another's the second, and the two exchanges hear each other on a shared part
  *   of their bands, neither locked to a different ID ({@link CommsRelayBlockEntity#canTrunk}).</li>
  * </ul>
  */
@@ -27,7 +27,7 @@ public final class CommsRelays {
     private static final java.util.concurrent.CopyOnWriteArrayList<CommsRelayBlockEntity> LOADED =
             new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    /** The two interconnects joining a trunk call: {@code near} serves the caller's side, {@code far} the other. */
+    /** The two exchanges joining a trunk call: {@code near} serves the caller's side, {@code far} the other. */
     record Trunk(CommsRelayBlockEntity near, CommsRelayBlockEntity far) {
     }
 
@@ -55,13 +55,13 @@ public final class CommsRelays {
         LOADED.remove(relay);
     }
 
-    /** Every loaded interconnect (server and client copies: callers filter by level). */
+    /** Every loaded exchange (server and client copies: callers filter by level). */
     static List<CommsRelayBlockEntity> loaded() {
         return List.copyOf(LOADED);
     }
 
     /**
-     * The bridge: a radio phone on the air and a phone that isn't through one interconnect, or
+     * The bridge: a radio phone on the air and a phone that isn't through one exchange, or
      * two phones off the air (wired phones, and Radio Telephones on the RTI route) over a trunk.
      */
     public static boolean bridges(TelephoneNode from, TelephoneNode to) {
@@ -77,7 +77,7 @@ public final class CommsRelays {
 
     /**
      * The name of the network {@code phone} is on, for its visor ({@code TelephoneNetworks}): the
-     * label of the interconnect serving its wire (a Radio Telephone on the RTI route: the one it
+     * label of the exchange serving its wire (a Radio Telephone on the RTI route: the one it
      * chose; any other phone: the nearest its wire reaches), "RTI nnnn" for an unlabelled one,
      * null with none.
      */
@@ -108,7 +108,7 @@ public final class CommsRelays {
     }
 
     /**
-     * The interconnect nearest {@code phone} that its tap wire reaches (in its area), or null;
+     * The exchange nearest {@code phone} that its tap wire reaches (in its area), or null;
      * with {@code lock} set, only one bearing that station ID.
      */
     @Nullable
@@ -130,8 +130,8 @@ public final class CommsRelays {
     }
 
     /**
-     * The interconnect that joins {@code radio} to {@code wired}, or null. The one already
-     * carrying this phone's call wins, so a call never hops between interconnects; otherwise
+     * The exchange that joins {@code radio} to {@code wired}, or null. The one already
+     * carrying this phone's call wins, so a call never hops between exchanges; otherwise
      * the lowest position, so both phones always pick the same one.
      */
     @Nullable
@@ -154,7 +154,7 @@ public final class CommsRelays {
         return best;
     }
 
-    /** Whether any interconnect has this phone's call on one of its channels. */
+    /** Whether any exchange has this phone's call on one of its channels. */
     static boolean carried(RadioTelephoneBlockEntity radio) {
         for (CommsRelayBlockEntity relay : LOADED) {
             if (relay.getLevel() == radio.getLevel() && relay.carries(radio)) {
@@ -165,7 +165,7 @@ public final class CommsRelays {
     }
 
     /**
-     * The two interconnects that join wired phones {@code from} and {@code to} over a trunk, or
+     * The two exchanges that join wired phones {@code from} and {@code to} over a trunk, or
      * null. A pair already carrying this call wins; otherwise the lowest positions, so both
      * phones always pick the same pair. Never two phones the wire already joins.
      */
@@ -205,7 +205,7 @@ public final class CommsRelays {
         return best;
     }
 
-    /** Whether any interconnect has this wired phone's call on a trunk channel. */
+    /** Whether any exchange has this wired phone's call on a trunk channel. */
     static boolean trunkCarried(TelephoneNode wired) {
         for (CommsRelayBlockEntity relay : LOADED) {
             if (relay.carriesTrunk(wired)) {
@@ -218,13 +218,13 @@ public final class CommsRelays {
     /** Claims a trunk channel for {@code from}'s call to {@code to}; true when the trunk has none free. */
     private static boolean trunkBusy(TelephoneNode from, TelephoneNode to) {
         if (onAir(from) || onAir(to)) {
-            return false; // the radio phone's own check claims its interconnect channel
+            return false; // the radio phone's own check claims its exchange channel
         }
         Trunk trunk = trunk(from, to);
         return trunk != null && !trunk.near().claimTrunk(trunk.far(), from, to);
     }
 
-    /** Loaded interconnects on {@code level} with station ID {@code id}, other than {@code except}. */
+    /** Loaded exchanges on {@code level} with station ID {@code id}, other than {@code except}. */
     static List<CommsRelayBlockEntity> withId(ServerLevel level, int id, CommsRelayBlockEntity except) {
         List<CommsRelayBlockEntity> out = new ArrayList<>();
         for (CommsRelayBlockEntity relay : LOADED) {
@@ -235,7 +235,7 @@ public final class CommsRelays {
         return out;
     }
 
-    /** Loaded interconnects on {@code level} it could trunk with now, other than {@code relay}. */
+    /** Loaded exchanges on {@code level} it could trunk with now, other than {@code relay}. */
     static boolean anyTrunkPartner(ServerLevel level, CommsRelayBlockEntity relay) {
         for (CommsRelayBlockEntity other : LOADED) {
             if (other != relay && other.getLevel() == level && !other.isRemoved() && relay.canTrunk(level, other)) {

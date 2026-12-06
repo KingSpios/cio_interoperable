@@ -179,11 +179,12 @@ public final class UtilityPoleModel implements IDynamicBakedModel {
     private static final ModelProperty<Assembly> ASSEMBLY = new ModelProperty<>();
 
     /** Everything a pole block's look depends on besides its block state; {@code mounts} as {@link UtilityPoleMounts#bit}. */
-    private record Assembly(UtilityPoleLayout layout, long mounts, int signs, int metalArms, int risers, @Nullable Block wood) {
+    private record Assembly(UtilityPoleLayout layout, long mounts, int signs, int metalArms, int risers, @Nullable Block wood,
+                            @Nullable FenceRailsModel.Sprites rails) {
     }
 
     /** {@code mounts} kept apart from {@code parts}: packed brackets take 36 bits on their own (6 kinds). */
-    private record Key(long parts, long mounts, int risers, int metalArms, @Nullable Block wood) {
+    private record Key(long parts, long mounts, int risers, int metalArms, @Nullable Block wood, @Nullable FenceRailsModel.Sprites rails) {
     }
 
     /** A log's bark and rings; for a casing, its face and whether it's one. */
@@ -210,7 +211,7 @@ public final class UtilityPoleModel implements IDynamicBakedModel {
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
         if (state.getBlock() instanceof UtilityPoleArmBlock) {
             BlockPos pole = pos.relative(state.getValue(UtilityPoleArmBlock.FACING).getOpposite());
-            return modelData.derive().with(ASSEMBLY, new Assembly(UtilityPoleLayout.EMPTY, 0, 0, 0, 0, woodAt(level, pole))).build();
+            return modelData.derive().with(ASSEMBLY, new Assembly(UtilityPoleLayout.EMPTY, 0, 0, 0, 0, woodAt(level, pole), null)).build();
         }
         if (!state.hasProperty(UtilityPoleBlock.SEGMENT)) {
             return modelData;
@@ -220,7 +221,9 @@ public final class UtilityPoleModel implements IDynamicBakedModel {
         int signs = UtilityPoleBlock.signsAt(level, pos).sides();
         int metalArms = UtilityPoleMetalArmBlock.armsAt(level, pos);
         int risers = UtilityPoleRisers.packed(level, pos, layout);
-        return modelData.derive().with(ASSEMBLY, new Assembly(layout, mounts, signs, metalArms, risers, woodAt(level, pos))).build();
+        FenceRailsModel.Sprites rails = state.getValue(UtilityPoleBlock.SEGMENT) == UtilityPoleSegment.BASE
+                ? FenceRailsModel.of(level, pos, state) : null;
+        return modelData.derive().with(ASSEMBLY, new Assembly(layout, mounts, signs, metalArms, risers, woodAt(level, pos), rails)).build();
     }
 
     @Nullable
@@ -238,7 +241,7 @@ public final class UtilityPoleModel implements IDynamicBakedModel {
         if (state != null && state.getBlock() instanceof UtilityPoleArmBlock) {
             Direction facing = state.getValue(UtilityPoleArmBlock.FACING);
             int pins = state.getValue(UtilityPoleArmBlock.PINS);
-            Key key = new Key(cullBits | 1 << 3 | facing.get2DDataValue() << 6 | pins << 8, 0, 0, 0, wood);
+            Key key = new Key(cullBits | 1 << 3 | facing.get2DDataValue() << 6 | pins << 8, 0, 0, 0, wood, null);
             return cache.computeIfAbsent(key, k -> assembleArm(facing, pins, wood, cull, rand));
         }
         if (state == null || !state.hasProperty(UtilityPoleBlock.SEGMENT)) {
@@ -250,17 +253,20 @@ public final class UtilityPoleModel implements IDynamicBakedModel {
         int signs = assembly == null ? 0 : assembly.signs();
         int metalArms = assembly == null ? 0 : assembly.metalArms();
         int risers = assembly == null ? 0 : assembly.risers();
+        // Rails only in the unculled pass: their faces carry no cull direction.
+        FenceRailsModel.Sprites rails = assembly == null || cull != null ? null : assembly.rails();
         UtilityPoleSegment segment = state.getValue(UtilityPoleBlock.SEGMENT);
         Direction facing = state.getValue(UtilityPoleBlock.FACING);
         Key key = new Key(cullBits | (segment.ordinal() + 2) << 3 | facing.get2DDataValue() << 6
                 | layout.poleMounts() << 8 | (long) layout.connectorPins() << 12
                 | (open ? 1L : 0) << 44 | (lever ? 1L : 0) << 45 | (long) signs << 46 | (long) (layout.pinLadder() & 3) << 50,
-                mounts, risers, metalArms, wood);
-        return cache.computeIfAbsent(key, k -> assemble(segment, facing, layout, mounts, signs, metalArms, risers, open, lever, wood, cull, rand));
+                mounts, risers, metalArms, wood, rails);
+        return cache.computeIfAbsent(key, k -> assemble(segment, facing, layout, mounts, signs, metalArms, risers, open, lever, wood, rails, cull, rand));
     }
 
     private List<BakedQuad> assemble(UtilityPoleSegment segment, Direction facing, UtilityPoleLayout layout, long mounts, int signs,
-                                     int metalArms, int risers, boolean open, boolean lever, @Nullable Block wood, @Nullable Direction cull, RandomSource rand) {
+                                     int metalArms, int risers, boolean open, boolean lever, @Nullable Block wood,
+                                     @Nullable FenceRailsModel.Sprites rails, @Nullable Direction cull, RandomSource rand) {
         List<BakedQuad> quads = new ArrayList<>();
         switch (segment) {
             case BASE -> {
@@ -268,6 +274,9 @@ public final class UtilityPoleModel implements IDynamicBakedModel {
                 quads.addAll(quads(lever ? Part.BASE_LEVER_ON : Part.BASE_LEVER_OFF, facing, wood, cull, rand));
                 quads.addAll(open ? openDoor(facing, cull, rand) : quads(Part.BASE_DOOR, facing, wood, cull, rand));
                 quads.addAll(quads(Part.BASE_DOOR_HINGES, facing, wood, cull, rand));
+                if (rails != null) {
+                    quads.addAll(FenceRailsModel.quads(rails));
+                }
             }
             case MID -> {
                 quads.addAll(quads(Part.MID, Direction.SOUTH, wood, cull, rand));

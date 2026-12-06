@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Text on a visor or plate that faces north (-Z) in a block renderer's frame, auto-fitted to
  * a box measured in model pixels: how every CIO phone draws its plates, and the Radio
- * Telephone Interconnect its visor (in a frame turned so the visor faces north).
+ * Telephone Exchange its visor (in a frame turned so the visor faces north).
  *
  * <p>Fitting technique lifted directly from Create's own ValueBox.TextValueBox#renderContents
  * (confirmed by reading its real source): the only place in Create's codebase that scales a

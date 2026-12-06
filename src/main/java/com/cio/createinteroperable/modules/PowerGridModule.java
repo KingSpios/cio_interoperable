@@ -116,8 +116,7 @@ public final class PowerGridModule {
             () -> new CpgEmbeddedConnectorBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(1.5f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion(),
+                    .requiresCorrectToolForDrops(),
                     EmbeddedLayout.SMALL, 1, id -> IDecoratedTerminal.CONNECTOR, () -> PowerGridModule.CPG_EMBEDDED_CONNECTOR_BE.get()));
 
     /** CPG Large Embedded Panel &mdash; the Embedded Connector's big brother: twenty terminals on five walls; its CEE twin is in ElectroEnergeticsModule. */
@@ -125,8 +124,7 @@ public final class PowerGridModule {
             () -> new CpgEmbeddedConnectorBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(1.5f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion(),
+                    .requiresCorrectToolForDrops(),
                     // pins stand 1 px apart: click boxes reach half a pixel, so neighbours don't overlap
                     EmbeddedLayout.LARGE, 0.5, EmbeddedLayout.LARGE::label, () -> PowerGridModule.CPG_LARGE_EMBEDDED_PANEL_BE.get()));
 

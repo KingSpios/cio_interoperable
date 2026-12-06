@@ -85,6 +85,14 @@ public final class CIOModules {
             ComputerModule.register(modEventBus);
             markEnabled("ComputerModule");
         }
+        if (isEnabled(FairyLightsCeeModule.REQUIRES)) {
+            FairyLightsCeeModule.register(modEventBus);
+            markEnabled("FairyLightsCeeModule");
+        }
+        if (isEnabled(FairyLightsPgModule.REQUIRES)) {
+            FairyLightsPgModule.register(modEventBus);
+            markEnabled("FairyLightsPgModule");
+        }
         // See ColdSweatIntegration's own doc for why this is a runtime-gated
         // call rather than @EventBusSubscriber: that annotation would let
         // NeoForge's classpath scanner load the class (and touch Cold-Sweat-only

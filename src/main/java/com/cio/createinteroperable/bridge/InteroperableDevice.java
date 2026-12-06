@@ -1,6 +1,7 @@
 package com.cio.createinteroperable.bridge;
 
 import com.george_vi.electroenergetics.foundation.device.SimpleElectricalDevice;
+import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.BridgeCollector;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
@@ -131,6 +132,23 @@ public class InteroperableDevice extends SimpleElectricalDevice {
      */
     private volatile boolean transferEnabled = true;
 
+    /**
+     * Driven mode, used only by the Grid Coupler ({@link InteroperableDoubleCouplerBlockEntity}): the block
+     * entity hands this device the exact source it presents (see {@link GridCouplerLink}) instead of the
+     * role-based choice in {@link #preTick}, and this device records the port's per-micro-tick voltage and
+     * current for it. Every other user (Mini Grid Coupler, the interim and assembled blocks) never calls
+     * {@link #drive}, so its behaviour is unchanged.
+     */
+    private volatile boolean driven = false;
+    private volatile double drivenEmf = 0;
+    private volatile double drivenResistance = SENSE_RESISTANCE;
+    /** EMF and resistance the solve in flight was built with (set in preTick). */
+    private double solveEmf = 0;
+    private double solveResistance = SENSE_RESISTANCE;
+    /** Port samples of the last finished solve: + pin minus - pin, and current out of the + pin into CEE. */
+    private double[] samplesV = new double[0];
+    private double[] samplesI = new double[0];
+
     public InteroperableDevice(Level level, BlockPos pos, DevicesSavedData deviceSD, SimulatedDeviceType<?> type) {
         super(level, pos, deviceSD, type);
     }
@@ -160,6 +178,26 @@ public class InteroperableDevice extends SimpleElectricalDevice {
     /** Reflected-impedance resistance for the CEE-is-source role — see {@link #sourceResistance}. */
     public void setSourceResistance(float sourceResistance) {
         this.sourceResistance = sourceResistance;
+    }
+
+    /**
+     * Driven mode (Grid Coupler only): the source this device presents on its next solve, between pin 0
+     * (-) and pin 1 (+). Called from the block entity's tick on the main thread.
+     */
+    public void drive(double emf, double resistance) {
+        this.drivenEmf = emf;
+        this.drivenResistance = resistance;
+        this.driven = true;
+    }
+
+    /** Driven mode: per-micro-tick port voltage (+ pin minus - pin) of the last finished solve. */
+    public double[] getSamplesV() {
+        return samplesV;
+    }
+
+    /** Driven mode: per-micro-tick current from the coupler into CEE, (E - V) / R from the source this device set. */
+    public double[] getSamplesI() {
+        return samplesI;
     }
 
     /** Called from {@link InteroperableSmallBlockEntity} before PG's next solve, on the main thread. */
@@ -193,10 +231,23 @@ public class InteroperableDevice extends SimpleElectricalDevice {
         //    BlockEntity THIS session — see #linked): also fully passive,
         //    regardless of pgIsSource/transferEnabled's leftover values from
         //    before a save/reload.
-        double emf = (linked && transferEnabled && pgIsSource) ? powerGridVoltage : 0.0;
-        float resistance = (!linked || !transferEnabled) ? SENSE_RESISTANCE
-                : pgIsSource ? DELIVERY_RESISTANCE
-                : sourceResistance;
+        double emf;
+        double resistance;
+        if (driven) {
+            // Grid Coupler: exactly the source its block entity chose (GridCouplerLink). Until the block
+            // entity has linked this session, stay passive like every other role.
+            emf = linked ? drivenEmf : 0.0;
+            resistance = linked ? drivenResistance : SENSE_RESISTANCE;
+        } else {
+            emf = (linked && transferEnabled && pgIsSource) ? powerGridVoltage : 0.0;
+            resistance = (!linked || !transferEnabled) ? SENSE_RESISTANCE
+                    : pgIsSource ? DELIVERY_RESISTANCE
+                    : sourceResistance;
+        }
+        solveEmf = emf;
+        solveResistance = resistance;
+        // The builder keeps the same physical meaning on CEE 1.1.x and 1.2 dev (1.2 negates the value to
+        // undo its own stamp flip): pin 1 is +, pin 0 is -, so V(1) - V(0) = emf with nothing connected.
         bridges.builder(pos)
                 .voltageSourceWithResistance(0, 1, resistance, emf);
     }
@@ -206,6 +257,21 @@ public class InteroperableDevice extends SimpleElectricalDevice {
         super.postTick(results);
         lastVoltage = results.getVoltageAt(pos, 0, 1);
         lastCurrent = Math.abs(results.getCurrentThrough(pos, 0, 1));
+        if (driven) {
+            double[] v0 = results.getVoltages(new InWorldNode(0, pos));
+            double[] v1 = results.getVoltages(new InWorldNode(1, pos));
+            int n = Math.min(v0.length, v1.length);
+            double[] v = new double[n];
+            double[] i = new double[n];
+            for (int k = 0; k < n; k++) {
+                v[k] = v1[k] - v0[k];
+                // Our own source's current, from the EMF and resistance we set: no dependence on how a
+                // CEE version reports currents through sources.
+                i[k] = (solveEmf - v[k]) / solveResistance;
+            }
+            samplesV = v;
+            samplesI = i;
+        }
     }
 
     @Override

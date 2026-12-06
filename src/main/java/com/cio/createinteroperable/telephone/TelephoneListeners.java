@@ -6,7 +6,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 
@@ -17,6 +20,10 @@ import java.util.function.BiConsumer;
  * read on the server thread by the sound relay ({@link TelephoneSoundRelay}) and the
  * voice relay's call snapshot. Neither knows what a listener is: just where the sound
  * comes from, where it comes out, and how loud.
+ *
+ * <p>Two publishers: radio reception ({@link #publish}, all at once) and sources wired straight
+ * to speakers ({@link #feed}, one source at a time: the Microphone). {@link #listeners} and
+ * {@link #speakers} are both together.</p>
  */
 public final class TelephoneListeners {
 
@@ -37,6 +44,13 @@ public final class TelephoneListeners {
 
     private static volatile List<Listener> listeners = List.of();
     private static volatile List<Speaker> speakers = List.of();
+    private record Source(ResourceKey<Level> dimension, BlockPos from) {
+    }
+
+    /** Server thread: what each wired source feeds, and the same as the lists the readers see. */
+    private static final Map<Source, List<BlockPos>> WIRED = new LinkedHashMap<>();
+    private static volatile List<Listener> wiredListeners = List.of();
+    private static volatile List<Speaker> wiredSpeakers = List.of();
     /** Told when a listener is silenced (the radio receivers drop it from their own state). */
     private static final List<BiConsumer<ServerLevel, BlockPos>> SILENCERS = new CopyOnWriteArrayList<>();
 
@@ -57,6 +71,8 @@ public final class TelephoneListeners {
         ResourceKey<Level> dimension = level.dimension();
         listeners = listeners.stream().filter(l -> l.dimension() != dimension || !l.to().equals(pos)).toList();
         speakers = speakers.stream().filter(s -> s.dimension() != dimension || !s.pos().equals(pos)).toList();
+        wiredListeners = wiredListeners.stream().filter(l -> l.dimension() != dimension || !l.to().equals(pos)).toList();
+        wiredSpeakers = wiredSpeakers.stream().filter(s -> s.dimension() != dimension || !s.pos().equals(pos)).toList();
         TelephoneSoundRelay.stopAt(level, pos);
         CallAudio.PLAYED.drop(CallAudio.key(dimension, pos));
         SILENCERS.forEach(silencer -> silencer.accept(level, pos));
@@ -64,7 +80,7 @@ public final class TelephoneListeners {
 
     /** Whether something plays audio at {@code pos} right now (a radio receiver that is on and powered). */
     public static boolean isSpeaker(ResourceKey<Level> dimension, BlockPos pos) {
-        for (Speaker speaker : speakers) {
+        for (Speaker speaker : speakers()) {
             if (speaker.dimension() == dimension && speaker.pos().equals(pos)) {
                 return true;
             }
@@ -78,10 +94,51 @@ public final class TelephoneListeners {
     }
 
     public static List<Listener> listeners() {
-        return listeners;
+        return join(listeners, wiredListeners);
     }
 
     public static List<Speaker> speakers() {
-        return speakers;
+        return join(speakers, wiredSpeakers);
+    }
+
+    /**
+     * What is heard around {@code from} comes out of each of {@code to}, until the next call for
+     * {@code from}; an empty list stops it (the relays drop it within a few ticks). Call it again
+     * now and then while it lasts, so a speaker that was {@link #silence}d comes back. Server thread.
+     */
+    public static void feed(ServerLevel level, BlockPos from, List<BlockPos> to) {
+        Source source = new Source(level.dimension(), from.immutable());
+        if (to.isEmpty()) {
+            if (WIRED.remove(source) == null) {
+                return;
+            }
+        } else {
+            WIRED.put(source, List.copyOf(to));
+        }
+        List<Listener> nowListeners = new ArrayList<>();
+        List<Speaker> nowSpeakers = new ArrayList<>();
+        WIRED.forEach((key, fed) -> {
+            for (BlockPos speaker : fed) {
+                nowListeners.add(new Listener(key.dimension(), key.from(), speaker, 1f, PhoneLineFilter.FULL));
+                nowSpeakers.add(new Speaker(key.dimension(), speaker, false));
+            }
+        });
+        wiredListeners = List.copyOf(nowListeners);
+        wiredSpeakers = List.copyOf(nowSpeakers);
+    }
+
+    static void clearFeeds() {
+        WIRED.clear();
+        wiredListeners = List.of();
+        wiredSpeakers = List.of();
+    }
+
+    private static <T> List<T> join(List<T> first, List<T> second) {
+        if (second.isEmpty()) {
+            return first;
+        }
+        List<T> out = new ArrayList<>(first);
+        out.addAll(second);
+        return out;
     }
 }

@@ -1,329 +1,81 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "createinteroperable:cee_deb_rectifier_tier1",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_deb_rectifier",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_deb_rectifier_tier3",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_deb_rectifier_tier4",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_telephone",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:radio_telephone",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:comms_relay",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_redstone_switch",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:double_connector",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:triple_connector",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cpg_double_connector",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_mini_connector",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:double_switch",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:mini_grid_coupler",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:deb_rectifier_tier1",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:deb_rectifier",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:deb_rectifier_tier3",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:deb_rectifier_tier4",
-      "required": false
-    },
-    {
-      "id": "powergrid:energy_meter",
-      "required": false
-    },
-    {
-      "id": "powergrid:power_resistor",
-      "required": false
-    },
-    {
-      "id": "powergrid:circuit_board",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:current_transformer",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:white_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:orange_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:magenta_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:light_blue_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:yellow_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:lime_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:pink_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:gray_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:light_gray_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:cyan_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:purple_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:blue_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:brown_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:green_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:red_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:black_electrical_panel",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:voltmeter",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:ammeter",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:energy_meter",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:tri_polar_energy_meter",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:frequency_meter",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:synchroscope",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:redstone_relay",
-      "required": false
-    },
-    {
-      "id": "electroenergetics:relay",
-      "required": false
-    },
-    {
-      "id": "computercraft_cee_addon:cee_computer_module",
-      "required": false
-    },
-    {
-      "id": "computercraft_cee_addon:cee_memory_module",
-      "required": false
-    },
-    {
-      "id": "computercraft_cee_addon:cee_power_module",
-      "required": false
-    },
-    {
-      "id": "computercraft_cee_addon:cee_data_scriber",
-      "required": false
-    },
-    {
-      "id": "create:nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:white_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:magenta_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:light_blue_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:yellow_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:lime_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:pink_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:gray_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:light_gray_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:cyan_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:purple_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:blue_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:brown_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:green_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:red_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:black_nixie_tube",
-      "required": false
-    },
-    {
-      "id": "create:redstone_link",
-      "required": false
-    },
-    {
-      "id": "create:display_link",
-      "required": false
-    },
-    {
-      "id": "createrailwaysnavigator:advanced_display_panel",
-      "required": false
-    },
-    {
-      "id": "createrailwaysnavigator:advanced_display_half_panel",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_inverter",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_style_inverter",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_rectifier",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_coupling_rectifier",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_style_tri_phase_transformer",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_traffic_signal",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_flaresley_signal",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_searchsley_signal",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_topsley_signal",
-      "required": false
-    },
-    {
-      "id": "createinteroperable:cee_crossingsley_signal",
-      "required": false
-    }
+    {"id": "createinteroperable:cee_deb_rectifier_tier1", "required": false},
+    {"id": "createinteroperable:cee_deb_rectifier", "required": false},
+    {"id": "createinteroperable:cee_deb_rectifier_tier3", "required": false},
+    {"id": "createinteroperable:cee_deb_rectifier_tier4", "required": false},
+    {"id": "createinteroperable:cee_telephone", "required": false},
+    {"id": "createinteroperable:radio_telephone", "required": false},
+    {"id": "createinteroperable:comms_relay", "required": false},
+    {"id": "createinteroperable:cee_redstone_switch", "required": false},
+    {"id": "electroenergetics:double_connector", "required": false},
+    {"id": "electroenergetics:triple_connector", "required": false},
+    {"id": "createinteroperable:cpg_double_connector", "required": false},
+    {"id": "createinteroperable:cee_mini_connector", "required": false},
+    {"id": "electroenergetics:double_switch", "required": false},
+    {"id": "createinteroperable:mini_grid_coupler", "required": false},
+    {"id": "createinteroperable:deb_rectifier_tier1", "required": false},
+    {"id": "createinteroperable:deb_rectifier", "required": false},
+    {"id": "createinteroperable:deb_rectifier_tier3", "required": false},
+    {"id": "createinteroperable:deb_rectifier_tier4", "required": false},
+    {"id": "powergrid:energy_meter", "required": false},
+    {"id": "powergrid:power_resistor", "required": false},
+    {"id": "powergrid:circuit_board", "required": false},
+    {"id": "electroenergetics:current_transformer", "required": false},
+    {"id": "electroenergetics:electrical_panel", "required": false},
+    {"id": "electroenergetics:white_electrical_panel", "required": false},
+    {"id": "electroenergetics:orange_electrical_panel", "required": false},
+    {"id": "electroenergetics:magenta_electrical_panel", "required": false},
+    {"id": "electroenergetics:light_blue_electrical_panel", "required": false},
+    {"id": "electroenergetics:yellow_electrical_panel", "required": false},
+    {"id": "electroenergetics:lime_electrical_panel", "required": false},
+    {"id": "electroenergetics:pink_electrical_panel", "required": false},
+    {"id": "electroenergetics:gray_electrical_panel", "required": false},
+    {"id": "electroenergetics:light_gray_electrical_panel", "required": false},
+    {"id": "electroenergetics:cyan_electrical_panel", "required": false},
+    {"id": "electroenergetics:purple_electrical_panel", "required": false},
+    {"id": "electroenergetics:blue_electrical_panel", "required": false},
+    {"id": "electroenergetics:brown_electrical_panel", "required": false},
+    {"id": "electroenergetics:green_electrical_panel", "required": false},
+    {"id": "electroenergetics:red_electrical_panel", "required": false},
+    {"id": "electroenergetics:black_electrical_panel", "required": false},
+    {"id": "electroenergetics:voltmeter", "required": false},
+    {"id": "electroenergetics:ammeter", "required": false},
+    {"id": "electroenergetics:energy_meter", "required": false},
+    {"id": "electroenergetics:tri_polar_energy_meter", "required": false},
+    {"id": "electroenergetics:frequency_meter", "required": false},
+    {"id": "electroenergetics:synchroscope", "required": false},
+    {"id": "electroenergetics:redstone_relay", "required": false},
+    {"id": "electroenergetics:relay", "required": false},
+    {"id": "computercraft_cee_addon:cee_computer_module", "required": false},
+    {"id": "computercraft_cee_addon:cee_memory_module", "required": false},
+    {"id": "computercraft_cee_addon:cee_power_module", "required": false},
+    {"id": "computercraft_cee_addon:cee_data_scriber", "required": false},
+    {"id": "create:nixie_tube", "required": false},
+    {"id": "create:white_nixie_tube", "required": false},
+    {"id": "create:magenta_nixie_tube", "required": false},
+    {"id": "create:light_blue_nixie_tube", "required": false},
+    {"id": "create:yellow_nixie_tube", "required": false},
+    {"id": "create:lime_nixie_tube", "required": false},
+    {"id": "create:pink_nixie_tube", "required": false},
+    {"id": "create:gray_nixie_tube", "required": false},
+    {"id": "create:light_gray_nixie_tube", "required": false},
+    {"id": "create:cyan_nixie_tube", "required": false},
+    {"id": "create:purple_nixie_tube", "required": false},
+    {"id": "create:blue_nixie_tube", "required": false},
+    {"id": "create:brown_nixie_tube", "required": false},
+    {"id": "create:green_nixie_tube", "required": false},
+    {"id": "create:red_nixie_tube", "required": false},
+    {"id": "create:black_nixie_tube", "required": false},
+    {"id": "create:redstone_link", "required": false},
+    {"id": "create:display_link", "required": false},
+    {"id": "createrailwaysnavigator:advanced_display_panel", "required": false},
+    {"id": "createrailwaysnavigator:advanced_display_half_panel", "required": false},
+    {"id": "createinteroperable:cee_inverter", "required": false},
+    {"id": "createinteroperable:cee_style_inverter", "required": false},
+    {"id": "createinteroperable:cee_rectifier", "required": false},
+    {"id": "createinteroperable:cee_coupling_rectifier", "required": false},
+    {"id": "createinteroperable:cee_style_tri_phase_transformer", "required": false}
   ]
 }

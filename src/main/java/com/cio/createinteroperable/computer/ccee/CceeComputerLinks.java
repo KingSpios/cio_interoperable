@@ -11,8 +11,6 @@ import com.cio.createinteroperable.microphone.ccee.MicrophoneDevice;
 import com.cio.createinteroperable.powerkit.PowerKitComputerAccess;
 import com.cio.createinteroperable.powerkit.PowerKitSignalNub;
 import com.cio.createinteroperable.telephone.CioTelephone;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignal;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalBlockEntity;
 import com.cio.createinteroperable.thermal.AirconMotorBottomInfo;
 import com.cio.createinteroperable.telephone.ccee.CommsRelayBlockEntity;
 import com.cio.createinteroperable.telephone.ccee.CommsRelayDevice;
@@ -26,16 +24,46 @@ import org.jetbrains.annotations.Nullable;
  * makes each block's {@link CceeLink} (installed by {@code ComputerModule}), and
  * answers the addon's {@code CEEPeripheralSource} questions for the mixins in
  * {@code mixin.ccee}, which add that interface to the Telephones, Power Kits and the DC to AC Inverter (the Radio
- * Telephone, the Radio Telephone Interconnect and the Microphone implement it themselves).
+ * Telephone, the Radio Telephone Exchange and the Microphone implement it themselves).
  */
 public final class CceeComputerLinks {
 
     private CceeComputerLinks() {
     }
 
+    /** Links offered by other mods (Texel Utopia's signals), asked after CIO's own blocks. */
+    private static final java.util.List<java.util.function.Function<SmartBlockEntity, ComputerLink>> EXTRA =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * Lets another mod give its blocks a computer link (usually {@code new CceeLink(be, peripheral, dataNode)}).
+     * The factory returns null for blocks it has nothing for. Call it only when the ComputerCraft CEE Addon is
+     * installed, at common setup. The block entity must also carry a {@code ComputerLinkBehaviour} and, to be
+     * reached through a Peripheral Cable, implement the addon's {@code CEEPeripheralSource} answered by
+     * {@link #peripheral}, {@link #isLive} and {@link #sourceName}.
+     */
+    public static void register(java.util.function.Function<SmartBlockEntity, ComputerLink> factory) {
+        EXTRA.add(factory);
+    }
+
     /** The link for {@code be}, or null when it isn't a block computers reach. */
     @Nullable
     public static ComputerLink create(SmartBlockEntity be) {
+        ComputerLink own = createOwn(be);
+        if (own != null) {
+            return own;
+        }
+        for (java.util.function.Function<SmartBlockEntity, ComputerLink> factory : EXTRA) {
+            ComputerLink link = factory.apply(be);
+            if (link != null) {
+                return link;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static ComputerLink createOwn(SmartBlockEntity be) {
         if (be instanceof CioTelephone phone) {
             return new CceeLink(be, new TelephonePeripheral(be, phone), TelephonePeripheral.TAP_NODE);
         }
@@ -53,12 +81,6 @@ public final class CceeComputerLinks {
         }
         if (be instanceof com.cio.createinteroperable.thermal.ThermostatBlockEntity thermostat) {
             return new CceeLink(be, new ThermostatPeripheral(be, thermostat), ThermostatPeripheral.DATA_NODE);
-        }
-        if (be instanceof com.cio.createinteroperable.trafficsignal.cee.TrainSignalBlockEntity train) {
-            return new CceeLink(be, new TrainSignalPeripheral(be, train), TrafficSignal.DATA);
-        }
-        if (be instanceof TrafficSignalBlockEntity signal) {
-            return new CceeLink(be, new TrafficSignalPeripheral(be, signal), TrafficSignal.DATA);
         }
         if (be instanceof PowerKitComputerAccess kit) {
             return new CceeLink(be, new PowerKitPeripheral(be, kit), kit.hasSignalNub() ? PowerKitSignalNub.NODE_ID : -1);

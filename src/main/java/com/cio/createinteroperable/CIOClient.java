@@ -79,7 +79,7 @@ public class CIOClient {
         // variant, or neither), so its renderer must too. The venter has no
         // renderer of its own yet.
         AirconMotorTopRenderer.init();
-        // The fence-post brackets' PartialModels, before Flywheel bakes (phones, Power Kits, interconnect).
+        // The fence-post brackets' PartialModels, before Flywheel bakes (phones, Power Kits, exchange).
         FenceMountRenderer.init();
         com.cio.createinteroperable.thermal.ThermostatRenderer.init();
         event.registerBlockEntityRenderer(CIOBlockEntities.AIRCON_MOTOR_TOP.get(), AirconMotorTopRenderer::new);
@@ -157,12 +157,15 @@ public class CIOClient {
     @SubscribeEvent
     static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CopycatEncasedPipeModel.wrap(event.getModels());
+        com.cio.createinteroperable.copycat.client.FlooringCopycatModel.wrap(event.getModels());
         com.cio.createinteroperable.thermal.HeatGlowModel.wrap(event.getModels());
+        com.cio.createinteroperable.cooking.client.StoveCooktopModel.wrap(event.getModels());
     }
 
     @SubscribeEvent
     static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register(CopycatEncasedPipeModel::color, CIOBlocks.COPYCAT_ENCASED_PIPE.get(), CIOBlocks.EMBEDDED_FLUID_VALVE.get());
+        event.register(com.cio.createinteroperable.copycat.client.FlooringCopycatModel::color, CIOBlocks.FLOORING_COPYCAT.get());
     }
 
     @SubscribeEvent

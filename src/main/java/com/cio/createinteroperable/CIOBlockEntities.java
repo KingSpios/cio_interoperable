@@ -79,11 +79,18 @@ public class CIOBlockEntities {
                     (pos, state) -> new MiniDisplayLinkBlockEntity(CIOBlockEntities.MINI_DISPLAY_LINK.get(), pos, state),
                     CIOBlocks.MINI_DISPLAY_LINK.get()).build(null));
 
+
     // Create's pipe block entity plus the casing's copied block — see CopycatEncasedPipeBlock.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopycatEncasedPipeBlockEntity>> COPYCAT_ENCASED_PIPE =
             BLOCK_ENTITIES.register("copycat_encased_pipe", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new CopycatEncasedPipeBlockEntity(CIOBlockEntities.COPYCAT_ENCASED_PIPE.get(), pos, state),
                     CIOBlocks.COPYCAT_ENCASED_PIPE.get()).build(null));
+
+    // The Flooring Copycat's two copied blocks - see FlooringCopycatBlock.
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.cio.createinteroperable.copycat.FlooringCopycatBlockEntity>> FLOORING_COPYCAT =
+            BLOCK_ENTITIES.register("flooring_copycat", () -> BlockEntityType.Builder.<com.cio.createinteroperable.copycat.FlooringCopycatBlockEntity>of(
+                    (pos, state) -> new com.cio.createinteroperable.copycat.FlooringCopycatBlockEntity(CIOBlockEntities.FLOORING_COPYCAT.get(), pos, state),
+                    CIOBlocks.FLOORING_COPYCAT.get()).build(null));
 
     // Create's Fluid Valve block entity plus the casing's pipe kind and copied block - see EmbeddedFluidValveBlock.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmbeddedFluidValveBlockEntity>> EMBEDDED_FLUID_VALVE =

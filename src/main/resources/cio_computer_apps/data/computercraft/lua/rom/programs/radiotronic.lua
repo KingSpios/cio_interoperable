@@ -7,7 +7,7 @@
 -- links with ping / pong and a beacon between two computers running it.
 -- With a CIO Telephone cabled to it, its Phones tab carries telephone calls
 -- over the air (TeleLink, the protocol Telecontrol speaks too), and shows the
--- Radio Telephone Interconnects cabled here (CIO 0.1.188+): their band, switch
+-- Radio Telephone Exchanges cabled here (CIO 0.1.188+): their band, switch
 -- and the calls they carry between radio phones and wired ones.
 --
 -- Settings live in /radiotronic/settings.lua.
@@ -943,7 +943,7 @@ local function discoverPhones()
     table.sort(list, function(a, b) return a.name < b.name end)
     S.phones = list
     TL.phones = list
-    -- Radio Telephone Interconnects (cio_comms_relay), on their data cable.
+    -- Radio Telephone Exchanges (cio_comms_relay), on their data cable.
     local ics, oldIc = {}, {}
     for _, ic in ipairs(S.ics) do oldIc[ic.name] = ic end
     for _, n in ipairs(peripheral.getNames()) do
@@ -963,7 +963,7 @@ local function probePhones()
         ph.label = call(ph.h, "getLabel") or ph.label
         ph.state = call(ph.h, "getState") or ph.state
     end
-    -- One getStatus per interconnect: everything in one tick.
+    -- One getStatus per exchange: everything in one tick.
     for _, ic in ipairs(S.ics) do
         local st = call(ic.h, "getStatus")
         if type(st) == "table" then ic.st = st end
@@ -1909,10 +1909,10 @@ local function drawPhones()
         end
     end
     if #S.ics > 0 then
-        -- Interconnects: one line each (click to switch on / off), then their calls.
+        -- Exchanges: one line each (click to switch on / off), then their calls.
         -- Right under the radio calls actually listed (at least the "none" row).
         local y = top + 11 + math.max(1, math.min(3, #calls))
-        put(2, y, fit("Interconnects (click: on/off)", W - 2), C.cyan, C.ink)
+        put(2, y, fit("Exchanges (click: on/off)", W - 2), C.cyan, C.ink)
         y = y + 1
         for _, ic in ipairs(S.ics) do
             if y >= H then break end
@@ -1975,8 +1975,8 @@ Modem and both antennas need 110V or more, the right way round, and drop out und
 == Phones
 With a CIO Telephone (Create: Interoperable) cabled to this computer by a Peripheral Cable on its tap nub, turn Phone Line on. Dialling a number no wired phone has then goes out over the air to the station that has it (stations list their numbers every 15 seconds), which rings its phone; voice travels both ways (needs Simple Voice Chat on the server). Telecontrol speaks the same protocol, TeleLink, so Radiotronic and Telecontrol stations call each other.
 
-== Interconnects
-A Radio Telephone Interconnect (Create: Interoperable) joins CIO Radio Telephones to the wired phones on its tap: a radio phone dials a wired number, or a wired phone a radio number, and the interconnect carries the call on its own channel of its band. Cable its data connector (middle, on top) to this computer and the Phones page lists it with its band, switch and calls; click its line to switch it on or off. Telecontrol's Relays page sets everything else. From Lua: peripheral.find("cio_comms_relay"), then getStatus(), setBand(low, high), setLevel(n), setAreaCode(n), setEnabled(b), getCalls(), hangUp(channel); events comms_relay_call and comms_relay_end. In game: help interconnect.
+== Exchanges
+A Radio Telephone Exchange (Create: Interoperable) joins CIO Radio Telephones to the wired phones on its tap: a radio phone dials a wired number, or a wired phone a radio number, and the exchange carries the call on its own channel of its band. Cable its data connector (middle, on top) to this computer and the Phones page lists it with its band, switch and calls; click its line to switch it on or off. Telecontrol's Relays page sets everything else. From Lua: peripheral.find("cio_comms_relay"), then getStatus(), setBand(low, high), setLevel(n), setAreaCode(n), setEnabled(b), getCalls(), hangUp(channel); events comms_relay_call and comms_relay_end. In game: help exchange.
 
 A broadcast (a CIO Microphone through Microcast, or any C:EE typed audio) shows in the Console as one line per station; Radiotronic doesn't play it. To hear one, run Microcast's Listen mode, or cable Electric Speakers to the Signal out of an RX modem that has no computer on it: the addon plays typed audio by itself. CIO radio receivers on the channel play the voice too.
 

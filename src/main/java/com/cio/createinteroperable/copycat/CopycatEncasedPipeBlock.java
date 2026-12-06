@@ -64,6 +64,21 @@ public class CopycatEncasedPipeBlock extends EncasedPipeBlock {
         super(properties, () -> CopycatPipeBlocks.copycatBase().getBlock());
     }
 
+    /**
+     * Registered {@code noOcclusion} (neighbours always draw their faces, no x-ray), which on its own lets light
+     * through (light block 1). A copycat stops light like the full block it is, whatever it copies. The pipe inside
+     * stays lit: its faces are axis-aligned and the collision shape is whole, so each takes the light beside it.
+     */
+    @Override
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return 15;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {

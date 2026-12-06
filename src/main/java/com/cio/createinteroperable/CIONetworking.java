@@ -25,6 +25,9 @@ public class CIONetworking {
         // Handlers run on the main thread (PayloadRegistrar's default), so they
         // touch the world directly; no enqueueWork needed.
         PayloadRegistrar registrar = event.registrar(CreateInteroperable.ID);
+        registrar.playToClient(com.cio.createinteroperable.fairylights.FairyLightsReadoutPacket.TYPE, com.cio.createinteroperable.fairylights.FairyLightsReadoutPacket.STREAM_CODEC, com.cio.createinteroperable.fairylights.FairyLightsReadoutPacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.fairylights.FairyLightsNodesPacket.TYPE, com.cio.createinteroperable.fairylights.FairyLightsNodesPacket.STREAM_CODEC, com.cio.createinteroperable.fairylights.FairyLightsNodesPacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.fairylights.FairyLightsPowerPacket.TYPE, com.cio.createinteroperable.fairylights.FairyLightsPowerPacket.STREAM_CODEC, com.cio.createinteroperable.fairylights.FairyLightsPowerPacket::handle);
         registrar.playToClient(com.cio.createinteroperable.pole.PoleFedPacket.TYPE, com.cio.createinteroperable.pole.PoleFedPacket.STREAM_CODEC, com.cio.createinteroperable.pole.PoleFedPacket::handle);
         registrar.playToServer(com.cio.createinteroperable.generation.GeneratorBalanceSetPacket.TYPE, com.cio.createinteroperable.generation.GeneratorBalanceSetPacket.STREAM_CODEC, com.cio.createinteroperable.generation.GeneratorBalanceSetPacket::handle);
         registrar.playToClient(com.cio.createinteroperable.generation.GeneratorBalanceSyncPacket.TYPE, com.cio.createinteroperable.generation.GeneratorBalanceSyncPacket.STREAM_CODEC, com.cio.createinteroperable.generation.GeneratorBalanceSyncPacket::handle);
@@ -59,6 +62,9 @@ public class CIONetworking {
         registrar.playToServer(StreetSignPacket.TYPE, StreetSignPacket.STREAM_CODEC, StreetSignPacket::handle);
         // Sounds heard down a telephone line: client-only sounds near a phone (C2S), played at the far phone (S2C).
         registrar.playToServer(TelephoneSoundReportPacket.TYPE, TelephoneSoundReportPacket.STREAM_CODEC, TelephoneSoundReportPacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.towntopia.ThirstGaugePacket.TYPE, com.cio.createinteroperable.towntopia.ThirstGaugePacket.STREAM_CODEC, com.cio.createinteroperable.towntopia.ThirstGaugePacket::handle);
+        registrar.playToClient(com.cio.createinteroperable.towntopia.VillageLooksPacket.TYPE, com.cio.createinteroperable.towntopia.VillageLooksPacket.STREAM_CODEC, com.cio.createinteroperable.towntopia.VillageLooksPacket::handle);
+        registrar.playToServer(com.cio.createinteroperable.towntopia.SetVillageLookPacket.TYPE, com.cio.createinteroperable.towntopia.SetVillageLookPacket.STREAM_CODEC, com.cio.createinteroperable.towntopia.SetVillageLookPacket::handle);
         registrar.playToClient(TelephoneSoundPacket.TYPE, TelephoneSoundPacket.STREAM_CODEC, TelephoneSoundPacket::handle);
         // The flip switch in an Urban Decor oven / microwave / stove GUI.
         // Native appliance grid linking (S2C link-arm state; a no-op with Refurbished Furniture installed).

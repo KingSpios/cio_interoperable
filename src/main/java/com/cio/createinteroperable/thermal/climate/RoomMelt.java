@@ -84,7 +84,8 @@ public final class RoomMelt {
      */
     public static void meltRoom(ServerLevel level, ClimateRoom room, Set<BlockPos> skip,
                                 Map<BlockPos, Integer> exposure, int elapsedTicks) {
-        int required = requiredTicks(room.temperatureC());
+        // Open space is the outside: the weather melts (or doesn't) what lies there, not the room.
+        int required = room.isOpen() ? Integer.MAX_VALUE : requiredTicks(room.temperatureC());
         if (required == Integer.MAX_VALUE) {
             exposure.clear();
             return;

@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
  * The DC to AC Inverter's visor readout, frequency knob and on/off button.
  *
  * <p>The visor (x 6&ndash;10, y 9&ndash;13 on the front at z 4) has six one-texel rows, as the
- * Radio Telephone Interconnect's: state, frequency + phase sequence, each phase's volts to
+ * Radio Telephone Exchange's: state, frequency + phase sequence, each phase's volts to
  * neutral | to the next phase (L1-L2, L2-L3, L3-L1) and the load. Dark blue ink over a light yellow shadow
  * ({@link VisorText#drawShadowed}), full bright; nothing while the DC input is dead.</p>
  *

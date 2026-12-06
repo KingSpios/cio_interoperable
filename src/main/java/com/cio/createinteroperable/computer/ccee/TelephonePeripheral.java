@@ -10,6 +10,7 @@ import com.cio.createinteroperable.telephone.TelephoneRegistry;
 import com.cio.createinteroperable.voice.CallAudio;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dan200.computercraft.api.lua.IArguments;
+import com.cio.createinteroperable.telephone.fax.FaxDocument;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.LuaValues;
@@ -87,7 +88,7 @@ final class TelephonePeripheral extends CioPeripheral {
     }
 
     @Override
-    void unload() {
+    protected void unload() {
         CallAudio.EARPIECE.unlisten(audioKey, onAudio);
         CallAudio.MIC.unlisten(audioKey, onMic);
     }
@@ -378,6 +379,57 @@ final class TelephonePeripheral extends CioPeripheral {
         return result == TelephoneCore.DialResult.CALLING
                 ? MethodResult.of(true)
                 : MethodResult.of(false, result.name().toLowerCase(Locale.ROOT));
+    }
+
+    // --- fax ---------------------------------------------------------------
+
+    /**
+     * Faxes a document: {@code fax(number, doc)} dials {@code number}, waits up to 30 s for an
+     * answer, sends and hangs up; {@code fax(doc)} sends over the call already answered.
+     * {@code doc} is a string (one page) or {@code {title=, owner=, pages={"...", ...}}}.
+     * Returns true when under way, else false and why: "fax_busy", "no_call", "external",
+     * "in_call", or what {@link #dial} would say. Progress: {@link #getFaxStatus} and the
+     * {@code telephone_fax_*} events; the far phone's computers get {@code telephone_fax}.
+     */
+    @LuaFunction(mainThread = true)
+    public MethodResult fax(IArguments args) throws LuaException {
+        checkPresent();
+        String number = null;
+        Object doc;
+        if (args.count() >= 2) {
+            number = args.get(0) != null ? normalize(numberText(args, 0)) : null;
+            doc = args.get(1);
+        } else {
+            doc = args.count() == 1 ? args.get(0) : null;
+        }
+        FaxDocument fax;
+        try {
+            fax = FaxDocument.fromLua(doc);
+        } catch (IllegalArgumentException e) {
+            throw new LuaException(e.getMessage());
+        }
+        String why = core().computerFax(number, fax);
+        return why == null ? MethodResult.of(true) : MethodResult.of(false, why);
+    }
+
+    /** The fax going out: {@code {state=, number=, title=, pages=, sent=, total=, seconds=}}, or nil. */
+    @LuaFunction(mainThread = true)
+    public Map<String, Object> getFaxStatus() throws LuaException {
+        checkPresent();
+        return core().faxStatus();
+    }
+
+    /** Stops the fax going out (hanging up a call it placed). False when none is. */
+    @LuaFunction(mainThread = true)
+    public boolean cancelFax() throws LuaException {
+        checkPresent();
+        return core().cancelFax();
+    }
+
+    /** Characters a second a fax crosses the line. */
+    @LuaFunction
+    public int getFaxRate() {
+        return TelephoneCore.faxBytesPerSecond();
     }
 
     /** Picks up a ringing call. False when nothing rings. */

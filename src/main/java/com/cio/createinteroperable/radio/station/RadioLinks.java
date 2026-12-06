@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A {@link RadioStation} (a Radio Telephone, a Radio Telephone Interconnect) on the air, by the
+ * A {@link RadioStation} (a Radio Telephone, a Radio Telephone Exchange) on the air, by the
  * network's own rules ({@link AirBackend}):
  * <ul>
  *   <li><b>Antennas</b> are found on its pins as a radio modem finds them: from the TX pin every
@@ -47,7 +47,7 @@ public final class RadioLinks {
     /**
      * How often a station's hold on its channels is refreshed (the addon forgets a transmitter
      * 40 ticks after its last refresh; its modems refresh every 5). One entry per half: a phone
-     * uses half 0, an interconnect one half per channel it carries a call on (0, 1, ...).
+     * uses half 0, an exchange one half per channel it carries a call on (0, 1, ...).
      */
     private static final int ON_AIR_REFRESH_TICKS = 5;
 

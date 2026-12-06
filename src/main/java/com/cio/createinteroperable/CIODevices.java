@@ -12,7 +12,6 @@ import com.cio.createinteroperable.computer.cee.SignalNubDevice;
 import com.cio.createinteroperable.pole.cee.CeeUtilityPoleDevice;
 import com.cio.createinteroperable.letterino.cee.LetterinoDevice;
 import com.cio.createinteroperable.streetlight.cee.CeeStreetlightDevice;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalDevice;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.powerkit.cee.DebCeeDevice;
 import com.cio.createinteroperable.telephone.cee.TelephoneDevice;
@@ -127,31 +126,6 @@ public class CIODevices {
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<CeeStreetlightDevice>> STREETLIGHT =
             DEVICES.register("streetlight", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("streetlight"),
                     ((type, level, pos, sd) -> new CeeStreetlightDevice(level, pos, sd, type))));
-
-    /** Electro Energetics side of the Traffic Signal: a 120 V load sized for the lamps it lights. */
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> TRAFFIC_SIGNAL =
-            DEVICES.register("traffic_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("traffic_signal"),
-                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
-
-    /** The Flaresley Train Signal: the Traffic Light's device (a 120 V load sized for the lenses it lights). */
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> FLARESLEY_SIGNAL =
-            DEVICES.register("flaresley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("flaresley_signal"),
-                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
-
-    /** The Searchsley Searchlight Signal: the same signal-head device, one lens. */
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> SEARCHSLEY_SIGNAL =
-            DEVICES.register("searchsley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("searchsley_signal"),
-                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
-
-    /** The Topsley Indicator Signal: the same signal-head device, one lens. */
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> TOPSLEY_SIGNAL =
-            DEVICES.register("topsley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("topsley_signal"),
-                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
-
-    /** The Crossingsley Crossing Light: the same signal-head device, two lamps. */
-    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<TrafficSignalDevice>> CROSSINGSLEY_SIGNAL =
-            DEVICES.register("crossingsley_signal", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("crossingsley_signal"),
-                    ((type, level, pos, sd) -> new TrafficSignalDevice(level, pos, sd, type))));
 
     /** CEE-only Mini Double Connector: CEE's own DoubleConnectorDevice (two separate nodes, no bridges) under CIO's type. */
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<DoubleConnectorDevice>> MINI_CONNECTOR =

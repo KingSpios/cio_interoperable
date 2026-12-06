@@ -33,9 +33,26 @@ public final class LetterinoFonts {
     private static long checkedAt;
     private static boolean checked;
 
-    /** The font's id for {@link Style#withFont}: vanilla's default for the Minecraft font. */
+    /**
+     * Our own copy of vanilla's bitmap font ({@code letterino/minecraft.json}: vanilla's include chain).
+     * A font mod such as I-Want-A-Better-Font replaces {@code minecraft:default} with a TrueType face;
+     * this keeps a sign's "Minecraft" lettering the real bitmap font with the metrics in {@link LetterinoFont}.
+     */
+    private static final ResourceLocation BITMAP = CreateInteroperable.rl("letterino/minecraft");
+    /** {@link #BITMAP} while it is loaded, else the game's default font. */
+    private static ResourceLocation minecraftFont = Style.DEFAULT_FONT;
+
+    /**
+     * The font's id for {@link Style#withFont}.
+     *
+     * <p>No Letterino font JSON may reference {@code minecraft:default}: vanilla finishes every font set
+     * on its own background thread and asks each provider for every glyph, and a TrueType face shared
+     * by several sets is then read from several threads at once (FreeType is not thread safe per face),
+     * which crashed the game natively with I-Want-A-Better-Font. The JSONs fall back to vanilla's
+     * {@code include/*} bitmap fonts instead; {@code FontJsonReferencesTest} guards it.</p>
+     */
     public static ResourceLocation location(LetterinoFont font) {
-        return font.bundled() ? CreateInteroperable.rl("letterino/" + font.id) : Style.DEFAULT_FONT;
+        return font.bundled() ? CreateInteroperable.rl("letterino/" + font.id) : minecraftFont;
     }
 
     /** Whether this client can draw {@code font} right now. */
@@ -79,6 +96,10 @@ public final class LetterinoFonts {
         checked = true;
         checkedAt = now;
         Font font = Minecraft.getInstance().font;
+        // the bitmap copy is loaded when "i" measures the bitmap font's 2 ("H" would not do: the missing
+        // glyph a missing font set draws is 6 wide, like the bitmap "H")
+        float bitmapI = font.getSplitter().stringWidth(FormattedText.of("i", Style.EMPTY.withFont(BITMAP)));
+        minecraftFont = Math.abs(bitmapI - 2F) <= 0.01F ? BITMAP : Style.DEFAULT_FONT;
         for (LetterinoFont f : FONTS) {
             boolean ok = true;
             if (f.bundled()) {

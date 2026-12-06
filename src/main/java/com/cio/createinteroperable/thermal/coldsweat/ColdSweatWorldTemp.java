@@ -3,9 +3,7 @@ package com.cio.createinteroperable.thermal.coldsweat;
 import com.cio.createinteroperable.compat.Mods;
 import com.momosoftworks.coldsweat.api.registry.BlockTempRegistry;
 import com.momosoftworks.coldsweat.api.temperature.modifier.BlockTempModifier;
-import com.momosoftworks.coldsweat.api.temperature.modifier.FrigidnessTempModifier;
 import com.momosoftworks.coldsweat.api.temperature.modifier.TempModifier;
-import com.momosoftworks.coldsweat.api.temperature.modifier.WarmthTempModifier;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.common.block.HearthBottomBlock;
 import com.momosoftworks.coldsweat.util.world.WorldHelper;
@@ -159,14 +157,10 @@ public final class ColdSweatWorldTemp {
         Player dummy = placedDummy(level, pos);
         List<TempModifier> outside = outsideChain(dummy);
         List<TempModifier> full = new ArrayList<>(Temperature.getModifiers(dummy, Temperature.Trait.WORLD));
-        WorldHelper.InsulationSnapshot insulation = WorldHelper.getInsulationAt(level, pos, 2);
-        if (insulation.cooling() > 0) {
-            full.add(new FrigidnessTempModifier(insulation.cooling()));
-        }
-        if (insulation.heating() > 0) {
-            full.add(new WarmthTempModifier(insulation.heating()));
-        }
-        double withBlocks = Temperature.apply(0, dummy, Temperature.Trait.WORLD, full, true);
+        // Cold Sweat 2.4.5: Hearth insulation depends on the temperature it is applied to (smart hearths), so it is
+        // applied to the block-heated reading, as WorldHelper.getRoughTemperatureAt does, not added as modifiers.
+        double blocksOnly = Temperature.apply(0, dummy, Temperature.Trait.WORLD, full, true);
+        double withBlocks = WorldHelper.applyHearthInsulation(level, pos, dummy, blocksOnly);
         double without = Temperature.apply(0, dummy, Temperature.Trait.WORLD, outside, true);
         return Temperature.convert(withBlocks - without, Temperature.Units.MC, Temperature.Units.C, true);
     }

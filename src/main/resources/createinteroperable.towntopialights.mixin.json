@@ -11,7 +11,32 @@
     "VillagerBrainLightsMixin",
     "TowntopiaKitchenStoveMixin",
     "TowntopiaCookStoveMixin",
-    "TowntopiaCampfiresMixin"
+    "TowntopiaCampfiresMixin",
+    "TowntopiaFarmCropsMixin",
+    "TowntopiaCookRecipesMixin",
+    "TowntopiaCookSchemaMixin",
+    "TowntopiaSeatChairsMixin",
+    "TowntopiaSeatNpcMixin",
+    "TowntopiaSeatEntityMixin",
+    "TowntopiaSeatWorldMixin",
+    "TowntopiaSeatSpaceMixin",
+    "VillagerStatsThirstMixin",
+    "TowntopiaStorageWaterMixin",
+    "TowntopiaAwayThirstMixin",
+    "TowntopiaLeisureToiletMixin",
+    "TowntopiaVillagerMenuThirstMixin",
+    "TowntopiaWaterOwnershipMixin",
+    "TowntopiaNpcLookDataMixin"
+  ],
+  "client": [
+    "TowntopiaVillagerScreenThirstMixin",
+    "TowntopiaLookRenderMixin",
+    "TowntopiaLookThemeMixin",
+    "TowntopiaLookSkinMixin",
+    "TowntopiaLookDirtMixin",
+    "TowntopiaLookConfigMixin",
+    "TowntopiaLookMayorScreenMixin",
+    "TowntopiaLookScreenCloseMixin"
   ],
   "minVersion": "0.8"
 }

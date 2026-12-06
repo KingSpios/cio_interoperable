@@ -59,6 +59,15 @@ public class CIOBlocks {
                     .noOcclusion()
                     .mapColor(MapColor.GLOW_LICHEN)));
 
+    // Flooring Copycat: a full-block copycat whose top and bottom halves copy
+    // different blocks. Mining speed, tool and sound follow the copied blocks.
+    // noOcclusion: neighbours never hide their faces against it (no x-ray through
+    // a see-through or partial half); the block still stops light (getLightBlock).
+    public static final DeferredBlock<com.cio.createinteroperable.copycat.FlooringCopycatBlock> FLOORING_COPYCAT = BLOCKS.register("flooring_copycat",
+            () -> new com.cio.createinteroperable.copycat.FlooringCopycatBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK)
+                    .noOcclusion()
+                    .mapColor(MapColor.GLOW_LICHEN)));
+
     // --- Multi Radiator — extendable steam->water multiblock (scaffold, see
     // RadiatorAssembly). North/South are player-placed end caps; middle is
     // only ever produced by wrenching a valid run (see RadiatorMiddleBlock's

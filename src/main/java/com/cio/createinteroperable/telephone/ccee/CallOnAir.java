@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * One phone's side of a call, on the air from the station that carries it on the radio (a Radio
- * Telephone its own; an interconnect a wired phone's), as the network's own receivers take it:
+ * Telephone its own; an exchange a wired phone's), as the network's own receivers take it:
  * <ul>
  *     <li>the voices the phone's mouthpiece picks up, as the addon's typed audio
  *     ({@link TypedAudioStream}, from {@link CallAudio#MIC_ON_AIR}, so a computer reading the

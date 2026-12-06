@@ -162,11 +162,13 @@ place in an existing page's `items`.
 | uv_bulb | POWER_GRID | uv_light_bulb | PG |
 | ir_bulb | POWER_GRID | ir_light_bulb | PG |
 | radio_telephone | COMPUTER_ENERGETICS | radio_telephone | CEE, CC, addon |
-| interconnect | COMPUTER_ENERGETICS | comms_relay | CEE, CC, addon |
+| interconnect (Radio Telephone Exchange; id kept) | COMPUTER_ENERGETICS | comms_relay | CEE, CC, addon |
 | microphone (WIP) | COMPUTER_ENERGETICS | microphone | CEE, CC, addon |
 | radio_goggles | COMPUTER_ENERGETICS | radio_goggles | CEE, CC, addon |
+| radio_bling (WIP; pins, knobs, kit, gauge; 0.1.452) | COMPUTER_ENERGETICS | radio_bling | CEE, CC, addon |
 | steam_outlet (WIP) | CLIMATE | steam_outlet | - |
 | copycat_pipe_casing | CLIMATE | copycat_pipe_casing | - |
+| flooring_copycat (use, halves, rooms, wrench, glass TIP; 0.1.467) | CLIMATE | flooring_copycat | - |
 | embedded_valve (icon copycat_pipe_casing; the valve has no item) | CLIMATE | - | - |
 | heating_cooling (TOPIC + WIP, icon thermostat; 0.1.356 doors, refresh, capacity-vs-volume examples) | CLIMATE | - | - |
 | plumbing (TOPIC, icon copycat_pipe_casing) | CLIMATE, FURNITURE, INTEROPERABLE | - | - |
@@ -177,6 +179,8 @@ place in an existing page's `items`.
 | thermostat (WIP; 0.1.356 status, MAP colours, leaks, turbo, efficiency) | CLIMATE | thermostat | - |
 | furniture_power (TOPIC, icon deb_rectifier) | FURNITURE | - | - |
 | refurbished_furniture | FURNITURE | refurbished_furniture:light_fridge, ... | RF |
+| shared_cookware ("Shared Cookware": stove as hob, foreign vessels, RF pan elsewhere, Brewery oven, why the cooktop vanishes, oven bakes only potato/pizza/sea salt; 0.1.442) | FURNITURE | refurbished_furniture:frying_pan | RF |
+| mod_rules (TOPIC, icon refurbished_furniture:light_stove, "Cooking Rules": supported furniture mods' own recipes/rules (RF oven/pan/microwave/toaster/freezer/cutting board, stove vs grill fuel, Let's Do heat/bowl/Brew Oven, FD heat/bowl), not CIO bugs; facts from the jars 2026-11-25; 0.1.443) | FURNITURE | - | - |
 | urban_decor | FURNITURE | urban_decor:washing_machine, ... | - |
 | letsdo_furniture | FURNITURE | furniture:lamp_white, ..., furniture:gramophone | - |
 | beachparty | FURNITURE | beachparty:radio, beachparty:mini_fridge | - |
@@ -193,6 +197,8 @@ place in an existing page's `items`.
 | searchlight_signal | TEXEL_UTOPIA | cee_searchsley_signal | CEE |
 | indicator_signal | TEXEL_UTOPIA | cee_topsley_signal | CEE |
 | crossing_light | TEXEL_UTOPIA | cee_crossingsley_signal | CEE |
+| simple_window (place, wide = 3x3 note, cottage, recolour, style, pillars, open, climate; 0.1.463) | TEXEL_UTOPIA | simple_window_2x3, simple_window_3x3, simple_window_2x3_cottage, simple_window_3x3_cottage | - |
+| simple_door (place, recolour, leaf, dye, style, open, climate; 0.1.466) | TEXEL_UTOPIA | simple_door_3x4 | - |
 | mini_display_link | EXPERIMENTAL | mini_display_link | - |
 
 Coverage check (run after adding items): every id in `CIOCreativeTab.add` calls should appear in
@@ -206,10 +212,10 @@ Where facts came from: item tooltips in `en_us.json` (e.g. `inverter.item.*`, `u
 |---|---|---|---|---|---|---|
 | Interoperable Manual | Manual Interoperável | Интероперабельный справочник | Manuel interopérable | Manual interoperable | Interoperables Handbuch | Podręcznik interoperacyjny |
 | Grid Coupler | Acoplador de Rede | Сетевой соединитель | Coupleur de réseau | Acoplador de red | Netzkoppler | Sprzęgło sieciowe |
-| Mini Grid Coupler | Mini Acoplador de Rede | Малый сетевой соединитель | Mini coupleur de réseau | Mini acoplador de red | Mini-Netzkoppler | Mini sprzęgło sieciowe |
+| Compact Grid Coupler (id `mini_grid_coupler`; was "Mini Grid Coupler" until 0.1.425) | Acoplador de Rede Compacto | Компактный сетевой соединитель | Coupleur de réseau compact | Acoplador de red compacto | Kompakt-Netzkoppler | Kompaktowe sprzęgło sieciowe |
 | Interoperable Telephone | Telefone Interoperável | Интероперабельный телефон | Téléphone interopérable | Teléfono interoperable | Interoperables Telefon | Telefon interoperacyjny |
 | Radio Telephone | Radiotelefone | Радиотелефон | Radiotéléphone | Radioteléfono | Funktelefon | Radiotelefon |
-| Radio Telephone Interconnect | Interconexão Telefônica de Rádio | Радиотелефонный шлюз | Interconnexion radiotéléphonique | Interconexión Telefónica de Radio | Funktelefon-Vermittlung | Radiotelefoniczna centrala |
+| Radio Telephone Exchange | Central Telefônica de Rádio | Радиотелефонный коммутатор | Central radiotéléphonique | Central Telefónica de Radio | Funktelefon-Vermittlung | Radiotelefoniczna centrala |
 | Utility Pole | Poste de Energia | Столб ЛЭП | Poteau électrique | Poste eléctrico | Strommast | Słup energetyczny |
 | junction box / cross-arm | caixa de junção / cruzeta | распределительная коробка / траверса | boîtier de jonction / traverse | caja de conexiones / cruceta | Verteilerkasten / Traverse | skrzynka przyłączowa / poprzecznik |
 | Tap (phone pin) | Derivação | Ответвление | Prise | Toma | Abgriff | Odczep |

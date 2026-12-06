@@ -49,21 +49,21 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The Radio Telephone Interconnect ({@code comms_relay}): joins Radio Telephones to the old
- * wired phone network, as a real radiotelephone interconnect joins a mobile radio system to
+ * The Radio Telephone Exchange ({@code comms_relay}): joins Radio Telephones to the old
+ * wired phone network, as a real radiotelephone exchange joins a mobile radio system to
  * the telephone exchange. Its TX / RX pins are cabled to antennas like a Radio Telephone's,
  * its tap (bottom) is wired to the phones' tap network like any CIO phone's.
  *
  * <ul>
- *   <li>A radio phone dials a wired phone's number: when an interconnect hears it on its band
+ *   <li>A radio phone dials a wired phone's number: when an exchange hears it on its band
  *   (the phone's paging channel inside the band, a radio link both ways) and the
- *   interconnect's tap reaches that phone, the call goes through ({@link CommsRelays}).</li>
+ *   exchange's tap reaches that phone, the call goes through ({@link CommsRelays}).</li>
  *   <li>A wired phone dials a radio phone's number: the same, the other way.</li>
- *   <li>A wired phone dials a wired phone on another interconnect's tap: when the two
- *   interconnects hear each other on a shared part of their bands, the call goes over that
+ *   <li>A wired phone dials a wired phone on another exchange's tap: when the two
+ *   exchanges hear each other on a shared part of their bands, the call goes over that
  *   trunk ({@link #canTrunk}).</li>
  *   <li>Each call takes its own channel of the band: the highest one free at both ends, as a
- *   direct radio call picks ({@link #claim}, {@link #claimTrunk}); the interconnect transmits
+ *   direct radio call picks ({@link #claim}, {@link #claimTrunk}); the exchange transmits
  *   on every channel it carries a call on, so other transmitters see them busy. A full band
  *   answers busy.</li>
  * </ul>
@@ -71,7 +71,7 @@ import java.util.Set;
  * <p>Settings: label, band (start + width) and TX level ({@link RadioTuning}, the two knobs
  * turn the start and the level as on the addon's Radio Modem, {@link CommsRelayClient}), area code (only wired phones
  * with it are served; -1 serves every area), an on/off switch, a station ID and a lock: locked
- * to an ID, it trunks only with the interconnect(s) bearing it (radio phones are served as
+ * to an ID, it trunks only with the exchange(s) bearing it (radio phones are served as
  * before). {@link #ping} tests the radio path to another station ID. A {@code cio_comms_relay}
  * peripheral on the data pin. Supply 12&ndash;240 V, a constant-power load.</p>
  *
@@ -120,20 +120,28 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     record Trunk(BlockPos local, BlockPos far, BlockPos partner, int channel) {
     }
 
-    /** A wired phone on this interconnect's tap whose side of a call it puts on the air, and the call's channel. */
+    /** A wired phone on this exchange's tap whose side of a call it puts on the air, and the call's channel. */
     record WiredSide(BlockPos phone, int channel) {
     }
 
     /**
      * What the client knows of a leg, for the screen and the goggles. On a trunk call
      * {@code radioNumber} is the far wired phone's and {@code trunkId} the partner's station
-     * ID; on a radio call {@code trunkId} is -1.
+     * ID; on a radio call {@code trunkId} is -1. A data link ({@link RelayDataLinks}) has state
+     * {@link #DATA_STATE}, no numbers, and the partner's station ID in {@code trunkId}.
      */
     public record LegInfo(int channel, String radioNumber, String wiredNumber, String state, int trunkId) {
+        public boolean isData() {
+            return DATA_STATE.equals(state);
+        }
+
         public boolean isTrunk() {
-            return trunkId >= 0;
+            return trunkId >= 0 && !isData();
         }
     }
+
+    /** {@link LegInfo#state()} of a computer data link. */
+    public static final String DATA_STATE = "data";
 
     /** What a ping came to, best first; the name, lower-cased, is what Lua sees. */
     public enum PingResult {
@@ -152,9 +160,9 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         PARTNER_OFF,
         /** Out of reach (or its antennas can't hear this one's). */
         NO_REPLY,
-        /** No loaded interconnect has that ID. */
+        /** No loaded exchange has that ID. */
         NOT_FOUND,
-        /** That is this interconnect's own ID. */
+        /** That is this exchange's own ID. */
         SELF,
         /** No ID to ping. */
         NO_ID,
@@ -169,6 +177,8 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     }
 
     private final RadioLinks radio = new RadioLinks(this);
+    /** Server: computer data links to other exchanges, each on its own channel. */
+    private final RelayDataLinks dataLinks = new RelayDataLinks(this);
     @Nullable
     private CommsRelayDevice ceeDevice;
 
@@ -207,7 +217,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     private int pingTarget = NO_ID;
     private PingResult pingResult = PingResult.NONE;
     private int pingMargin;
-    /** Whether it could trunk with another interconnect now (the LINK lamp). */
+    /** Whether it could trunk with another exchange now (the LINK lamp). */
     private boolean trunkReady;
 
     /** Server: ticks to the next chatter; whether it was on last tick. */
@@ -294,7 +304,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         changed();
     }
 
-    /** The station ID it alone trunks with, or {@link #NO_ID} when it trunks with any interconnect it hears. */
+    /** The station ID it alone trunks with, or {@link #NO_ID} when it trunks with any exchange it hears. */
     public int lockId() {
         return lockId;
     }
@@ -303,7 +313,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         return lockId != NO_ID;
     }
 
-    /** Locks it to {@code id} ({@link #NO_ID} unlocks); trunk calls to any other interconnect drop at the next check. */
+    /** Locks it to {@code id} ({@link #NO_ID} unlocks); trunk calls to any other exchange drop at the next check. */
     public void setLockId(int id) {
         lockId = clampId(id);
         changed();
@@ -442,7 +452,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         return pingMargin;
     }
 
-    /** Whether it could trunk with another interconnect now (client: as last synced). */
+    /** Whether it could trunk with another exchange now (client: as last synced). */
     public boolean trunkReady() {
         return trunkReady;
     }
@@ -477,7 +487,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     }
 
     /**
-     * Whether this interconnect can join {@code phone} (a radio phone) and {@code wired}: on and
+     * Whether this exchange can join {@code phone} (a radio phone) and {@code wired}: on and
      * transmitting, the wired phone in its area and on its tap, the radio phone's paging
      * channel in the band and a radio link both ways.
      */
@@ -522,7 +532,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     }
 
     /**
-     * Whether this interconnect and {@code other} can carry trunk calls between their taps:
+     * Whether this exchange and {@code other} can carry trunk calls between their taps:
      * both on and transmitting, a shared channel in their bands, neither locked to another ID,
      * and a radio link both ways.
      */
@@ -535,8 +545,8 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
 
     /**
      * Puts wired phone {@code local}'s call to {@code far} (on {@code partner}'s tap) on a
-     * channel both bands share: the highest one neither interconnect uses and no other
-     * transmitter reaches at either end. Both interconnects then carry it. False when none is free.
+     * channel both bands share: the highest one neither exchange uses and no other
+     * transmitter reaches at either end. Both exchanges then carry it. False when none is free.
      */
     boolean claimTrunk(CommsRelayBlockEntity partner, TelephoneNode local, TelephoneNode far) {
         if (!(level instanceof ServerLevel server)) {
@@ -555,7 +565,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         return true;
     }
 
-    private int freeTrunkChannel(ServerLevel server, CommsRelayBlockEntity partner, int preferred) {
+    int freeTrunkChannel(ServerLevel server, CommsRelayBlockEntity partner, int preferred) {
         int low = Math.max(channel, partner.channel);
         int high = Math.min(lastChannel(), partner.lastChannel());
         Set<BlockPos> ours = Set.of(worldPosition, partner.worldPosition);
@@ -700,7 +710,55 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
                 return true;
             }
         }
-        return false;
+        return dataLinks.usesChannel(ch);
+    }
+
+    // --- computer data links ----------------------------------------------------------
+
+    RelayDataLinks dataLinks() {
+        return dataLinks;
+    }
+
+    /** A data link opened or closed: the legs readout follows. */
+    void dataLinksChanged() {
+        syncLegs();
+    }
+
+    /**
+     * A computer opens a data link to the exchange(s) with station ID {@code target}.
+     * Returns {link id, channel}, or {null, why} ({@link RelayDataLinks#open}).
+     */
+    public Object[] openDataLink(int target) {
+        if (!(level instanceof ServerLevel server)) {
+            return new Object[]{null, "off"};
+        }
+        String[] why = {"no_reply"};
+        RelayDataLinks.Link link = dataLinks.open(server, target, why);
+        return link == null ? new Object[]{null, why[0]} : new Object[]{link.id, link.channel};
+    }
+
+    /** Queues {@code text} on data link {@code id}: null when queued, else why not. */
+    @Nullable
+    public String sendData(int id, String text) {
+        return level == null ? "no_link" : dataLinks.send(id, text, level.getGameTime());
+    }
+
+    public boolean closeDataLink(int id) {
+        return level instanceof ServerLevel server && dataLinks.close(server, id, "closed");
+    }
+
+    /** Characters a second a data link carries each way. */
+    public static int dataBytesPerSecond() {
+        return RelayDataLinks.BYTES_PER_TICK * 20;
+    }
+
+    /** Longest message one sendData takes. */
+    public static int maxDataMessage() {
+        return RelayDataLinks.MAX_MESSAGE;
+    }
+
+    public List<java.util.Map<String, Object>> describeDataLinks() {
+        return level instanceof ServerLevel server ? dataLinks.describe(server) : List.of();
     }
 
     private void carry(RadioTelephoneBlockEntity phone, TelephoneNode wired, int ch) {
@@ -758,7 +816,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     // --- ping -----------------------------------------------------------------------
 
     /**
-     * Pings the interconnect(s) with station ID {@code target}: the answer comes back after
+     * Pings the exchange(s) with station ID {@code target}: the answer comes back after
      * {@link #PING_TICKS} ({@link #pingResult}, and a {@code comms_relay_ping} event), as
      * whether the two would trunk now, or the first thing in the way.
      */
@@ -859,8 +917,13 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
             for (Trunk trunk : List.copyOf(trunks.values())) {
                 dropTrunk(trunk);
             }
+            dataLinks.closeAll(server, "off");
         } else if (now % CHECK_LEGS_EVERY_TICKS == 0) {
             checkLegs(server);
+            dataLinks.check(server);
+        }
+        if (isOn()) {
+            dataLinks.tick(server);
         }
         if (isOn() && now % ADOPT_EVERY_TICKS == 0) {
             adoptCalls(server);
@@ -879,7 +942,9 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         chatter(server);
 
         int[] channels = isOn() && txLevel > 0
-                ? java.util.stream.Stream.concat(legs.values().stream().map(Leg::channel), trunks.values().stream().map(Trunk::channel))
+                ? java.util.stream.Stream.concat(
+                                java.util.stream.Stream.concat(legs.values().stream().map(Leg::channel), trunks.values().stream().map(Trunk::channel)),
+                                dataLinks.links().stream().map(link -> link.channel))
                         .mapToInt(Integer::intValue).toArray()
                 : new int[0];
         radio.tick(server, channels);
@@ -941,7 +1006,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
                     && server.getBlockEntity(trunk.partner()) instanceof CommsRelayBlockEntity partner
                     && partner.trunks.containsKey(trunk.far()) && canTrunk(server, partner);
             if (!alive) {
-                // The far interconnect may be loaded but not ticking: free its end of the trunk too.
+                // The far exchange may be loaded but not ticking: free its end of the trunk too.
                 if (server.isLoaded(trunk.partner()) && server.getBlockEntity(trunk.partner()) instanceof CommsRelayBlockEntity partner) {
                     Trunk theirs = partner.trunks.get(trunk.far());
                     if (theirs != null && theirs.channel() == trunk.channel()) {
@@ -955,7 +1020,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     }
 
     /**
-     * Trunk calls this interconnect joins that no interconnect has a channel for: after a
+     * Trunk calls this exchange joins that no exchange has a channel for: after a
      * world load (trunks aren't saved, the phones' calls are), or a call set up by a phone
      * that doesn't ask first (Iden's). Keeps the channel the far end already has, if any.
      */
@@ -983,7 +1048,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     }
 
     /**
-     * Calls this interconnect joins that no interconnect has a channel for: after a world
+     * Calls this exchange joins that no exchange has a channel for: after a world
      * load (legs aren't saved, the phones' calls are), or a call set up by a phone that
      * doesn't ask first. Keeps the phone's channel when it is still free.
      */
@@ -1030,6 +1095,10 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
                 info.add(new LegInfo(trunk.channel(), far != null ? far.ownNumber() : "", local != null ? local.ownNumber() : "",
                         local == null ? "idle" : local.isCallAnswered() ? "in_call" : "calling", partnerId));
             }
+            for (RelayDataLinks.Link link : dataLinks.links()) {
+                int partnerId = server.getBlockEntity(link.partner) instanceof CommsRelayBlockEntity partner ? partner.stationId : NO_ID;
+                info.add(new LegInfo(link.channel, "", "", DATA_STATE, partnerId));
+            }
         }
         info.sort((a, b) -> Integer.compare(a.channel(), b.channel()));
         if (!info.equals(legInfo)) {
@@ -1063,6 +1132,9 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     @Override
     public void remove() {
         super.remove();
+        if (level instanceof ServerLevel server) {
+            dataLinks.closeAll(server, "gone");
+        }
         CommsRelays.remove(this);
         endBroadcasts();
         if (level != null && level.isClientSide) {
@@ -1076,6 +1148,9 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
+        if (level instanceof ServerLevel server) {
+            dataLinks.closeAll(server, "gone");
+        }
         CommsRelays.remove(this);
         endBroadcasts();
         if (level != null && level.isClientSide) {
@@ -1209,7 +1284,9 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
         tooltip.add(Lang.component(trunkReady ? "comms_relay.trunk_ready" : "comms_relay.trunk_none")
                 .withStyle(trunkReady ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         for (LegInfo leg : legInfo) {
-            tooltip.add((leg.isTrunk()
+            tooltip.add((leg.isData()
+                    ? Lang.component("comms_relay.data_leg", leg.channel(), formatId(leg.trunkId()))
+                    : leg.isTrunk()
                     ? Lang.component("comms_relay.trunk_leg", leg.channel(), leg.wiredNumber(), leg.radioNumber(), formatId(leg.trunkId()))
                     : Lang.component("comms_relay.leg", leg.channel(), leg.radioNumber(), leg.wiredNumber()))
                     .withStyle(ChatFormatting.DARK_AQUA));
@@ -1285,7 +1362,7 @@ public class CommsRelayBlockEntity extends SmartBlockEntity
                 leg.putString("Radio", info.radioNumber());
                 leg.putString("Wired", info.wiredNumber());
                 leg.putString("State", info.state());
-                if (info.isTrunk()) {
+                if (info.trunkId() >= 0) {
                     leg.putInt("Trunk", info.trunkId());
                 }
                 list.add(leg);

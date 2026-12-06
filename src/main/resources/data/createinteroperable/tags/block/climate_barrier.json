@@ -11,6 +11,7 @@
     { "id": "create:copper_shaft", "required": false },
     "createinteroperable:steam_engine_pipe",
     "createinteroperable:copycat_encased_pipe",
+    "createinteroperable:flooring_copycat",
 
     { "id": "createcasing:andesite_fluid_pipe", "required": false },
     { "id": "createcasing:andesite_glass_fluid_pipe", "required": false },

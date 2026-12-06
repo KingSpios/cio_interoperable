@@ -5,6 +5,10 @@ import com.cio.createinteroperable.radio.RadioHissPacket;
 import com.cio.createinteroperable.radio.receiver.RadioReceiverOpenPacket;
 import com.cio.createinteroperable.radio.receiver.RadioReceiverTunePacket;
 import com.cio.createinteroperable.radio.receiver.ReceiverBlocks;
+import com.cio.createinteroperable.radio.bling.ccee.RadioBlingBlock;
+import com.cio.createinteroperable.radio.bling.ccee.RadioBlingBlockEntity;
+import com.cio.createinteroperable.radio.bling.ccee.RadioBlingDevice;
+import com.cio.createinteroperable.radio.bling.ccee.RadioBlingTunePacket;
 import com.cio.createinteroperable.urbandecor.UrbanSpeakers;
 import com.cio.createinteroperable.radio.reception.RadioReception;
 import com.cio.createinteroperable.CIOCreativeTab;
@@ -68,10 +72,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * from the {@code ccee} mixin configs, gated on the same mods.
  *
  * <p>Also the Radio Telephone ({@code telephone.ccee}), which calls over the addon's
- * radio antennas, the Radio Telephone Interconnect ({@code comms_relay}), which joins
+ * radio antennas, the Radio Telephone Exchange ({@code comms_relay}), which joins
  * radio phones to the wired ones, and the Microphone ({@code microphone.ccee}), which
  * hears for a computer as a phone on a call does, and Radio Goggles ({@code goggles}), which
- * see the addon's antennas on the air. Touched only after {@link CIOModules} has checked
+ * see the addon's antennas on the air, and the Bling Radio ({@code radio.bling.ccee}), a radio receiver
+ * with its own knobs. Touched only after {@link CIOModules} has checked
  * {@link #REQUIRES}.</p>
  */
 public final class ComputerModule {
@@ -142,12 +147,31 @@ public final class ComputerModule {
             DEVICES.register("microphone", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("microphone"),
                     ((type, level, pos, sd) -> new MicrophoneDevice(level, pos, sd, type))));
 
+    public static final DeferredBlock<RadioBlingBlock> RADIO_BLING = BLOCKS.register("radio_bling",
+            () -> new RadioBlingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.5f, 6.0f)
+                    .noOcclusion()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RadioBlingBlockEntity>> RADIO_BLING_BE =
+            BLOCK_ENTITIES.register("radio_bling", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new RadioBlingBlockEntity(ComputerModule.RADIO_BLING_BE.get(), pos, state),
+                    ComputerModule.RADIO_BLING.get()).build(null));
+
+    public static final DeferredItem<BlockItem> RADIO_BLING_ITEM = ITEMS.registerSimpleBlockItem(
+            "radio_bling", ComputerModule.RADIO_BLING);
+
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<RadioBlingDevice>> RADIO_BLING_DEVICE =
+            DEVICES.register("radio_bling", () -> new SimulatedDeviceType<>(CreateInteroperable.rl("radio_bling"),
+                    ((type, level, pos, sd) -> new RadioBlingDevice(level, pos, sd, type))));
+
     public static final DeferredItem<RadioGogglesItem> RADIO_GOGGLES = ITEMS.register("radio_goggles",
             () -> new RadioGogglesItem(new Item.Properties().stacksTo(1)));
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(CreateInteroperable.ID);
         registrar.playToClient(RadioReceiverOpenPacket.TYPE, RadioReceiverOpenPacket.STREAM_CODEC, RadioReceiverOpenPacket::handle);
+        registrar.playToServer(RadioBlingTunePacket.TYPE, RadioBlingTunePacket.STREAM_CODEC, RadioBlingTunePacket::handle);
         registrar.playToServer(RadioReceiverTunePacket.TYPE, RadioReceiverTunePacket.STREAM_CODEC, RadioReceiverTunePacket::handle);
         registrar.playToServer(CommsRelaySettingsPacket.TYPE, CommsRelaySettingsPacket.STREAM_CODEC, CommsRelaySettingsPacket::handle);
         registrar.playToServer(CommsRelayPingPacket.TYPE, CommsRelayPingPacket.STREAM_CODEC, CommsRelayPingPacket::handle);
@@ -165,6 +189,7 @@ public final class ComputerModule {
         CIOCreativeTab.add(CIOCreativeTab.Section.COMPUTER_ENERGETICS, RADIO_TELEPHONE_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.COMPUTER_ENERGETICS, COMMS_RELAY_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.COMPUTER_ENERGETICS, MICROPHONE_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.COMPUTER_ENERGETICS, RADIO_BLING_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.COMPUTER_ENERGETICS, RADIO_GOGGLES);
         // Radio Goggles count as Create's goggles everywhere, and see antennas on the air.
         GogglesItem.addIsWearingPredicate(RadioGogglesItem::isWorn);
@@ -173,10 +198,10 @@ public final class ComputerModule {
         // A stand-alone radio modem's speakers hiss while nothing is on the air.
         NeoForge.EVENT_BUS.addListener(RadioHiss::onServerTick);
         NeoForge.EVENT_BUS.addListener(RadioHiss::onServerStopped);
-        // Radio phones reach wired phones (and back) through a Radio Telephone Interconnect,
-        // and wired phones reach each other over a trunk between two interconnects.
+        // Radio phones reach wired phones (and back) through a Radio Telephone Exchange,
+        // and wired phones reach each other over a trunk between two exchanges.
         TelephoneBridges.register(CommsRelays.BRIDGE);
-        // Phones show the label of the interconnect on their wire as their network's name.
+        // Phones show the label of the exchange on their wire as their network's name.
         TelephoneNetworks.register(CommsRelays::networkName);
         // Radio Telephones set to keep their chunk loaded.
         modEventBus.addListener(RadioChunkLoading::register);

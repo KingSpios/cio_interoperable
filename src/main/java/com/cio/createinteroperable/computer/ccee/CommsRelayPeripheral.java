@@ -6,6 +6,7 @@ import com.cio.createinteroperable.telephone.ccee.CommsRelayBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.lua.MethodResult;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -14,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The Radio Telephone Interconnect as a computer peripheral, type {@code cio_comms_relay},
+ * The Radio Telephone Exchange as a computer peripheral, type {@code cio_comms_relay},
  * cabled from its data pin (the middle connector on top). Reads and sets everything its
  * screen does (label, band, TX level, area code, on/off, station ID, lock), pings another
  * station ID, lists the calls it carries and the phones it serves, and can end a call.
@@ -24,6 +25,13 @@ import java.util.Optional;
  * wiredNumber, farNumber, partnerId)} when a trunk call does, {@code comms_relay_end(name,
  * channel)} when either frees it, {@code comms_relay_ping(name, id, result, margin)} when a
  * ping's answer comes back and {@code comms_relay_pinged(name, fromId)} on the far end.</p>
+ *
+ * <p>Data links ({@link #openData}): two exchanges carry text between the computers cabled
+ * to them on a channel of their shared band, at {@link CommsRelayBlockEntity#dataBytesPerSecond()}
+ * characters a second each way. Events: {@code comms_relay_data_open(name, link, partnerId,
+ * channel, opener)}, {@code comms_relay_data(name, link, fromId, text)} (one whole message),
+ * {@code comms_relay_data_sent(name, link, queued)} and {@code comms_relay_data_close(name,
+ * link, reason)} with reason "closed", "lost", "idle", "off" or "gone".</p>
  */
 final class CommsRelayPeripheral extends CioPeripheral {
 
@@ -143,7 +151,7 @@ final class CommsRelayPeripheral extends CioPeripheral {
         return relay.isLocked() ? relay.lockId() : null;
     }
 
-    /** lock(1-9999): trunk only with the interconnect(s) bearing that ID; lock() / lock(nil) unlocks. */
+    /** lock(1-9999): trunk only with the exchange(s) bearing that ID; lock() / lock(nil) unlocks. */
     @LuaFunction(mainThread = true)
     public void lock(Optional<Integer> id) throws LuaException {
         checkPresent();
@@ -165,7 +173,7 @@ final class CommsRelayPeripheral extends CioPeripheral {
     }
 
     /**
-     * Pings the interconnect(s) with station ID {@code id}. The answer comes about a second
+     * Pings the exchange(s) with station ID {@code id}. The answer comes about a second
      * later as a {@code comms_relay_ping} event, and from {@link #getPing}.
      */
     @LuaFunction(mainThread = true)
@@ -211,7 +219,12 @@ final class CommsRelayPeripheral extends CioPeripheral {
         for (CommsRelayBlockEntity.LegInfo leg : relay.legInfo()) {
             Map<String, Object> entry = new LinkedHashMap<>();
             entry.put("channel", leg.channel());
-            if (leg.isTrunk()) {
+            if (leg.isData()) {
+                entry.put("data", true);
+                if (leg.trunkId() != CommsRelayBlockEntity.NO_ID) {
+                    entry.put("partnerId", leg.trunkId());
+                }
+            } else if (leg.isTrunk()) {
                 entry.put("trunk", true);
                 entry.put("wired", leg.wiredNumber());
                 entry.put("far", leg.radioNumber());
@@ -226,6 +239,53 @@ final class CommsRelayPeripheral extends CioPeripheral {
             out.add(entry);
         }
         return out;
+    }
+
+    // --- data links -------------------------------------------------------------------
+
+    /**
+     * Opens a data link to the exchange(s) with station ID {@code id}, on a free channel both
+     * bands share. Returns the link number and its channel, or nil and why: "no_id", "self",
+     * "not_found", "off", "no_reply" (out of reach, locked or no shared band) or "no_channel".
+     * The far exchange's computers get {@code comms_relay_data_open} too.
+     */
+    @LuaFunction(mainThread = true)
+    public MethodResult openData(int id) throws LuaException {
+        checkPresent();
+        Object[] result = relay.openDataLink(id);
+        return MethodResult.of(result[0], result[1]);
+    }
+
+    /**
+     * Queues {@code text} on data link {@code link}; it arrives whole at the far end as one
+     * {@code comms_relay_data} event once it has crossed at the link's rate. Returns true, or
+     * false and why: "no_link", "too_long" (over 64 KiB) or "full" (256 KiB already waiting).
+     */
+    @LuaFunction(mainThread = true)
+    public MethodResult sendData(int link, String text) throws LuaException {
+        checkPresent();
+        String why = relay.sendData(link, text);
+        return why == null ? MethodResult.of(true) : MethodResult.of(false, why);
+    }
+
+    /** Closes data link {@code link} at both ends. False when there is no such link. */
+    @LuaFunction(mainThread = true)
+    public boolean closeData(int link) throws LuaException {
+        checkPresent();
+        return relay.closeDataLink(link);
+    }
+
+    /** The open data links: {@code {id=, channel=, partnerId=, opener=, queued=, sent=, received=, idle=}} each. */
+    @LuaFunction(mainThread = true)
+    public List<Map<String, Object>> getDataLinks() throws LuaException {
+        checkPresent();
+        return relay.describeDataLinks();
+    }
+
+    /** Characters a second a data link carries each way, and the longest message. */
+    @LuaFunction
+    public MethodResult getDataRate() {
+        return MethodResult.of(CommsRelayBlockEntity.dataBytesPerSecond(), CommsRelayBlockEntity.maxDataMessage());
     }
 
     /** Channels carrying a call, and the band's width (the most calls at once). */

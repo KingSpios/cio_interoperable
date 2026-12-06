@@ -16,7 +16,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,12 +29,9 @@ import java.util.function.Supplier;
  * projected below and the goggle readout. Each grid's block entity holds one
  * and forwards to it.
  *
- * <p><b>Photocell.</b> Uses the vanilla Daylight Detector's own sky reading
- * ({@code sky light - sky darken}); its inverted form is the "night light"
- * signal. {@link Mode#AUTO} closes the switch once that night signal reaches
- * {@link #NIGHT_THRESHOLD} &mdash; dusk under open sky, also a thunderstorm
- * (plain rain is not enough), and always under a roof, exactly where an
- * inverted Daylight Detector would also read high.</p>
+ * <p><b>Photocell.</b> No local light reading: {@link Mode#AUTO} follows the world's
+ * {@link NightClock} (evening, night, thunder, a sky-less dimension), each lamp
+ * a few ticks apart. A lamp under a roof follows the same clock as one in the open.</p>
  *
  * <p><b>Projection.</b> Every air block straight below becomes an invisible
  * {@link StreetlightLightBlock} carrying the lamp's light level, down to the first
@@ -47,8 +43,6 @@ import java.util.function.Supplier;
  */
 public final class StreetlightCore {
     public static final int MAX_REACH = 20;
-    /** Inverted-Daylight-Detector signal at/above which AUTO turns on (and below which INVERTED does). */
-    static final int NIGHT_THRESHOLD = 4;
 
     public enum Mode implements INamedIconOptions {
         AUTO(AllIcons.I_REFRESH),
@@ -84,8 +78,15 @@ public final class StreetlightCore {
     private double power;
     /** Running off a Utility Pole's streetlighting pins rather than its own (synced: the renderer draws the feed arm). */
     private boolean poleFed;
+    /** Set when the ground under the lamp changed; the next lazy tick re-projects. */
+    private boolean reprojectPending;
+    /** True while this lamp is placing or clearing its own light blocks. */
+    private boolean projecting;
+    /** The goggle numbers last sent to clients. */
+    private long sentVoltage = Long.MIN_VALUE;
+    private long sentPower = Long.MIN_VALUE;
 
-    /** The block entity should tick lazily every 20 ticks (the photocell's poll). */
+    /** The block entity should tick lazily every 20 ticks (reads the shared {@link NightClock}, sends changed goggle numbers). */
     public StreetlightCore(SmartBlockEntity be, Supplier<? extends Block> lightBlock) {
         this.be = be;
         this.lightBlock = lightBlock;
@@ -118,8 +119,18 @@ public final class StreetlightCore {
             return;
         }
         updateSwitch();
-        project(projectedLevel, projectedReach);
-        be.sendData();
+        if (reprojectPending) {
+            reprojectPending = false;
+            project(projectedLevel, projectedReach);
+        }
+        // The goggle readout is the only thing the client gets: resend it when the shown numbers move.
+        long shownVoltage = Math.round(voltage);
+        long shownPower = Math.round(power);
+        if (shownVoltage != sentVoltage || shownPower != sentPower) {
+            sentVoltage = shownVoltage;
+            sentPower = shownPower;
+            be.sendData();
+        }
     }
 
     private void updateSwitch() {
@@ -130,15 +141,34 @@ public final class StreetlightCore {
         switchedOn = switch (mode.get()) {
             case ALWAYS_ON -> true;
             case ALWAYS_OFF -> false;
-            case AUTO -> nightSignal(level) >= NIGHT_THRESHOLD;
-            case INVERTED -> nightSignal(level) < NIGHT_THRESHOLD;
+            case AUTO -> NightClock.dark(level, be.getBlockPos());
+            case INVERTED -> !NightClock.dark(level, be.getBlockPos());
         };
     }
 
-    /** The inverted vanilla Daylight Detector's output at this block (0 at noon in the open, 15 in the dark). */
-    private int nightSignal(Level level) {
-        int daylight = level.getBrightness(LightLayer.SKY, be.getBlockPos()) - level.getSkyDarken();
-        return 15 - Math.max(0, Math.min(15, daylight));
+    /**
+     * Something under the lamp changed (a light block was replaced, a neighbour of the column
+     * changed): re-project at the next {@link #lazyTick}. Calls made while this lamp is itself
+     * placing or clearing light blocks are its own echo and are ignored.
+     */
+    public void requestReproject() {
+        if (!projecting) {
+            reprojectPending = true;
+        }
+    }
+
+    /** Asks the Streetlight at {@code lamp} (either grid), if there is one, to re-project. */
+    public static void requestReproject(Level level, BlockPos lamp) {
+        if (!level.isClientSide && level.getBlockEntity(lamp) instanceof ProjectingLamp projecting) {
+            projecting.requestReproject();
+        }
+    }
+
+    /** From a Streetlight block's neighbour update: a change directly under the lamp. */
+    public static void onNeighborChanged(Level level, BlockPos lamp, BlockPos from) {
+        if (from.getY() < lamp.getY()) {
+            requestReproject(level, lamp);
+        }
     }
 
     /**
@@ -168,6 +198,15 @@ public final class StreetlightCore {
 
     /** Fills the air below with light blocks down to {@code reach}, and clears any of ours beyond it. */
     private void project(int light, int reach) {
+        projecting = true;
+        try {
+            projectColumn(light, reach);
+        } finally {
+            projecting = false;
+        }
+    }
+
+    private void projectColumn(int light, int reach) {
         projectedLevel = light;
         projectedReach = reach;
         Level level = be.getLevel();

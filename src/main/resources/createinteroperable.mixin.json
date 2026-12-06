@@ -24,6 +24,7 @@
     "PipeConnectionFlowAccessor",
     "ServerLevelSongMixin",
     "LadderPoleMixin",
+    "FenceRailsMixin",
     "PoleLadderClimbMixin"
   ],
   "client": [
@@ -35,7 +36,10 @@
     "CreativeItemPickerMenuMixin",
     "CreativeScreenSelectedTabAccessor",
     "CreativeScreenBannersMixin",
-    "AirCurrentVenterParticlesMixin"
+    "ClientLanguageSingleGridNamesMixin",
+    "AirCurrentVenterParticlesMixin",
+    "TrueTypeFaceLockMixin",
+    "NativeImageFontLockMixin"
   ],
   "minVersion": "0.8"
 }

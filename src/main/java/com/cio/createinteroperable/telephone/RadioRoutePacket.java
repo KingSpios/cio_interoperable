@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Client -&gt; server: a Radio Telephone's route ({@link RadioRouting#DIRECT} / {@code RTI} /
- * {@code OFF}) and interconnect lock were set on its screen; with {@code ping}, its PING RTI key
+ * {@code OFF}) and exchange lock were set on its screen; with {@code ping}, its PING RTI key
  * was pressed as well.
  */
 public record RadioRoutePacket(BlockPos pos, int route, int lock, boolean ping) implements CustomPacketPayload {

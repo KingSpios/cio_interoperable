@@ -92,6 +92,25 @@ public class CpgEmbeddedConnectorBlock extends AbstractConnectorBlock {
         return EmbeddedConnector.placed(defaultBlockState(), context);
     }
 
+    /** Light stops at the walls ({@link EmbeddedLayout#occlusionShape}), not only at whole blocks. */
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(BlockState state,
+                                                                           net.minecraft.world.level.BlockGetter level,
+                                                                           BlockPos pos) {
+        return layout.occlusionShape(state);
+    }
+
+    /** Sky light does not fall through the hollow inside (it would, as a non-full block, down a ceiling box). */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {

@@ -224,7 +224,8 @@ public class InteroperableDoubleCouplerBlock extends ElectricBlock
                 Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_1"),
                 Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_2"),
                 Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_3"),
-                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_4"));
+                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_4"),
+                Component.translatable("block.createinteroperable.double_coupler.tooltip.detail_5"));
     }
 
     @Override

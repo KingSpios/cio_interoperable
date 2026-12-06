@@ -3,6 +3,7 @@ package com.cio.createinteroperable.mixin.crn;
 import com.cio.createinteroperable.CIOConfig;
 import com.cio.createinteroperable.grid.ApplianceGrid;
 import com.cio.createinteroperable.grid.ApplianceNode;
+import com.cio.createinteroperable.grid.ClusterFeedCache;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.grid.GridConnection;
 import net.minecraft.core.BlockPos;
@@ -211,14 +212,20 @@ public abstract class CrnDisplayNodeMixin implements ApplianceNode {
         Direction[] dirs = {
                 Direction.UP, Direction.DOWN, horizontal, horizontal.getOpposite()
         };
+        BlockPos start = self.getBlockPos();
+        Boolean cached = ClusterFeedCache.get(level, start);
+        if (cached != null) {
+            return cached;
+        }
         Set<BlockPos> seen = new HashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
-        BlockPos start = self.getBlockPos();
         seen.add(start);
         queue.add(start);
         while (!queue.isEmpty() && seen.size() <= 256) {
             BlockPos pos = queue.poll();
             if (level.getBlockEntity(pos) instanceof ApplianceNode node && node.applianceDirectlyFed()) {
+                // Every cell reached so far is on this board, so the whole board is fed.
+                ClusterFeedCache.put(level, seen, true);
                 return true;
             }
             for (Direction d : dirs) {
@@ -234,6 +241,10 @@ public abstract class CrnDisplayNodeMixin implements ApplianceNode {
                 seen.add(next);
                 queue.add(next);
             }
+        }
+        if (queue.isEmpty()) {
+            // The flood saw the whole board and no feed: unfed for every cell. A board past the cap is left uncached.
+            ClusterFeedCache.put(level, seen, false);
         }
         return false;
     }

@@ -6,5 +6,8 @@ public enum VillagerAnimationState {
     THINK,
     SHRUG,
     PICK_HIGH,
-    LOOK_AROUND
+    LOOK_AROUND,
+    CHAIR_SIT,
+    EAT,
+    PLANT
 }

@@ -43,7 +43,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
      */
     private static final int REFRESH_TICKS = 10;
     private static final float KNOB_EASE = 0.35f;
-    /** The frequency knob's sweep, degrees, as the Radio Telephone Interconnect's knobs. */
+    /** The frequency knob's sweep, degrees, as the Radio Telephone Exchange's knobs. */
     static final float KNOB_SWEEP = 270f;
     public static final int MAX_SETPOINT = (int) InverterDevice.MAX_DC;
 

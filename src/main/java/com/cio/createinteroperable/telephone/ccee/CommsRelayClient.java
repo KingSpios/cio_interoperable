@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Client side of the Radio Telephone Interconnect: opens its screen, and turns its two knobs
+ * Client side of the Radio Telephone Exchange: opens its screen, and turns its two knobs
  * the way the ComputerCraft CEE Addon's Radio Modem turns its own ({@code CEERadioKnobInput},
  * read from the 1.0.0+314b2cb jar): hold right-click on a knob and scroll. The left knob is
  * the frequency knob (the band's start, 0&ndash;6000; a quick run of notches speeds up from 1
@@ -54,7 +54,7 @@ public final class CommsRelayClient {
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, CommsRelayClient::onScroll);
     }
 
-    /** Opens the settings screen of the interconnect at {@code pos}. */
+    /** Opens the settings screen of the exchange at {@code pos}. */
     static void openScreen(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.level.getBlockEntity(pos) instanceof CommsRelayBlockEntity relay) {
@@ -62,7 +62,7 @@ public final class CommsRelayClient {
         }
     }
 
-    /** The value to show for {@code which} knob of the interconnect at {@code pos}: the one being turned, else the synced one. */
+    /** The value to show for {@code which} knob of the exchange at {@code pos}: the one being turned, else the synced one. */
     public static int shown(BlockPos pos, int which, int synced) {
         if (grabbed != null && grabbed.equals(pos) && knob == which) {
             return value;

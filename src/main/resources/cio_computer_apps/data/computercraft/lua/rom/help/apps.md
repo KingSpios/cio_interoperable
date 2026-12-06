@@ -10,6 +10,8 @@ Create: Interoperable installs these apps on every computer. Type the name to ru
 * `microcast` - broadcast a CIO Microphone over C:EE radio, or listen to one
 * `greenlight` - CEE-wired signals: traffic light lamps and phases, train signal aspects, all stop
 * `frostfire` - CIO Thermostats: room temperature, target, presets, room leaks, history, daily program
+* `wordshare` - a cosy word processor: paged or pageless documents in a grid or list, sharing between computers, browsing and downloading from a Wordserver's library, fax to phone numbers
+* `wordserver` - opens Wordshare as a Wordserver: holds and routes documents, keeps a library, and puts same-name uploads up for review in its Inbox
 
 Each app keeps its settings in a folder of the same name on this computer. Apps that offer "Run at boot" write a file in `startup/`.
 

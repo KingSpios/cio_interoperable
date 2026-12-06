@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Iden's Decor: its doors (own sliding ones too) while closed, and every window, which is a fixed pane.</li>
  *   <li>Advanced Chimneys chimneys: every {@code adchimneys:*_chimney}. A chimney is hollow; its flue runs to the
  *   sky, so it used to be a leak.</li>
+ *   <li>CIO's Simple Window 2x3 and Simple Door 3x4: shut, every cell seals; open, the opening cells (window: two lower
+ *   rows; door: the middle column) are an opening like a door.</li>
  *   <li>Every copycat, of any mod (see {@link #isCopycatWall}).</li>
  * </ul>
  * None of these mods is compiled against: blocks are recognised by registry id (and vanilla block classes).
@@ -36,6 +38,15 @@ public final class ClimatePlugs {
 
     private static final Map<Block, Kind> KINDS = new ConcurrentHashMap<>();
     private static final Map<Block, Property<?>> OPEN = new ConcurrentHashMap<>();
+
+    /**
+     * {@code createinteroperable:climate_openings}: blocks that seal like a door when their {@code open} property is
+     * false (Texel Utopia's windows and doors fill it). Read when a block is first classified, so a datapack change
+     * applies after a restart.
+     */
+    public static final net.minecraft.tags.TagKey<Block> CLIMATE_OPENINGS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(com.cio.createinteroperable.CreateInteroperable.ID, "climate_openings"));
 
     private ClimatePlugs() {
     }
@@ -77,6 +88,8 @@ public final class ClimatePlugs {
         }
         boolean opening = block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock
                 || "dramaticdoors".equals(namespace)
+                // Blocks other mods tag as openings (Texel Utopia's Simple Window / Simple Door cells): they open like a door
+                || block.builtInRegistryHolder().is(CLIMATE_OPENINGS)
                 || ("iden_decor".equals(namespace) && path.contains("door"))
                 // Other mods' doors, trapdoors, hatches and shutters that aren't vanilla subclasses (they still need
                 // an "open" property below, so a "doormat" or an "outdoor_lamp" stays out).
@@ -97,7 +110,8 @@ public final class ClimatePlugs {
      * door, which is a wall too.
      */
     private static boolean isCopycatWall(Block block, String namespace, String path) {
-        return block instanceof CopycatBlock || "copycats".equals(namespace) || "copycatplusadditions".equals(namespace)
+        return block instanceof CopycatBlock || block instanceof com.cio.createinteroperable.copycat.FlooringCopycatBlock
+                || "copycats".equals(namespace) || "copycatplusadditions".equals(namespace)
                 || "copycatsplus".equals(namespace) || namespace.contains("copycat") || path.contains("copycat");
     }
 

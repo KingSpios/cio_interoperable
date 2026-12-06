@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Client &rarr; server: the Radio Telephone Interconnect's screen was changed: label, area code
+ * Client &rarr; server: the Radio Telephone Exchange's screen was changed: label, area code
  * ({@link CommsRelayBlockEntity#ANY_AREA} for every area), the on/off switch, the station ID and
  * the lock ({@link CommsRelayBlockEntity#NO_ID} for none) and Keep Chunk Loaded. The band and level go as a
  * {@link com.cio.createinteroperable.telephone.RadioTuningPacket}, a ping as a {@link CommsRelayPingPacket}.

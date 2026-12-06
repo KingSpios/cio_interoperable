@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -264,7 +265,12 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
                 ? UtilityPoleSegment.MID : UtilityPoleSegment.TOP;
     }
 
-    /** Never joins its neighbours like a fence would; only the poles above and below matter. */
+    /**
+     * Never joins its neighbours by itself like a fence would; only the poles above and below
+     * matter. The one exception is a BASE's fence rails ({@link #hasFenceRails}), which only a
+     * wrench puts on. They come off by themselves when the fence beside them goes, or when the
+     * block stops being a BASE.
+     */
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
@@ -274,7 +280,56 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
             // The riser's sections come from the poles above and below: its pins may have changed.
             level.scheduleTick(pos, this, 1);
         }
-        return direction.getAxis().isVertical() ? state.setValue(SEGMENT, segmentAt(level, pos)) : state;
+        if (direction.getAxis().isHorizontal()) {
+            return hasFenceRails(state, direction) && !fenceRailsFit(state, direction, neighborState)
+                    ? state.setValue(PROPERTY_BY_DIRECTION.get(direction), false) : state;
+        }
+        BlockState next = state.setValue(SEGMENT, segmentAt(level, pos));
+        return next.getValue(SEGMENT) == UtilityPoleSegment.BASE ? next : withoutFenceRails(next);
+    }
+
+    // --- Fence rails (BASE) -------------------------------------------
+
+    /**
+     * Whether the BASE shows fence rails on {@code side}: vanilla's fence arm, cut to the
+     * pole's own space and wearing the fence's texture, with the fence beside it reaching
+     * back. Kept in the fence states the pole inherits from {@link FenceBlock}, which it
+     * otherwise never sets, so the fence's own {@code connectsTo} can see them
+     * ({@code mixin/FenceRailsMixin}) and the fence collision follows.
+     */
+    public static boolean hasFenceRails(BlockState state, Direction side) {
+        return side.getAxis().isHorizontal() && state.getValue(PROPERTY_BY_DIRECTION.get(side));
+    }
+
+    /**
+     * Whether a BASE can put rails on {@code side} toward {@code neighbour}: any block in
+     * {@code #minecraft:fences} built on {@link FenceBlock} (but not another pole), and not on
+     * the junction box's side, where the door swings out.
+     */
+    public static boolean fenceRailsFit(BlockState pole, Direction side, BlockState neighbour) {
+        return pole.getValue(SEGMENT) == UtilityPoleSegment.BASE && side.getAxis().isHorizontal() && side != pole.getValue(FACING)
+                && neighbour.getBlock() instanceof FenceBlock && !(neighbour.getBlock() instanceof UtilityPoleBlock<?>)
+                && neighbour.is(BlockTags.FENCES);
+    }
+
+    private static BlockState withoutFenceRails(BlockState state) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            state = state.setValue(PROPERTY_BY_DIRECTION.get(side), false);
+        }
+        return state;
+    }
+
+    /** The junction box's next side clockwise without fence rails; null when every other side has them. */
+    @Nullable
+    private static Direction nextBoxSide(BlockState state) {
+        Direction side = state.getValue(FACING);
+        for (int i = 0; i < 3; i++) {
+            side = side.getClockWise();
+            if (!hasFenceRails(state, side)) {
+                return side;
+            }
+        }
+        return null;
     }
 
     /** Any state change (a new segment, a turned junction box) re-checks the fittings and the wire nodes next tick. */
@@ -651,7 +706,7 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
         }
         boolean taken = layout.hasConnectorMount(side) || layout.hasPoleMount(side) || layout.hasHanger(side)
                 || pole.signs().at(side) != null || hasMetalArm(level, pos, side) || holdsDevice(level, pos, state, layout, side)
-                || PoleInsulators.hangsOn(level, pos, side) || layout.pinLadderOn(side)
+                || PoleInsulators.hangsOn(level, pos, side) || layout.pinLadderOn(side) || hasFenceRails(state, side)
                 || (state.getValue(SEGMENT) == UtilityPoleSegment.BASE && state.getValue(FACING) == side);
         if (taken) {
             return deny(level, pos, player, Lang.component("utility_pole.side_taken_for_riser"));
@@ -681,6 +736,7 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
             boolean taken = layout.hasConnectorMount(side) || layout.hasPoleMount(side) || layout.hasHanger(side)
                     || layout.hasRiser(side) || pole.signs().at(side) != null || hasMetalArm(level, pos, side)
                     || holdsDevice(level, pos, state, layout, side) || PoleInsulators.hangsOn(level, pos, side)
+                    || hasFenceRails(state, side)
                     || (state.getValue(SEGMENT) == UtilityPoleSegment.BASE && state.getValue(FACING) == side);
             if (taken) {
                 return deny(level, pos, player, Lang.component("utility_pole.side_taken_for_pin_ladder"));
@@ -857,8 +913,30 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
             return InteractionResult.SUCCESS;
         }
         if (segment == UtilityPoleSegment.BASE) {
+            // A fence beside the clicked side: the wrench joins the pole to it, or parts them again.
+            if (fenceRailsFit(state, side, level.getBlockState(pos.relative(side)))) {
+                if (!level.isClientSide) {
+                    boolean on = !hasFenceRails(state, side);
+                    level.setBlockAndUpdate(pos, state.setValue(PROPERTY_BY_DIRECTION.get(side), on));
+                    if (on) {
+                        IWrenchable.playRotateSound(level, pos);
+                    } else {
+                        IWrenchable.playRemoveSound(level, pos);
+                    }
+                }
+                return InteractionResult.SUCCESS;
+            }
+            // Otherwise the junction box turns, skipping sides joined to a fence.
+            Direction next = nextBoxSide(state);
+            if (next == null) {
+                if (!level.isClientSide && player != null) {
+                    player.displayClientMessage(Lang.component("utility_pole.box_fenced_in"), true);
+                    AllSoundEvents.DENY.playOnServer(level, pos);
+                }
+                return InteractionResult.SUCCESS;
+            }
             if (!level.isClientSide) {
-                level.setBlockAndUpdate(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()));
+                level.setBlockAndUpdate(pos, state.setValue(FACING, next));
                 IWrenchable.playRotateSound(level, pos);
             }
             return InteractionResult.SUCCESS;
@@ -991,6 +1069,7 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
             lines.add(Component.translatable("block.createinteroperable.utility_pole.tooltip.riser"));
         }
         lines.add(Component.translatable("block.createinteroperable.utility_pole.tooltip.pin_ladder"));
+        lines.add(Component.translatable("block.createinteroperable.utility_pole.tooltip.fence_rails"));
         lines.add(Component.translatable("block.createinteroperable.utility_pole.tooltip.wood"));
         lines.add(Component.translatable("block.createinteroperable.utility_pole.tooltip.wrench"));
         CIOTooltips.details(tooltip, lines.toArray(Component[]::new));

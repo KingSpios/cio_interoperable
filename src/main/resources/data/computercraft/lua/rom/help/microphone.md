@@ -4,7 +4,8 @@ Hears what is around it the way a CIO phone on a call does, for this computer: v
 ## Wiring
 * All three pins stick out of the back of the base (its north side when the grille faces south): data in the middle (a Peripheral Cable to this computer), and the supply, 12-240 V, 2 W: seen from the front, - on the left and + on the right.
 * Its switch is the indicator light on the front of the base (a Create value box: OFF / ON). ON only takes while it is powered, and it drops back to OFF after a second without power. The light glows while it is on.
-* It listens only while it is on and a computer listens: mounted on one, or read in the last 5 seconds.
+* It listens only while it is on and something listens: a computer (mounted on one, or read in the last 5 seconds) or a wired speaker.
+* Speakers wired to the data pin play what it hears directly, with no program. Each needs its own power; up to 8.
 * Range: voices as far as a phone picks them up (5 blocks by default, half when whispering), other sounds 16 blocks.
 
 ## Methods

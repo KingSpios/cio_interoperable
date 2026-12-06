@@ -8,12 +8,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -327,8 +325,8 @@ public final class RoomScan {
                     flood.belowFloor.add(next.immutable());
                     continue;
                 }
-                FluidState fluid = state.getFluidState();
-                if (fluid.isSource() && fluid.is(FluidTags.WATER)) {
+                // Plain water only: freezing turns the block to ice, and a waterlogged block would go with it.
+                if (state.is(Blocks.WATER) && state.getFluidState().isSource()) {
                     flood.water.add(next);
                 }
                 flood.cells.add(next);

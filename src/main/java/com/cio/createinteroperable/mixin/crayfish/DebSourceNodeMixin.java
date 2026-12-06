@@ -155,8 +155,14 @@ public abstract class DebSourceNodeMixin {
         // another source's own territory. Detecting a shared network
         // therefore needs a raw walk of the actual connection graph first,
         // ignoring that filtering.
-        boolean conflict = cio$networkHasOtherSource();
-        be.setNetworkConflict(conflict);
+        // The raw walk is re-run every few ticks (boards staggered), not every tick: wiring rarely changes.
+        boolean conflict;
+        if (com.cio.createinteroperable.grid.ApplianceSource.conflictCheckDue(level, be.getBlockPos())) {
+            conflict = cio$networkHasOtherSource();
+            be.setNetworkConflict(conflict);
+        } else {
+            conflict = be.sourceHasNetworkConflict();
+        }
         if (conflict) {
             be.reportLinkedAppliances(new double[poolCount], new int[poolCount]);
             return;

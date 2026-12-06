@@ -58,4 +58,20 @@ class GridStandardTest {
         assertEquals(1.0, GridStandard.ceeFactor());
         assertEquals(300.0, GridStandard.creativeBatteryVolts(300.0));
     }
+
+    @Test
+    void wideRangeFollowsLowAndMainsCentres() {
+        assertEquals("12-240", GridStandard.OFF.wideRangeText());
+        assertEquals(10.5, GridStandard.OFF.widePowered());
+        assertEquals(252.0, GridStandard.OFF.wideLimit());
+        assertEquals("12-120", GridStandard.V12_120.wideRangeText());
+        assertEquals("24-240", GridStandard.V24_240.wideRangeText());
+        assertEquals("30-300", GridStandard.V300.wideRangeText());
+        assertEquals(21.0, GridStandard.V24_240.widePowered(), 1e-9);
+        assertEquals(264.0, GridStandard.V24_240.wideLimit(), 1e-9);
+        assertEquals(10.5, GridStandard.V12_120.widePowered(), 1e-9);
+        assertEquals(132.0, GridStandard.V12_120.wideLimit(), 1e-9);
+        assertEquals(26.25, GridStandard.V300.widePowered(), 1e-9);
+        assertEquals(330.0, GridStandard.V300.wideLimit(), 1e-9);
+    }
 }

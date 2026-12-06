@@ -232,6 +232,24 @@ public class UrbanWashingMachineBlockEntity extends BaseContainerBlockEntity imp
     }
 
     /**
+     * Whether a cycle could start once something is loaded and the POWER switch is on: powered, watered, not already
+     * running. For TownTopia residents, who check before they walk over (they flip POWER themselves).
+     */
+    public boolean couldRunCycle() {
+        return !running && nodePowered && hasWater();
+    }
+
+    /** The first empty drum slot, or -1 when the drum is full. */
+    public int freeSlot() {
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
      * The START switch, from the GUI. Flipping it on begins a cycle if the machine is ready (the
      * water is taken now); flipping it back mid-cycle abandons the cycle (the water is spent).
      * With a cycle not possible it just clicks and the switch falls back.

@@ -78,7 +78,7 @@ import java.util.Set;
  * the radio methods, a CEE wire carries wired calls to other phones' taps.</p>
  *
  * <p>Route ({@link Route}): {@code DIRECT}, its own antennas as above; {@code RTI}, the
- * antennas quiet and the phone a wired phone of a Radio Telephone Interconnect its wire reaches
+ * antennas quiet and the phone a wired phone of a Radio Telephone Exchange its wire reaches
  * (the nearest, or the one {@link #rtiLock} names), which carries its radio calls and its
  * trunk calls; {@code OFF}, wire calls only. {@link #pingRti} finds the nearest reachable one.</p>
  */
@@ -136,7 +136,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
     /** Keeps its chunk loaded and ticking (see {@link RadioChunkLoading}). */
     private boolean keepLoaded;
 
-    /** How its calls leave it: its own antennas, an interconnect on its wire, or the wire alone. */
+    /** How its calls leave it: its own antennas, an exchange on its wire, or the wire alone. */
     public enum Route {
         DIRECT, RTI, OFF;
 
@@ -150,17 +150,17 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
         }
     }
 
-    /** How often (RTI route) it re-chooses its interconnect, and how long a ping's answer shows. */
+    /** How often (RTI route) it re-chooses its exchange, and how long a ping's answer shows. */
     private static final int RTI_CHOOSE_EVERY_TICKS = 20;
     public static final int PING_SHOW_TICKS = 200;
 
     private Route route = Route.DIRECT;
-    /** The interconnect ID it is locked to on the RTI route, or {@link CommsRelayBlockEntity#NO_ID} for the nearest. */
+    /** The exchange ID it is locked to on the RTI route, or {@link CommsRelayBlockEntity#NO_ID} for the nearest. */
     private int rtiLock = CommsRelayBlockEntity.NO_ID;
-    /** Server: the interconnect it uses now (RTI route), or null. */
+    /** Server: the exchange it uses now (RTI route), or null. */
     @Nullable
     private BlockPos rtiPos;
-    /** Synced: that interconnect as the screen shows it - found, its ID, label, switched on. */
+    /** Synced: that exchange as the screen shows it - found, its ID, label, switched on. */
     private boolean rtiFound;
     private int rtiId;
     private String rtiLabel = "";
@@ -237,7 +237,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
     /**
      * A wired call on the data pin, as any CIO phone, a radio path to another radio phone, or
      * (through {@link com.cio.createinteroperable.telephone.TelephoneBridges}) a radio path to a
-     * Radio Telephone Interconnect whose tap reaches a wired phone.
+     * Radio Telephone Exchange whose tap reaches a wired phone.
      */
     @Override
     public boolean canReach(TelephoneNode other) {
@@ -250,8 +250,8 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
     /**
      * Listen before talk: a radio call (not one the data pin's wire carries) needs a channel
      * in the band that is clear at both phones. Both phones move to the highest one; with
-     * none clear, the call is refused. A call to a wired phone through an interconnect takes
-     * a free channel of the interconnect's band instead ({@link CommsRelayBlockEntity#claim}).
+     * none clear, the call is refused. A call to a wired phone through an exchange takes
+     * a free channel of the exchange's band instead ({@link CommsRelayBlockEntity#claim}).
      */
     @Override
     public boolean channelBusyFor(TelephoneNode target) {
@@ -287,7 +287,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
         return -1;
     }
 
-    /** A wired phone calls this one through an interconnect: the same channel hunt, from the other end. */
+    /** A wired phone calls this one through an exchange: the same channel hunt, from the other end. */
     @Override
     public boolean channelBusyForIncoming(TelephoneNode caller) {
         if (!onAir()) {
@@ -297,7 +297,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
                 && relayBusy(caller);
     }
 
-    /** True (and why) when the interconnect joining this phone to the wired phone {@code wired} has no channel free. */
+    /** True (and why) when the exchange joining this phone to the wired phone {@code wired} has no channel free. */
     private boolean relayBusy(TelephoneNode wired) {
         CommsRelayBlockEntity relay = CommsRelays.carrier(this, wired);
         if (relay == null) {
@@ -333,7 +333,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
         return rtiLock;
     }
 
-    /** Sets the route and the interconnect lock ({@link CommsRelayBlockEntity#NO_ID}: the nearest). */
+    /** Sets the route and the exchange lock ({@link CommsRelayBlockEntity#NO_ID}: the nearest). */
     public void setRoute(Route route, int lock) {
         Route was = this.route;
         this.route = route;
@@ -348,7 +348,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
         notifyUpdate();
     }
 
-    /** Server: the interconnect it uses on the RTI route (null on another route, or none reachable). */
+    /** Server: the exchange it uses on the RTI route (null on another route, or none reachable). */
     @Nullable
     BlockPos rtiPos() {
         return route == Route.RTI ? rtiPos : null;
@@ -421,7 +421,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
         };
     }
 
-    /** Finds the nearest interconnect its wire reaches (whatever the route), for the screen's LCD. */
+    /** Finds the nearest exchange its wire reaches (whatever the route), for the screen's LCD. */
     @Override
     public void pingRti() {
         if (!(level instanceof ServerLevel server)) {
@@ -436,7 +436,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
         notifyUpdate();
     }
 
-    /** The RTI route's interconnect: the locked one if the wire reaches it, else the nearest; the LCD's view of it. */
+    /** The RTI route's exchange: the locked one if the wire reaches it, else the nearest; the LCD's view of it. */
     private void chooseRti(ServerLevel server) {
         CommsRelayBlockEntity relay = route == Route.RTI ? CommsRelays.nearestOnWire(server, this, rtiLock) : null;
         rtiPos = relay != null ? relay.getBlockPos().immutable() : null;
@@ -751,7 +751,7 @@ public class RadioTelephoneBlockEntity extends SmartBlockEntity
 
     /**
      * The far end of this call's radio path: the far phone when the call goes over the radio
-     * (not the data pin's wire), or the interconnect carrying a call to a wired phone; null
+     * (not the data pin's wire), or the exchange carrying a call to a wired phone; null
      * for a wired call.
      */
     @Nullable

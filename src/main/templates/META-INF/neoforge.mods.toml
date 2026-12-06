@@ -85,6 +85,13 @@ license="${mod_license}"
 [[mixins]]
     config="createinteroperable.letsdo.crayfish.mixin.json"
 
+# Shared cooking heat: Let's Do pots/pans/kettles heat on a powered Refurbished
+# stove, and the Refurbished frying pan cooks on a lit Let's Do stove (see
+# com.cio.createinteroperable.cooking). LetsDoCookingMixinPlugin gate: no-op
+# without Refurbished Furniture; each Let's Do target is name-targeted.
+[[mixins]]
+    config="createinteroperable.letsdocooking.mixin.json"
+
 # MrCrayfish's Refurbished Furniture electricity + water-fixture integration.
 # Every mixin here hard-references com.mrcrayfish.* and is disabled wholesale by
 # CrayfishMixinPlugin when Refurbished Furniture is absent, so Crayfish is a soft
@@ -176,6 +183,16 @@ license="${mod_license}"
 # only Create + vanilla; a no-op without Dramatic Doors.
 [[mixins]]
     config="createinteroperable.dramaticdoors.mixin.json"
+
+# Fairy Lights: its strings (buntings, lights, garlands, tinsel) tie to Utility Poles.
+# Name-targeted; a no-op without Fairy Lights.
+[[mixins]]
+    config="createinteroperable.fairylights.mixin.json"
+
+# Fairy Lights on Electro Energetics (client side): hides the hidden wires inside a string and
+# shows string-end nodes only to a player holding a wire spool. Both mods required.
+[[mixins]]
+    config="createinteroperable.fairylights.cee.mixin.json"
 
 # Special integration (config, off by default). Name-targeted, vanilla types
 # only; applies with both of its mods installed, inert while the option is off.

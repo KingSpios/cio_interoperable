@@ -1,0 +1,14 @@
+newmtl casing
+map_Kd createinteroperable:block/radio_bling/casing
+newmtl knob
+map_Kd createinteroperable:block/radio_bling/knob
+newmtl back_plate
+map_Kd createinteroperable:block/radio_bling/back_plate
+newmtl pins
+map_Kd createinteroperable:block/radio_bling/pins
+newmtl needle
+map_Kd createinteroperable:block/radio_bling/needle
+newmtl gauge_hider
+map_Kd createinteroperable:block/radio_bling/gauge_hider
+newmtl paper
+map_Kd createinteroperable:block/radio_bling/paper

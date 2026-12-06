@@ -27,14 +27,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -998,15 +996,17 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         }
         int elapsedTicks = freezeScanComputedAtTick < 0 ? FREEZE_SCAN_INTERVAL_TICKS : (int) (gameTime - freezeScanComputedAtTick);
         freezeScanComputedAtTick = gameTime;
-        int requiredTicks = freezeRequiredTicks(room.temperatureC());
+        // Open space is the outside: the weather freezes (or doesn't) what lies there, not the room.
+        int requiredTicks = room.isOpen() ? Integer.MAX_VALUE : freezeRequiredTicks(room.temperatureC());
         if (requiredTicks == Integer.MAX_VALUE) {
             freezeExposureTicks.clear();
             return;
         }
         Set<BlockPos> stillWater = new HashSet<>();
         for (BlockPos pos : room.waterSources()) {
-            FluidState fluid = serverLevel.getFluidState(pos);
-            if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) {
+            // Only a plain water block freezes: a waterlogged slab, fence or pipe would be replaced by the ice, whole.
+            BlockState water = serverLevel.getBlockState(pos);
+            if (!water.is(Blocks.WATER) || !water.getFluidState().isSource()) {
                 continue;
             }
             stillWater.add(pos);

@@ -122,7 +122,7 @@ ascent 7 and FreeType `getTop() = 7 - bearingTop` agree; verified in the 1.21.1 
   `FT_Get_Font_Format == "TrueType"`, so .otf/CFF must be converted. OFL counts a subset as a modified
   version: fonts with a Reserved Font Name ship unmodified.
 - JSON per font: `ttf` provider (`size` 24, `oversample` 4 -> 96 px/em rasters, nearest-sampled) then
-  `{"type":"reference","id":"minecraft:default"}` so a missing glyph (e.g. Cyrillic in Comic Neue, `ł`
+  vanilla's `minecraft:include/space|default|unifont` references (NEVER `minecraft:default`, see 0.1.451) so a missing glyph (e.g. Cyrillic in Comic Neue, `ł`
   in Maguntia) falls back glyph by glyph. Known wart: fallback glyphs are vanilla-size (8 units) inside a
   24-unit line, so they look small.
 - **Client fallback** (`LetterinoFonts`): server stores only the enum; the client measures "H" in the
@@ -193,3 +193,16 @@ faces, partial-glyph clipping in scroll mode.
 - **Pole:** `UtilityPoleMounts.kindAt` gives any `Letterino.Sign` whose `baseSide` points at the pole the tall BLOCK bracket (the telephone one); `isDevice` counts the item.
 - **Defaults:** new panels Align CENTER + Fit AUTO (saved signs keep theirs; three tests pin the old values).
 - **Screen:** card = `CreateStyle.entryCard` (schedule entry: light rim, dark border, medium body, 3 px light header band the chosen tab joins); every button = `CreateStyle.pill` (Create's schedule condition box art, schedule.png u116/123/144 v239; off = tinted 0.56, hover 0.74); font tiles = `CreateStyle.plate`; text on the card white, no shadow; lamps moved to x+8 off the pill's point.
+
+## 0.1.427: Neon Blur toggle (not playtested)
+
+- User: the halo looked odd on non-Minecraft fonts for some players. Per-panel setting `neonBlur` (default **on**; NBT `NeonBlur`, missing = on, so old signs keep the halo), in `LetterinoSettings` (all six places).
+- `LetterinoRenderer.drawLetters`: halo drawn when `s.neonBlur || font.font() == MINECRAFT` (`font.font()` is the font actually used after client fallback, so a missing TTF falls back with its halo).
+- Font tab: full-width key "Render Neon Blur for non-Minecraft fonts" at `BLUR_Y` 115 (x PAD, w CARD_W - 2*PAD); note moved to `NOTE_Y` 136. Lang `letterino.screen.neon_blur` + `letterino.tip.neon_blur` in all eight files. Preview never drew the halo, unchanged.
+
+## 0.1.451: font JSONs never reference `minecraft:default` (I-Want-A-Better-Font crash)
+
+- **Cause (verified in the 1.21.1 sources):** `FontManager.finalizeProviderLoading` runs one background task per font set, in parallel, calling `getGlyph` on every provider for every glyph. `TrueTypeGlyphProvider.getGlyph` = `FT_Load_Glyph` on its face with no lock (only face create/destroy hold `FreeTypeUtil.LIBRARY_LOCK`). A `reference` shares the provider instance, so when I-Want-A-Better-Font turns `minecraft:default` into a TrueType-only stack, our seven sets plus default read one FreeType face from 8 threads at once: native crash at load. Without the mod, default is bitmap (thread-safe); without CIO, only one set uses the face.
+- **Fix:** each Letterino JSON = its ttf, then vanilla's own chain `minecraft:include/space`, `include/default` (filter uniform:false), `include/unifont` (bitmap/unihex, which vanilla shares across threads). `FontJsonReferencesTest` fails on any font `reference` outside `minecraft:include/`. Residual: a pack that makes `include/default` TrueType would reopen it.
+- **Support:** new `font/letterino/minecraft.json` (just that chain). `LetterinoFonts.location(MINECRAFT)` = `createinteroperable:letterino/minecraft` while loaded (probe "i" == 2; "H" can't tell, the missing glyph is 6 wide too), else `Style.DEFAULT_FONT`. So a sign's "Minecraft" font stays the bitmap font with correct `LetterinoFont` metrics even when a font mod replaced the game font.
+- **0.1.452 closes the residual gap for every pack/mod:** client mixins `mixin/TrueTypeFaceLockMixin` (`@WrapMethod` `getGlyph` + `getSupportedGlyphs`, `synchronized` on the provider's `FT_Face`) and `mixin/NativeImageFontLockMixin` (`copyFromFont`, same face object, since the provider passes its own `face`). A shared TrueType face is now read by one thread at a time; different faces still load in parallel; after load only the render thread reads, so the lock is uncontended. The JSON rule + test stay as defence in depth.

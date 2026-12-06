@@ -27,17 +27,6 @@ import com.cio.createinteroperable.letterino.LetterinoBlockEntity;
 import com.cio.createinteroperable.streetlight.StreetlightLightBlock;
 import com.cio.createinteroperable.streetlight.cee.CeeStreetlightBlock;
 import com.cio.createinteroperable.streetlight.cee.CeeStreetlightBlockEntity;
-import com.cio.createinteroperable.trafficsignal.cee.FlaresleyBlock;
-import com.cio.createinteroperable.trafficsignal.cee.TrainSignalBlockEntity;
-import com.cio.createinteroperable.trafficsignal.cee.FlaresleyTopBlock;
-import com.cio.createinteroperable.trafficsignal.cee.SearchsleyBlock;
-import com.cio.createinteroperable.trafficsignal.cee.TopsleyBlock;
-import com.cio.createinteroperable.trafficsignal.cee.CrossingsleyBlock;
-import com.cio.createinteroperable.trafficsignal.cee.CrossingsleyTopBlock;
-import com.cio.createinteroperable.trafficsignal.cee.TrainSignalHead;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalBlock;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalBlockEntity;
-import com.cio.createinteroperable.trafficsignal.cee.TrafficSignalTopBlock;
 import com.cio.createinteroperable.telephone.cee.CeeTelephoneBlock;
 import com.cio.createinteroperable.telephone.cee.CeeTelephoneBlockEntity;
 import com.cio.createinteroperable.CreateInteroperable;
@@ -186,86 +175,6 @@ public final class ElectroEnergeticsModule {
                     .requiresCorrectToolForDrops()
                     .noOcclusion()));
 
-    /** CEE Traffic Signal (lower block, placed by the player): pins, device, controller. */
-    public static final DeferredBlock<TrafficSignalBlock> CEE_TRAFFIC_SIGNAL = BLOCKS.register("cee_traffic_signal",
-            () -> new TrafficSignalBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion()
-                    ));
-
-    /** The Traffic Signal's upper block (no item; placed and removed with the lower one). */
-    public static final DeferredBlock<TrafficSignalTopBlock> CEE_TRAFFIC_SIGNAL_TOP = BLOCKS.register("cee_traffic_signal_top",
-            () -> new TrafficSignalTopBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .noOcclusion()
-                    .noLootTable()
-                    ));
-
-    /** CEE-wired Train Signal (Flaresley, lower block, placed by the player): pins, device, aspects. */
-    public static final DeferredBlock<FlaresleyBlock> CEE_FLARESLEY_SIGNAL = BLOCKS.register("cee_flaresley_signal",
-            () -> new FlaresleyBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion()
-                    ));
-
-    /** The Train Signal's upper block (no item; placed and removed with the lower one). */
-    public static final DeferredBlock<FlaresleyTopBlock> CEE_FLARESLEY_SIGNAL_TOP = BLOCKS.register("cee_flaresley_signal_top",
-            () -> new FlaresleyTopBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .noOcclusion()
-                    .noLootTable()
-                    ));
-
-    /** CEE-wired Searchlight Signal (Searchsley): one block, one lens in four colours. */
-    public static final DeferredBlock<SearchsleyBlock> CEE_SEARCHSLEY_SIGNAL = BLOCKS.register("cee_searchsley_signal",
-            () -> new SearchsleyBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion()
-                    ));
-
-    /** CEE-wired Indicator Signal (Topsley): one block, one lens with fifteen displays (colours and lit symbols). */
-    public static final DeferredBlock<TopsleyBlock> CEE_TOPSLEY_SIGNAL = BLOCKS.register("cee_topsley_signal",
-            () -> new TopsleyBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion()
-                    ));
-
-    /** CEE-wired Crossing Light (Crossingsley, lower block, placed by the player): two lamps, red / yellow / white. */
-    public static final DeferredBlock<CrossingsleyBlock> CEE_CROSSINGSLEY_SIGNAL = BLOCKS.register("cee_crossingsley_signal",
-            () -> new CrossingsleyBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion()
-                    ));
-
-    /** The Crossing Light's upper block (no item; placed and removed with the lower one). */
-    public static final DeferredBlock<CrossingsleyTopBlock> CEE_CROSSINGSLEY_SIGNAL_TOP = BLOCKS.register("cee_crossingsley_signal_top",
-            () -> new CrossingsleyTopBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f, 6.0f)
-                    .sound(SoundType.METAL)
-                    .noOcclusion()
-                    .noLootTable()
-                    ));
-
     /** CEE-only Mini Double Connector — two separate pins, no CPG equivalent. */
     public static final DeferredBlock<CeeMiniConnectorBlock> CEE_MINI_CONNECTOR = BLOCKS.register("cee_mini_connector",
             () -> new CeeMiniConnectorBlock(BlockBehaviour.Properties.of()
@@ -281,8 +190,7 @@ public final class ElectroEnergeticsModule {
             () -> new CeeEmbeddedConnectorBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(1.5f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion(),
+                    .requiresCorrectToolForDrops(),
                     EmbeddedLayout.SMALL, CIODevices.EMBEDDED_CONNECTOR::get, () -> ElectroEnergeticsModule.CEE_EMBEDDED_CONNECTOR_BE.get()));
 
     /** CEE Large Embedded Panel &mdash; the Embedded Connector's big brother: twenty pins on five walls; its CPG twin is in PowerGridModule. */
@@ -290,8 +198,7 @@ public final class ElectroEnergeticsModule {
             () -> new CeeEmbeddedConnectorBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(1.5f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .noOcclusion(),
+                    .requiresCorrectToolForDrops(),
                     EmbeddedLayout.LARGE, CIODevices.LARGE_EMBEDDED_PANEL::get, () -> ElectroEnergeticsModule.CEE_LARGE_EMBEDDED_PANEL_BE.get()));
 
     /** Utility Pole &mdash; a wooden fence post whose pins carry CEE wires; one item builds the whole column. */
@@ -407,30 +314,6 @@ public final class ElectroEnergeticsModule {
                     (pos, state) -> new CeeStreetlightBlockEntity(ElectroEnergeticsModule.CEE_STREETLIGHT_BE.get(), pos, state),
                     ElectroEnergeticsModule.CEE_STREETLIGHT.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrafficSignalBlockEntity>> CEE_TRAFFIC_SIGNAL_BE =
-            BLOCK_ENTITIES.register("cee_traffic_signal", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new TrafficSignalBlockEntity(ElectroEnergeticsModule.CEE_TRAFFIC_SIGNAL_BE.get(), pos, state),
-                    ElectroEnergeticsModule.CEE_TRAFFIC_SIGNAL.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrainSignalBlockEntity>> CEE_FLARESLEY_SIGNAL_BE =
-            BLOCK_ENTITIES.register("cee_flaresley_signal", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new TrainSignalBlockEntity(ElectroEnergeticsModule.CEE_FLARESLEY_SIGNAL_BE.get(), pos, state, TrainSignalHead.FLARESLEY),
-                    ElectroEnergeticsModule.CEE_FLARESLEY_SIGNAL.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrainSignalBlockEntity>> CEE_SEARCHSLEY_SIGNAL_BE =
-            BLOCK_ENTITIES.register("cee_searchsley_signal", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new TrainSignalBlockEntity(ElectroEnergeticsModule.CEE_SEARCHSLEY_SIGNAL_BE.get(), pos, state, TrainSignalHead.SEARCHSLEY),
-                    ElectroEnergeticsModule.CEE_SEARCHSLEY_SIGNAL.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrainSignalBlockEntity>> CEE_TOPSLEY_SIGNAL_BE =
-            BLOCK_ENTITIES.register("cee_topsley_signal", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new TrainSignalBlockEntity(ElectroEnergeticsModule.CEE_TOPSLEY_SIGNAL_BE.get(), pos, state, TrainSignalHead.TOPSLEY),
-                    ElectroEnergeticsModule.CEE_TOPSLEY_SIGNAL.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrainSignalBlockEntity>> CEE_CROSSINGSLEY_SIGNAL_BE =
-            BLOCK_ENTITIES.register("cee_crossingsley_signal", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new TrainSignalBlockEntity(ElectroEnergeticsModule.CEE_CROSSINGSLEY_SIGNAL_BE.get(), pos, state, TrainSignalHead.CROSSINGSLEY),
-                    ElectroEnergeticsModule.CEE_CROSSINGSLEY_SIGNAL.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CeeEmbeddedConnectorBlockEntity>> CEE_EMBEDDED_CONNECTOR_BE =
             BLOCK_ENTITIES.register("cee_embedded_connector", () -> BlockEntityType.Builder.of(
@@ -498,20 +381,6 @@ public final class ElectroEnergeticsModule {
     public static final DeferredItem<BlockItem> CEE_STREETLIGHT_ITEM = ITEMS.registerSimpleBlockItem(
             "cee_streetlight", ElectroEnergeticsModule.CEE_STREETLIGHT);
 
-    public static final DeferredItem<BlockItem> CEE_TRAFFIC_SIGNAL_ITEM = ITEMS.registerSimpleBlockItem(
-            "cee_traffic_signal", ElectroEnergeticsModule.CEE_TRAFFIC_SIGNAL);
-
-    public static final DeferredItem<BlockItem> CEE_FLARESLEY_SIGNAL_ITEM = ITEMS.registerSimpleBlockItem(
-            "cee_flaresley_signal", ElectroEnergeticsModule.CEE_FLARESLEY_SIGNAL);
-
-    public static final DeferredItem<BlockItem> CEE_SEARCHSLEY_SIGNAL_ITEM = ITEMS.registerSimpleBlockItem(
-            "cee_searchsley_signal", ElectroEnergeticsModule.CEE_SEARCHSLEY_SIGNAL);
-
-    public static final DeferredItem<BlockItem> CEE_TOPSLEY_SIGNAL_ITEM = ITEMS.registerSimpleBlockItem(
-            "cee_topsley_signal", ElectroEnergeticsModule.CEE_TOPSLEY_SIGNAL);
-
-    public static final DeferredItem<BlockItem> CEE_CROSSINGSLEY_SIGNAL_ITEM = ITEMS.registerSimpleBlockItem(
-            "cee_crossingsley_signal", ElectroEnergeticsModule.CEE_CROSSINGSLEY_SIGNAL);
 
     public static final DeferredItem<BlockItem> CEE_INVERTER_ITEM = ITEMS.registerSimpleBlockItem(
             "cee_inverter", ElectroEnergeticsModule.CEE_INVERTER);
@@ -569,6 +438,9 @@ public final class ElectroEnergeticsModule {
         CeeDisplaySources.register(modEventBus, CEE_COMPACT_TRANSFORMER_BE, CEE_TRI_PHASE_TRANSFORMER_BE);
         // CEE's own Connector sits flush on a Utility Pole MID (see PoleInsulators).
         modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(PoleInsulators::install));
+        // CEE's Resistive Heater heats Create boilers (CEE never registers it as a BoilerHeater).
+        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(
+                com.cio.createinteroperable.cee.CeeResistiveHeaterBoiler::install));
 
         CIOCreativeTab.add(CIOCreativeTab.Section.CLIMATE, CEE_AIRCON_MOTOR_BOTTOM_ITEM, CIOCreativeTab.CLIMATE_BLOCKS);
         CIOCreativeTab.add(CIOCreativeTab.Section.CLIMATE, CEE_DUCT_HEATER_ITEM, CIOCreativeTab.CLIMATE_BLOCKS);
@@ -585,11 +457,6 @@ public final class ElectroEnergeticsModule {
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_RECTIFIER_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_STREETLIGHT_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, LETTERINO_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.TEXEL_UTOPIA, CEE_TRAFFIC_SIGNAL_ITEM, CIOCreativeTab.TEXEL_UTOPIA);
-        CIOCreativeTab.add(CIOCreativeTab.Section.TEXEL_UTOPIA, CEE_FLARESLEY_SIGNAL_ITEM, CIOCreativeTab.TEXEL_UTOPIA);
-        CIOCreativeTab.add(CIOCreativeTab.Section.TEXEL_UTOPIA, CEE_SEARCHSLEY_SIGNAL_ITEM, CIOCreativeTab.TEXEL_UTOPIA);
-        CIOCreativeTab.add(CIOCreativeTab.Section.TEXEL_UTOPIA, CEE_TOPSLEY_SIGNAL_ITEM, CIOCreativeTab.TEXEL_UTOPIA);
-        CIOCreativeTab.add(CIOCreativeTab.Section.TEXEL_UTOPIA, CEE_CROSSINGSLEY_SIGNAL_ITEM, CIOCreativeTab.TEXEL_UTOPIA);
         CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, CEE_INVERTER_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_MINI_CONNECTOR_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_EMBEDDED_CONNECTOR_ITEM);
@@ -606,12 +473,6 @@ public final class ElectroEnergeticsModule {
         PayloadRegistrar registrar = event.registrar(CreateInteroperable.ID);
         registrar.playToServer(InverterSettingsPacket.TYPE, InverterSettingsPacket.STREAM_CODEC, InverterSettingsPacket::handle);
         registrar.playToServer(RectifierSettingsPacket.TYPE, RectifierSettingsPacket.STREAM_CODEC, RectifierSettingsPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.trafficsignal.cee.TrafficSignalEditPacket.TYPE,
-                com.cio.createinteroperable.trafficsignal.cee.TrafficSignalEditPacket.STREAM_CODEC,
-                com.cio.createinteroperable.trafficsignal.cee.TrafficSignalEditPacket::handle);
-        registrar.playToServer(com.cio.createinteroperable.trafficsignal.cee.TrainSignalEditPacket.TYPE,
-                com.cio.createinteroperable.trafficsignal.cee.TrainSignalEditPacket.STREAM_CODEC,
-                com.cio.createinteroperable.trafficsignal.cee.TrainSignalEditPacket::handle);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

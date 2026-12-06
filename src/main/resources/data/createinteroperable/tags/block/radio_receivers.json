@@ -1,5 +1,6 @@
 {
   "values": [
-    {"id": "beachparty:radio", "required": false}
+    {"id": "beachparty:radio", "required": false},
+    {"id": "createinteroperable:radio_bling", "required": false}
   ]
 }

@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>Readouts</b>: Energy Meter odometer drums, rolled from CEE's own digit strip
  *   ({@code electroenergetics:textures/gui/energy_meter.png}): frequency, volts per phase and
  *   load, over the meter's glowing line, lit as far as the load.</li>
- *   <li><b>Instruments</b>: the Radio Telephone Interconnect's LCD in its speckled steel bezel
+ *   <li><b>Instruments</b>: the Radio Telephone Exchange's LCD in its speckled steel bezel
  *   (state, DC input, each phase, output), and a round phasor dial in the Synchroscope's spirit.</li>
  *   <li><b>Controls</b>: a schedule card holding the frequency and output knobs, the sequence
  *   toggle, CEE's own connect / disconnect icons as the on/off switch, the lamps and the

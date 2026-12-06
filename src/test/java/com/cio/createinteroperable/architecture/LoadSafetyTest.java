@@ -111,7 +111,7 @@ class LoadSafetyTest {
      * Feature packages whose own top level is shared by every variant (the
      * mod-specific variants live in sub-packages), so it may need no optional mod.
      */
-    private static final Set<String> NEUTRAL_FEATURE_PACKAGES = Set.of("telephone", "thermal", "powerkit", "experimental", "pole", "streetlight", "embedded", "computer", "goggles", "radio", "letterino", "generation");
+    private static final Set<String> NEUTRAL_FEATURE_PACKAGES = Set.of("telephone", "thermal", "powerkit", "experimental", "pole", "streetlight", "embedded", "computer", "goggles", "radio", "letterino", "generation", "fairylights");
 
     /**
      * Feature packages whose sub-packages are neutral too unless named after a mod

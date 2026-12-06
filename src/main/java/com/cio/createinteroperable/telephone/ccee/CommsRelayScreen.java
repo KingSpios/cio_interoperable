@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Radio Telephone Interconnect's screen, in CIO's Create style ({@link CreateStyle}, the
+ * The Radio Telephone Exchange's screen, in CIO's Create style ({@link CreateStyle}, the
  * {@code cio-create-style-ui} skill): Create's schedule frame with a header coloured by what the
  * box is doing, the RTI's lit LCD across the top, three tabs for the controls and the schedule's
  * footer saying what it does or what to fix.

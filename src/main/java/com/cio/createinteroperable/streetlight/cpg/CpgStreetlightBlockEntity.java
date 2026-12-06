@@ -3,6 +3,7 @@ package com.cio.createinteroperable.streetlight.cpg;
 import com.cio.createinteroperable.modules.PowerGridModule;
 import com.cio.createinteroperable.pole.PoleLighting;
 import com.cio.createinteroperable.streetlight.PoleFed;
+import com.cio.createinteroperable.streetlight.ProjectingLamp;
 import com.cio.createinteroperable.streetlight.Streetlight;
 import com.cio.createinteroperable.streetlight.StreetlightCore;
 import com.cio.createinteroperable.streetlight.StreetlightLamp;
@@ -37,7 +38,7 @@ import java.util.List;
  * pins are live ({@link PoleLighting}), the lamp runs on that voltage instead,
  * its load on the pole's grid, and its own load stays switched out.
  */
-public class CpgStreetlightBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation, PoleFed {
+public class CpgStreetlightBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation, PoleFed, ProjectingLamp {
     /**
      * Made on first use, without initialisers: {@code addBehaviours} and
      * {@code buildCircuit} run inside the superclass constructor, before field
@@ -113,6 +114,11 @@ public class CpgStreetlightBlockEntity extends ElectricBlockEntity implements IH
             load.setState(lamp.energised() && !poleFed);
         }
         core().applyOutput(lamp.bulb(), lamp.effectiveness(voltage), voltage, lamp.broken() ? 0.0 : power, poleFed);
+    }
+
+    @Override
+    public void requestReproject() {
+        core().requestReproject();
     }
 
     @Override

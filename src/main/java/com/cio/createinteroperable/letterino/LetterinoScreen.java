@@ -405,7 +405,7 @@ public class LetterinoScreen extends Screen {
     // --- font tab -------------------------------------------------------------------------------
 
     private static final int FONT_LABEL = 6, TILE_Y = 17, TILE_W = 70, TILE_H = 28, TILE_PITCH_X = 74, TILE_PITCH_Y = 32;
-    private static final int STYLE_LABEL = 84, STYLE_Y = 95, STYLE_W = 70, CREDIT_X = 166, NOTE_Y = 124;
+    private static final int STYLE_LABEL = 84, STYLE_Y = 95, STYLE_W = 70, CREDIT_X = 166, BLUR_Y = 115, NOTE_Y = 136;
 
     private void drawFontTab(GuiGraphics g, int mx, int my) {
         label(g, "letterino.screen.font", PAD, FONT_LABEL);
@@ -440,6 +440,13 @@ public class LetterinoScreen extends Screen {
         CreateStyle.lamp(g, ix + 8, y + 5, 6, CreateStyle.LAMP_GREEN, s.italic);
         if (boldHover || italicHover) {
             tooltip.add(Lang.component("letterino.tip.style"));
+        }
+        int blurY = t + CARD_Y + BLUR_Y, blurW = CARD_W - 2 * PAD;
+        boolean blurHover = CreateStyle.in(mx, my, bx, blurY, blurW, KEY_H);
+        CreateStyle.pill(g, font, bx, blurY, blurW, KEY_H, Lang.component("letterino.screen.neon_blur").getString(), s.neonBlur, blurHover, 16);
+        CreateStyle.lamp(g, bx + 8, blurY + 5, 6, CreateStyle.LAMP_GREEN, s.neonBlur);
+        if (blurHover) {
+            tooltip.add(Lang.component("letterino.tip.neon_blur"));
         }
         label(g, "letterino.screen.credit", CREDIT_X, STYLE_LABEL);
         CreateStyle.fitLeft(g, font, Lang.component("letterino.font.credit." + s.font.id).getString(), l + CARD_X + CREDIT_X,
@@ -754,6 +761,10 @@ public class LetterinoScreen extends Screen {
         }
         if (in(mx, my, PAD + TILE_PITCH_X, STYLE_Y, STYLE_W, KEY_H)) {
             s.italic = !s.italic;
+            return true;
+        }
+        if (in(mx, my, PAD, BLUR_Y, CARD_W - 2 * PAD, KEY_H)) {
+            s.neonBlur = !s.neonBlur;
             return true;
         }
         return false;

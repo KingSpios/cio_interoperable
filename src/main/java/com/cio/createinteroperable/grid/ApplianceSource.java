@@ -62,6 +62,14 @@ public interface ApplianceSource extends ApplianceNode {
      */
     void setNetworkConflict(boolean conflict);
 
+    /** Ticks between two walks of a board's network for another board (TPS: the walk visits up to 256 nodes). */
+    int CONFLICT_CHECK_TICKS = 10;
+
+    /** Whether this tick re-checks the network for another board; boards are staggered by position. */
+    static boolean conflictCheckDue(net.minecraft.world.level.Level level, BlockPos pos) {
+        return Math.floorMod(level.getGameTime() + pos.hashCode(), CONFLICT_CHECK_TICKS) == 0;
+    }
+
     /** Last value reported by {@link #setNetworkConflict}. Client-safe once synced by the board. */
     boolean sourceHasNetworkConflict();
 
@@ -83,14 +91,19 @@ public interface ApplianceSource extends ApplianceNode {
         // regardless of range? Checked unbounded (not the range-limited
         // billing pass below) since the conflict is a property of the shared
         // wiring itself, not of either board's own service radius.
-        boolean conflict = false;
-        for (ApplianceNode node : searchApplianceNetwork(256, false, null)) {
-            if (node != this && node.isApplianceSource()) {
-                conflict = true;
-                break;
+        // Re-walked every CONFLICT_CHECK_TICKS (boards staggered), not every tick: wiring rarely changes.
+        boolean conflict = sourceHasNetworkConflict();
+        net.minecraft.world.level.Level checkLevel = applianceLevel();
+        if (checkLevel == null || conflictCheckDue(checkLevel, appliancePos())) {
+            conflict = false;
+            for (ApplianceNode node : searchApplianceNetwork(256, false, null)) {
+                if (node != this && node.isApplianceSource()) {
+                    conflict = true;
+                    break;
+                }
             }
+            setNetworkConflict(conflict);
         }
-        setNetworkConflict(conflict);
         if (conflict) {
             reportLinkedAppliances(new double[poolCount], new int[poolCount]);
             return;

@@ -58,6 +58,17 @@ public final class ClimateBalance {
     public static final double SETTLED_FRACTION = 0.03;
     /** A hole of this many faces or more (3x3) is major. */
     public static final int MAJOR_HOLE_AREA = 9;
+    /**
+     * A room with at least this many leak faces, and more of them than air blocks, is open space, not a room (a venter
+     * or radiator standing outdoors: a cell or two ringed by sky). Below it a tiny room with a small hole still counts.
+     */
+    public static final int OPEN_MIN_FACES = 4;
+    /**
+     * A room whose every starting cell sees the sky (a venter blowing up out of a trench, a radiator on open ground) is
+     * open space while it has no more than this many air blocks per leak face; a big room with one skylight over its
+     * radiator stays a room.
+     */
+    public static final int OPEN_SKY_AIR_PER_FACE = 4;
     /** An opening into a huge space (a cave, the open world past the reach) counts as at most this many faces. */
     public static final int HUGE_SPACE_FACES_CAP = 25;
     /** How long a hole known to open into a huge space is remembered without scanning behind it again, ticks (10 min). */

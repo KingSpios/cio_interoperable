@@ -156,7 +156,7 @@ public interface TelephoneNode {
     /**
      * Real dialing/busy/call-still-connected reachability: the wire
      * ({@link #canReachByWire}), or a bridge between two kinds of line
-     * ({@link TelephoneBridges}: a Radio Telephone Interconnect joining a radio
+     * ({@link TelephoneBridges}: a Radio Telephone Exchange joining a radio
      * phone to the wired phones on its tap).
      */
     default boolean canReach(TelephoneNode other) {
@@ -182,8 +182,8 @@ public interface TelephoneNode {
 
     /**
      * Whether a call from {@code caller} can't reach this phone because its radio channel
-     * is taken (a Radio Telephone called from a wired phone through an interconnect whose
-     * band is full, or a wired phone called over an interconnect trunk with no channel
+     * is taken (a Radio Telephone called from a wired phone through an exchange whose
+     * band is full, or a wired phone called over an exchange trunk with no channel
      * free). Called by the caller's dial, after its own check; the caller then hears a busy
      * tone.
      */

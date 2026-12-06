@@ -49,6 +49,8 @@ public final class RoomClimates {
         final Map<ClimateDevice, ClimateRoom> deviceRoom = new IdentityHashMap<>();
         /** Floor openings known to lead into a huge space (a cave), so they aren't scanned again for a while. */
         final RoomScan.KnownHuge knownHuge = new RoomScan.KnownHuge();
+        /** The step that last flooded a passive space: one a step, so many doors opening at once don't spike a tick. */
+        long passiveScanTick = Long.MIN_VALUE;
         /** What device surfaces add at each position asked about this step: same block, same answer until the next step. */
         final Map<BlockPos, Double> surfaceCache = new ConcurrentHashMap<>();
         /**
@@ -448,6 +450,43 @@ public final class RoomClimates {
             }
         }
         room.deviceBlocks = deviceBlocks.size();
+        boolean wasOpen = room.open;
+        room.open = isOpenSpace(level, room);
+        if (room.open && !wasOpen) {
+            room.offsetC = 0.0; // open air never held anything: no slow drift back from a value it can't have
+        }
+    }
+
+    /**
+     * Whether {@code room} is open space rather than a room: mostly holes ({@link ClimateBalance#OPEN_MIN_FACES}), or
+     * every cell it starts from sees the sky and it is small beside its holes ({@link ClimateBalance#OPEN_SKY_AIR_PER_FACE}).
+     * Passive spaces are never open: they have no devices to warn about.
+     */
+    private static boolean isOpenSpace(ServerLevel level, ClimateRoom room) {
+        if (room.isPassive()) {
+            return false;
+        }
+        int faces = room.leakFaces();
+        int air = room.airBlocks();
+        if (faces >= ClimateBalance.OPEN_MIN_FACES && faces > air) {
+            return true;
+        }
+        if (faces == 0 || air > faces * ClimateBalance.OPEN_SKY_AIR_PER_FACE) {
+            return false;
+        }
+        boolean anySeed = false;
+        for (ClimateDevice device : room.members.keySet()) {
+            for (BlockPos seed : device.climateSeeds()) {
+                if (!device.climateSeedSpreads(seed) || !level.isLoaded(seed)) {
+                    continue;
+                }
+                if (!RoomScan.seesSky(level, seed)) {
+                    return false;
+                }
+                anySeed = true;
+            }
+        }
+        return anySeed;
     }
 
     // --- ticking ---
@@ -593,6 +632,10 @@ public final class RoomClimates {
         if (!active || !link.open) {
             return; // only an active room's open door looks into a space nobody tracks (passive spaces never chain)
         }
+        if (rooms.passiveScanTick == now) {
+            return; // another door already flooded a passive space this step; this one waits a step (well inside its door grace)
+        }
+        rooms.passiveScanTick = now;
         ClimateRoom passive = createPassive(level, rooms, far, now);
         if (passive == null) {
             link.hugeUntil = now + ClimateBalance.KNOWN_HUGE_TTL_TICKS;

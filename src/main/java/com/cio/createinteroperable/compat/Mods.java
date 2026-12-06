@@ -92,7 +92,14 @@ public enum Mods {
      */
     DRAMATIC_DOORS(Id.DRAMATIC_DOORS),
     /** TownTopia. Behind a config switch that is off by default (see {@link TowntopiaDoors}). */
-    TOWNTOPIA(Id.TOWNTOPIA);
+    TOWNTOPIA(Id.TOWNTOPIA),
+    /**
+     * Fairy Lights (the lucalabs port, package {@code de.lucalabs.fairylights}): its strings tie to
+     * Utility Poles. CIO never compiles against its classes; the mixins are name-targeted.
+     */
+    FAIRY_LIGHTS(Id.FAIRY_LIGHTS),
+    /** Texel Utopia (the user's sibling mod): owns the windows, the door and the CEE-wired signals since 0.1.472. */
+    TEXEL_UTOPIA(Id.TEXEL_UTOPIA);
 
     /**
      * Mod ids as compile-time constants, for module {@code REQUIRES} strings.
@@ -119,6 +126,10 @@ public enum Mods {
         public static final String DRAMATIC_DOORS = "dramaticdoors";
         /** Confirmed via TownTopia 0.1.3's own neoforge.mods.toml. */
         public static final String TOWNTOPIA = "towntopia";
+        /** Confirmed via Fairy Lights 1.2.3's own neoforge.mods.toml. */
+        public static final String FAIRY_LIGHTS = "fairylights";
+        /** Texel Utopia's own neoforge.mods.toml (C:\JavaProjects\TexelUtopia). */
+        public static final String TEXEL_UTOPIA = "texelutopia";
 
         private Id() {
         }

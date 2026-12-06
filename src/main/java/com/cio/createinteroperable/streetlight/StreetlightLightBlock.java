@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class StreetlightLightBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 1, 15);
-    private static final int CHECK_INTERVAL = 40;
+    private static final int CHECK_INTERVAL = 200; // a safety net now: the lamp itself clears and refreshes its column
 
     public StreetlightLightBlock(Properties properties) {
         super(properties
@@ -58,6 +58,42 @@ public class StreetlightLightBlock extends Block {
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         if (!oldState.is(this)) {
             level.scheduleTick(pos, this, CHECK_INTERVAL);
+        }
+    }
+
+    /** A block next to the column changed: the lamp above re-projects (its own placing and clearing is ignored there). */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean moving) {
+        if (!level.isClientSide && !(block instanceof StreetlightLightBlock)) {
+            notifyLampAbove(level, pos);
+        }
+        super.neighborChanged(state, level, pos, block, fromPos, moving);
+    }
+
+    /** Replaced by a real block (not just relit): the lamp above re-projects. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && !newState.is(this)) {
+            notifyLampAbove(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    private static void notifyLampAbove(Level level, BlockPos pos) {
+        for (int i = 1; i <= StreetlightCore.MAX_REACH; i++) {
+            BlockPos above = pos.above(i);
+            if (!level.isLoaded(above)) {
+                return;
+            }
+            BlockState state = level.getBlockState(above);
+            if (state.hasProperty(Streetlight.BULB) && state.hasProperty(Streetlight.LIGHT)) {
+                StreetlightCore.requestReproject(level, above);
+                return;
+            }
+            if (!(state.getBlock() instanceof StreetlightLightBlock || state.isAir()
+                    || StreetlightCore.letsLightThrough(level, above, state))) {
+                return;
+            }
         }
     }
 

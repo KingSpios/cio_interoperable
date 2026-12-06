@@ -59,6 +59,17 @@ public class EmbeddedFluidValveBlock extends FluidValveBlock {
         return Shapes.block();
     }
 
+    /** Stops light like a full block, as the Copycat Encased Pipe does (see there). */
+    @Override
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return 15;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
     @Override
     public BlockEntityType<? extends FluidValveBlockEntity> getBlockEntityType() {
         return CIOBlockEntities.EMBEDDED_FLUID_VALVE.get();

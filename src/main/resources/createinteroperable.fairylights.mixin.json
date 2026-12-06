@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.fairylights",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.fairylights.FairyLightsMixinPlugin",
+  "mixins": [
+    "FairyLightsPoleFenceMixin",
+    "FairyLightsConnectionMixin",
+    "FairyLightsHangingLightsMixin"
+  ],
+  "minVersion": "0.8"
+}

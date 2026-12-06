@@ -1,9 +1,13 @@
 package com.cio.createinteroperable.microphone.ccee;
 
+import com.cio.createinteroperable.grid.GridStandard;
 import com.cio.createinteroperable.CIOConfig;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
 import com.cio.createinteroperable.computer.ccee.CceeComputerLinks;
+import com.cio.createinteroperable.radio.AirBackend;
+import com.cio.createinteroperable.radio.RadioAir;
+import com.cio.createinteroperable.telephone.TelephoneListeners;
 import com.cio.createinteroperable.telephone.SoundPickups;
 import com.cio.createinteroperable.voice.CallAudio;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
@@ -48,9 +52,11 @@ import java.util.List;
  *     ({@code telephone.TelephoneSoundRelay}): one-offs, the loops machines play, and songs,
  *     as a queue of {@link SoundPickups.Heard} the computer reads.</li>
  * </ul>
- * It only listens while it is powered (12&ndash;240 V), switched on, and a computer is
- * listening: mounted on one, or read in the last few seconds. A constant-power load of
- * {@link #LOAD_WATTS}.
+ * Speakers wired to its data pin (the radio receivers' kinds, each with its own power) play the
+ * same voices and sounds directly, with no computer ({@link TelephoneListeners#feed}).
+ * It only listens while it is powered (12&ndash;240 V), switched on, and something is
+ * listening: a powered wired speaker, or a computer (mounted on one, or read in the last few
+ * seconds). A constant-power load of {@link #LOAD_WATTS}.
  *
  * <p>The switch is a Create value box on the indicator light (front of the base): OFF / ON.
  * ON only takes while the microphone is energized (otherwise the player is told why and it
@@ -62,10 +68,14 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
         implements IHaveHoveringInformation, CEEPeripheralSource, SoundPickups.Pickup {
     /** What its preamp draws. */
     static final double LOAD_WATTS = 2.0;
-    /** Powered from here: 10.5 V as shipped, 0.875× the low-voltage centre under a grid standard. */
-    static final float POWERED_VOLTS = (float) com.cio.createinteroperable.grid.GridStandard.lowBand(10.5, com.cio.createinteroperable.grid.GridStandard.BAND_POWERED);
-    /** Shut-down limit: 252 V as shipped, 2× the low-voltage centre under a grid standard. */
-    static final float MAX_VOLTS = (float) com.cio.createinteroperable.grid.GridStandard.lowBand(252, com.cio.createinteroperable.grid.GridStandard.BAND_LIMIT);
+    /** The world's standard, read once at startup (a startup config). */
+    private static final GridStandard STANDARD = GridStandard.current();
+    /** Rated window: 12-240 V as shipped, 12-120 / 24-240 / 30-300 V under a grid standard. */
+    static final float RATED_MIN = (float) STANDARD.wideMin(), RATED_MAX = (float) STANDARD.wideMax();
+    /** Powered from here (under-voltage tolerance): 10.5 V as shipped, 0.875x the rated minimum under a standard. */
+    static final float POWERED_VOLTS = (float) STANDARD.widePowered();
+    /** Shut-down limit (over-voltage tolerance): 252 V as shipped, 1.1x the rated maximum under a standard. */
+    static final float MAX_VOLTS = (float) STANDARD.wideLimit();
     public static final int MAX_LABEL = 16;
     /** Sounds held for the computer before the oldest is dropped. */
     public static final int MAX_SOUNDS = 256;
@@ -117,7 +127,14 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
     private volatile Runnable onSounds;
     private boolean soundsArrived;
 
+    /** Server: ticks between walks of the data pin's wires for speakers. */
+    private static final int SPEAKER_WALK_TICKS = 10;
+    /** Server: the powered speakers on the data pin at the last walk. */
+    private List<BlockPos> speakers = List.of();
+
     /** Synced. */
+    private boolean computerListening;
+    private int speakerCount;
     private boolean powered;
     private double voltage;
     private boolean live;
@@ -147,7 +164,7 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
         @Override
         public void setValueSettings(Player player, ValueSettings valueSetting, boolean ctrlDown) {
             if (valueSetting.value() == MicSwitch.ON.ordinal() && !mic.canSwitchOn()) {
-                player.displayClientMessage(Lang.component("microphone.switch.no_power", com.cio.createinteroperable.grid.GridStandard.lowRangeText()).withStyle(ChatFormatting.RED), true);
+                player.displayClientMessage(Lang.component("microphone.switch.no_power", STANDARD.wideRangeText()).withStyle(ChatFormatting.RED), true);
                 return;
             }
             super.setValueSettings(player, valueSetting, ctrlDown);
@@ -206,7 +223,7 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
         return voltage;
     }
 
-    /** Powered, switched on and a computer listening: it hears. */
+    /** Powered, switched on and a speaker or computer listening: it hears. */
     public boolean isLive() {
         return live;
     }
@@ -282,7 +299,20 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
             power.setValue(MicSwitch.OFF.ordinal());
         }
         boolean listened = computers > 0 || System.currentTimeMillis() - readAt < READ_KEEPS_LIVE_MS;
-        live = powered && isEnabled() && listened;
+        boolean on = powered && isEnabled();
+        int hadSpeakers = speakerCount;
+        boolean wasListened = computerListening;
+        if (!on) {
+            speakers = List.of();
+            TelephoneListeners.feed(server, worldPosition, speakers);
+        } else if (Math.floorMod(server.getGameTime() + worldPosition.asLong(), SPEAKER_WALK_TICKS) == 0) {
+            AirBackend air = RadioAir.backend();
+            speakers = air == null ? List.of() : air.wiredSpeakers(server, worldPosition, MicrophoneDevice.DATA);
+            TelephoneListeners.feed(server, worldPosition, speakers);
+        }
+        speakerCount = speakers.size();
+        computerListening = listened;
+        live = on && (listened || speakerCount > 0);
         BlockState state = getBlockState();
         boolean lit = powered && isEnabled();
         if (state.hasProperty(MicrophoneBlock.LIT) && state.getValue(MicrophoneBlock.LIT) != lit) {
@@ -291,7 +321,7 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
         voiceAvailable = CallAudio.available();
         voiceRadius = (int) Math.round(CIOConfig.VOICE_CAPTURE_RADIUS.get());
         SoundPickups.setLive(server, worldPosition, live ? this : null);
-        if (!live) {
+        if (!live || !listened) {
             heard.clear();
         }
         if (soundsArrived) {
@@ -301,7 +331,7 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
                 listener.run();
             }
         }
-        if (wasPowered != powered || wasLive != live || hadVoice != voiceAvailable || (server.getGameTime() & 15L) == 0L) {
+        if (hadSpeakers != speakerCount || wasListened != computerListening || wasPowered != powered || wasLive != live || hadVoice != voiceAvailable || (server.getGameTime() & 15L) == 0L) {
             notifyUpdate();
         }
     }
@@ -321,6 +351,7 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
     private void unlisten() {
         if (level instanceof ServerLevel server) {
             SoundPickups.setLive(server, worldPosition, null);
+            TelephoneListeners.feed(server, worldPosition, List.of());
         } else {
             SoundPickups.setClientLive(this, false);
         }
@@ -355,12 +386,23 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
         if (!powered) {
             tooltip.add((voltage > MAX_VOLTS
                     ? Lang.component("microphone.overvoltage", Math.round(voltage), Math.round(MAX_VOLTS))
-                    : Lang.component("microphone.no_power", Math.round(voltage), com.cio.createinteroperable.grid.GridStandard.lowRangeText())).withStyle(ChatFormatting.RED));
+                    : Lang.component("microphone.no_power", Math.round(voltage), STANDARD.wideRangeText())).withStyle(ChatFormatting.RED));
         } else if (!isEnabled()) {
             tooltip.add(Lang.component("microphone.off").withStyle(ChatFormatting.GOLD));
+        } else if (!live) {
+            tooltip.add(Lang.component("microphone.idle").withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(Lang.component(live ? "microphone.live" : "microphone.idle")
-                    .withStyle(live ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+            if (computerListening) {
+                tooltip.add(Lang.component("microphone.live").withStyle(ChatFormatting.GREEN));
+            }
+            if (speakerCount > 0) {
+                tooltip.add(Lang.component("microphone.live_speakers", speakerCount).withStyle(ChatFormatting.GREEN));
+            }
+        }
+        if (powered && (voltage < RATED_MIN || voltage > RATED_MAX)) {
+            // Inside the tolerance but outside the rating: still runs, but say so.
+            tooltip.add(Lang.component(voltage < RATED_MIN ? "microphone.supply_low" : "microphone.supply_high",
+                    Math.round(voltage), STANDARD.wideRangeText()).withStyle(ChatFormatting.GOLD));
         }
         if (!voiceAvailable) {
             tooltip.add(Lang.component("microphone.no_voice").withStyle(ChatFormatting.GRAY));
@@ -379,6 +421,8 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
             powered = tag.getBoolean("Powered");
             voltage = tag.getDouble("Voltage");
             live = tag.getBoolean("Live");
+            computerListening = tag.getBoolean("Computer");
+            speakerCount = tag.getInt("Speakers");
             voiceAvailable = tag.getBoolean("Voice");
             voiceRadius = tag.getInt("VoiceRadius");
         }
@@ -392,6 +436,8 @@ public class MicrophoneBlockEntity extends SmartBlockEntity
             tag.putBoolean("Powered", powered);
             tag.putDouble("Voltage", voltage);
             tag.putBoolean("Live", live);
+            tag.putBoolean("Computer", computerListening);
+            tag.putInt("Speakers", speakerCount);
             tag.putBoolean("Voice", voiceAvailable);
             tag.putInt("VoiceRadius", voiceRadius);
         }

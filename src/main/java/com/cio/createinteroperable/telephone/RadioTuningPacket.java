@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Client &rarr; server: a radio telephone's settings screen (or its frequency dial) was
  * saved with this band (start channel, width) and transmit level. Ignored by phones without a radio ({@link TelephoneNode#radioTuning()} null).
- * Also tunes a {@link RadioTunable} (the Radio Telephone Interconnect's knobs and screen).
+ * Also tunes a {@link RadioTunable} (the Radio Telephone Exchange's knobs and screen).
  */
 public record RadioTuningPacket(BlockPos pos, int channel, int level, int width) implements CustomPacketPayload {
 

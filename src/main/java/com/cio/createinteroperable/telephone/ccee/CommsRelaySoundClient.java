@@ -13,9 +13,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Radio Telephone Interconnect hums like the ComputerCraft CEE Addon's Electric Computer:
+ * The Radio Telephone Exchange hums like the ComputerCraft CEE Addon's Electric Computer:
  * this is the addon's own {@code CEEComputerSounds.clientTick} (read from its 1.0.0+314b2cb
- * jar) driven by "the interconnect is on" instead of the computer's state, with the addon's
+ * jar) driven by "the exchange is on" instead of the computer's state, with the addon's
  * own {@code FanSoundInstance}. Switching on plays the startup sound (0.3) and, 126 ticks in,
  * hands over to the fan loop with a 20-tick cross-fade; switching off plays the shutdown
  * sound (0.238) and cuts the fan short. As in the addon, a box already on when it comes
@@ -51,7 +51,7 @@ final class CommsRelaySoundClient {
         } catch (LinkageError | RuntimeException e) {
             broken = true;
             forgetAll();
-            CreateInteroperable.LOGGER.warn("ComputerCraft CEE Addon changed shape: Radio Telephone Interconnects "
+            CreateInteroperable.LOGGER.warn("ComputerCraft CEE Addon changed shape: Radio Telephone Exchanges "
                     + "no longer make computer sounds", e);
         }
     }

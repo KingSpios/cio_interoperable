@@ -1,5 +1,0 @@
-[
-  {"properties": {"heat_level": "warm"}, "temperature": 6.0},
-  {"properties": {"heat_level": "hot"}, "temperature": 10.0},
-  {"properties": {"heat_level": "blazing"}, "temperature": 15.0}
-]

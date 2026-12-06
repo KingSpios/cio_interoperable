@@ -23,9 +23,11 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -464,6 +466,10 @@ public class CioVoicechatPlugin implements VoicechatPlugin {
         // Links that play quieter (a radio's volume) need their own encoding of this frame.
         Map<String, byte[]> scaled = null;
 
+        // One talker can reach a place by several links (two microphones on one speaker, a microphone
+        // feeding speakers while a computer reads it): each place gets this frame once.
+        Set<String> sent = new HashSet<>();
+        Set<String> picked = new HashSet<>();
         for (VoiceLink link : links) {
             if (link.dimension() != level.dimension()) {
                 continue;
@@ -491,7 +497,7 @@ public class CioVoicechatPlugin implements VoicechatPlugin {
                 lineOpus = lineEncode(api, player.getUuid(), pcm, linePcm);
                 encoded = true;
             }
-            if (!link.external()) {
+            if (!link.external() && sent.add(link.destinationKey())) {
                 LocationalAudioChannel channel = channelFor(api, level, link, player.getUuid());
                 if (channel != null) {
                     channel.setDistance(link.playbackRange());
@@ -518,7 +524,7 @@ public class CioVoicechatPlugin implements VoicechatPlugin {
                         CallAudio.EARPIECE.hear(link.destinationKey(), player.getUuid(),
                                 linePcm[0] != null ? linePcm[0] : pcm);
                     }
-                    if (mic) {
+                    if (mic && picked.add(link.sourceKey())) {
                         CallAudio.MIC.hear(link.sourceKey(), player.getUuid(), pcm);
                     }
                 }

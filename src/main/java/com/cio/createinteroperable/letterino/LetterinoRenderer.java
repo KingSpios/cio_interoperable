@@ -214,6 +214,8 @@ public class LetterinoRenderer extends SafeBlockEntityRenderer<LetterinoBlockEnt
         int rgb = s.rgb();
         // a halo copy sits 0.9 px of the Minecraft font's 8 px line out: the same share of any font's line
         float haloUnits = 0.9F / 8F * (font.font().cap + font.font().desc);
+        // "Render Neon Blur for non-Minecraft fonts" off: the TrueType faces get crisp letters only
+        boolean halo = s.neonBlur || font.font() == LetterinoFont.MINECRAFT;
         for (LetterinoFlow.Glyph g : layout.glyphs()) {
             if (g.column() != column) {
                 continue;
@@ -222,7 +224,7 @@ public class LetterinoRenderer extends SafeBlockEntityRenderer<LetterinoBlockEnt
             int packed = lit ? LightTexture.FULL_BRIGHT : light;
             int colour = lit ? argb(255, rgb, Math.max(b, 0.06F)) : argb(255, rgb, 0.22F);
             FormattedCharSequence glyph = LetterinoFonts.glyph(g.ch(), font.style());
-            drawGlyph(glyph, g, g.x() - column, ms, buffer, plane, colour, packed, lit && b > 0.35F ? b : 0F, haloUnits * g.sy());
+            drawGlyph(glyph, g, g.x() - column, ms, buffer, plane, colour, packed, halo && lit && b > 0.35F ? b : 0F, haloUnits * g.sy());
         }
     }
 

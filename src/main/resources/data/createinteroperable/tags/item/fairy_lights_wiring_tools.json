@@ -1,0 +1,11 @@
+{
+  "values": [
+    { "id": "electroenergetics:wire_spool", "required": false },
+    { "id": "electroenergetics:heavily_insulated_wire_spool", "required": false },
+    { "id": "electroenergetics:copper_wire_spool", "required": false },
+    { "id": "electroenergetics:electrum_wire_spool", "required": false },
+    { "id": "electroenergetics:iron_wire_spool", "required": false },
+    { "id": "electroenergetics:creative_wire_spool", "required": false },
+    { "id": "powergrid:copper_cord", "required": false }
+  ]
+}

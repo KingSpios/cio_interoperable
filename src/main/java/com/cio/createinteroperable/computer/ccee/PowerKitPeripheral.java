@@ -74,7 +74,7 @@ final class PowerKitPeripheral extends CioPeripheral {
     }
 
     @Override
-    void serverTick() {
+    protected void serverTick() {
         if (++ticks % STATE_CHECK_TICKS != 0) {
             return;
         }

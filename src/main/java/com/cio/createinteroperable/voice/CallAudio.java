@@ -53,7 +53,7 @@ public final class CallAudio {
     public static final Taps MIC = new Taps();
     /**
      * The same, a separate copy for a phone's own radio broadcast of its call (radio phones,
-     * interconnects): reading one copy never takes samples from the other, so a computer reading
+     * exchanges): reading one copy never takes samples from the other, so a computer reading
      * {@link #MIC} hears everything while the call also goes on the air.
      */
     public static final Taps MIC_ON_AIR = MIC.copy();

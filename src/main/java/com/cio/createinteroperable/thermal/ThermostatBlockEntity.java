@@ -1232,6 +1232,9 @@ public class ThermostatBlockEntity extends SmartBlockEntity implements ClimateDe
             }
             ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermostat.tip.thermometer_reading",
                     ThermostatDial.format(actualC, fahrenheit), ThermostatDial.format(averageC, fahrenheit));
+            if (room.open()) {
+                ThermalTooltip.problem(tooltip, "climate.tip.open_space");
+            }
             if (!isPlayerSneaking) {
                 shortFooter(tooltip);
                 return true;
@@ -1260,6 +1263,9 @@ public class ThermostatBlockEntity extends SmartBlockEntity implements ClimateDe
         });
         ThermalTooltip.line(tooltip, ThermalTooltip.CALM, "thermostat.tip.reading",
                 ThermostatDial.format(actualC, fahrenheit), ThermostatDial.format(setpointC, fahrenheit));
+        if (room.open()) {
+            ThermalTooltip.problem(tooltip, "climate.tip.open_space");
+        }
         if (shortfall == SHORT_RADIATORS) {
             ThermalTooltip.problem(tooltip, "thermostat.tip.short_radiators");
         } else if (shortfall == SHORT_STEAM) {

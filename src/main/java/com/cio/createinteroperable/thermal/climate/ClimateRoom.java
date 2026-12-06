@@ -180,6 +180,12 @@ public final class ClimateRoom {
     /** Goes up each time a scan changes {@link #cells}, so clients are only sent cells they lack. */
     int cellsVersion;
     double offsetC;
+    /**
+     * Open space, not a room: the devices stand outdoors (or in a cave) with nothing closed around them, so the "room"
+     * the flood found is a cell or two ringed by sky. It never moves off the outside temperature. Set on every scan by
+     * {@link RoomClimates} ({@link ClimateBalance#OPEN_MIN_FACES}).
+     */
+    boolean open;
     long lastScanTick;
     boolean rescanRequested;
     boolean removed;
@@ -283,6 +289,11 @@ public final class ClimateRoom {
         return members.isEmpty();
     }
 
+    /** Whether this is open space rather than a room: nothing here can heat or cool it (see {@link #open}). */
+    public boolean isOpen() {
+        return open;
+    }
+
     /** The doors on the room's edge. A read-only view. */
     public java.util.Collection<DoorLink> links() {
         return java.util.Collections.unmodifiableCollection(links.values());
@@ -355,6 +366,9 @@ public final class ClimateRoom {
 
     /** Where the room is heading: degrees C above (below, if negative) the outside temperature. */
     public double targetOffsetC() {
+        if (open) {
+            return 0.0; // open air stays at the outside temperature, however hard its devices run
+        }
         return (netHU() + linkHeatHU()) / loadPerC();
     }
 
