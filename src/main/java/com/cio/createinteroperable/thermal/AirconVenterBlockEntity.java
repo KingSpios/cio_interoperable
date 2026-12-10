@@ -692,6 +692,8 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
 
     /** Cached "trapped room" set — see {@link #tickHearthEffect}. Empty until first computed. Seeded from just this one block — unlike the Steam Hearth's multi-segment run, a venter chain is at most 5 adjacent blocks, well within reach of a single flood-fill seed. */
     private Set<BlockPos> roomCache = Set.of();
+    /** Indexed snapshot of {@link #roomCache}, updated alongside it via {@link #updateRoomCache} so {@link #tickRoomAirParticles} can pick random cells without copying the set every tick. */
+    private List<BlockPos> roomCacheList = List.of();
     private long roomCacheComputedAtTick = -ROOM_RECOMPUTE_INTERVAL_TICKS;
     /** This tick's cooling delta, in Cold Sweat's own "MC" temperature unit (always &lt;= 0) — see {@link #tickHearthEffect} for how it's derived and {@code AirconClimateAmbientTempMixin} for where it's summed with every other nearby source. 0 by default (never read while {@link #isWorking()} is false, which gates every reader). */
     private double coolingOffsetMc = 0.0;
@@ -701,6 +703,11 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
     /** This tick's real interior/exterior readings (°C), refreshed on the same cadence as {@link #roomCache} — see {@link RoomClimateComparison}. NaN until first computed. */
     private double insideTempC = Double.NaN;
     private double outsideTempC = Double.NaN;
+
+    private void updateRoomCache(Set<BlockPos> room) {
+        this.roomCache = room;
+        this.roomCacheList = room.isEmpty() ? List.of() : List.copyOf(room);
+    }
 
     /** @return whether this venter is currently doing real work — gates both the Hearth-style cooling below and {@link #isCoolingAt}. */
     private boolean isWorking() {
@@ -725,7 +732,7 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         }
         long gameTime = serverLevel.getGameTime();
         if (gameTime - roomCacheComputedAtTick >= ROOM_RECOMPUTE_INTERVAL_TICKS) {
-            roomCache = computeRoom(serverLevel);
+            updateRoomCache(computeRoom(serverLevel));
             roomCacheComputedAtTick = gameTime;
             // Same cadence as the room itself — Cold Sweat's own
             // getRoughTemperatureAt is already internally cached (~10s), so
@@ -871,17 +878,16 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
      * be standing.
      */
     private void tickRoomAirParticles(ServerLevel serverLevel) {
-        if (roomCache.isEmpty()) {
+        if (roomCacheList.isEmpty()) {
             return;
         }
         RoomClimateComparison.RoomParticle particle = RoomClimateComparison.particleFor(insideTempC, outsideTempC);
         if (particle == RoomClimateComparison.RoomParticle.NONE) {
             return;
         }
-        int count = Math.max(1, roomCache.size() / 100);
-        List<BlockPos> cells = new ArrayList<>(roomCache);
+        int count = Math.max(1, roomCacheList.size() / 100);
         for (int i = 0; i < count; i++) {
-            BlockPos pos = cells.get(serverLevel.random.nextInt(cells.size()));
+            BlockPos pos = roomCacheList.get(serverLevel.random.nextInt(roomCacheList.size()));
             double x = pos.getX() + serverLevel.random.nextDouble();
             double y = pos.getY() + serverLevel.random.nextDouble();
             double z = pos.getZ() + serverLevel.random.nextDouble();
