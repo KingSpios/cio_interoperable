@@ -1301,7 +1301,9 @@ neoForge.ideSyncTask generateRadioRingModels
 // Dyed textures (Power Kit panels, telephones): one sheet per Minecraft dye from
 // a neutral (white) sheet, a paint mask and src/main/dyeable/palette.json — see
 // targets.json there. Painted pixels take the dye scaled by their own brightness
-// against the panel's average, so the neutral's noise carries over.
+// against the panel's average, so the neutral's noise carries over. A target with a
+// "style" (telephones) instead takes each dye's hand-picked slot colours (or drawn art)
+// from that file, painted through its "slotMap"; dyes the style lacks keep the paint.
 var dyeableDir = file("src/main/dyeable")
 var generateDyedTextures = tasks.register("generateDyedTextures") {
     var outDir = layout.buildDirectory.dir("generated/sources/dyedTextures")
@@ -1329,6 +1331,9 @@ var generateDyedTextures = tasks.register("generateDyedTextures") {
             double brightest = painted.max() / mean
             // how much the paint covers the neutral; the rest is the neutral's own texture showing through
             double opacity = target.opacity != null ? (target.opacity as double) : 1.0
+            // optional hand-made style: {slots: [names], dyes: {name: {slots: {slot: "#RRGGBB"}} | {art: "file.png"}}}
+            var style = target.style != null ? new groovy.json.JsonSlurper().parse(new File(dyeableDir, target.style)) : null
+            var slotMap = style != null ? read("dyeable:" + target.slotMap) : null
             palette.each { String dye, String hex ->
                 int rgb = Integer.parseInt(hex.substring(1), 16)
                 double[] colour = [(rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF] as double[]
@@ -1362,6 +1367,28 @@ var generateDyedTextures = tasks.register("generateDyedTextures") {
                     }
                 }
                 var name = target.names?.get(dye) ?: dye
+                // Hand-made style (telephones): slot colours / drawn art from the style file replace the paint.
+                var drawn = style?.dyes?.get(name)
+                if (drawn?.slots != null) {
+                    var colours = style.slots.collect { slot ->
+                        var hexColour = drawn.slots[slot]
+                        if (hexColour == null) {
+                            throw new GradleException("${target.style}: dye '${name}' has no colour for slot '${slot}'")
+                        }
+                        0xFF000000 | Integer.parseInt(hexColour.substring(1), 16)
+                    }
+                    for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
+                        int s = slotMap.getRGB(x, y)
+                        boolean slotted = (s >>> 24) != 0 && ((s >> 16) & 0xFF) > 0
+                        out.setRGB(x, y, slotted ? colours[((s >> 16) & 0xFF) - 1] as int : base.getRGB(x, y))
+                    }
+                } else if (drawn?.art != null) {
+                    var art = read("dyeable:" + drawn.art)
+                    for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
+                        int a = art.getRGB(x, y)
+                        out.setRGB(x, y, (a >>> 24) != 0 ? a : base.getRGB(x, y))
+                    }
+                }
                 var file = outDir.get().file("assets/createinteroperable/" + String.format(target.out, name)).asFile
                 file.parentFile.mkdirs()
                 javax.imageio.ImageIO.write(out, "png", file)

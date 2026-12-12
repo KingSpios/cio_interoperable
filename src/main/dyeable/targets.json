@@ -23,6 +23,8 @@
       "names": {
         "gray": "grey"
       },
+      "style": "telephone_style.json",
+      "slotMap": "telephone_slots.png",
       "opacity": 0.7
     },
     {
