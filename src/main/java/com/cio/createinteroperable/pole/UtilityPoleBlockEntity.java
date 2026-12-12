@@ -35,6 +35,7 @@ public class UtilityPoleBlockEntity extends SyncedBlockEntity implements Utility
     public void setLayout(UtilityPoleLayout layout) {
         if (!layout.equals(this.layout)) {
             this.layout = layout;
+            PoleChanges.bump();
             notifyUpdate();
         }
     }
@@ -75,7 +76,14 @@ public class UtilityPoleBlockEntity extends SyncedBlockEntity implements Utility
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        UtilityPoleLayout old = layout;
         layout = UtilityPoleFittings.loadLayout(tag);
+        // Only a live server-side change (a /data edit, a contraption landing) moves the epoch: a chunk load (level
+        // still null) or a client sync must not, or every CEE pole re-reads the world, loading its chunk, which loads
+        // more pole block entities, which bump again (0.1.475 Roofino spark: 34 % of the server thread in chunk waits).
+        if (level != null && !level.isClientSide && !layout.equals(old)) {
+            PoleChanges.bump();
+        }
         signs = UtilityPoleFittings.loadSigns(tag);
         wood = UtilityPoleFittings.loadWood(tag);
     }

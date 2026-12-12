@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "createinteroperable:signals_in_cio"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "R": {
+      "item": "minecraft:red_stained_glass_pane"
+    },
+    "Y": {
+      "item": "minecraft:yellow_stained_glass_pane"
+    },
+    "G": {
+      "item": "minecraft:lime_stained_glass_pane"
+    },
+    "C": {
+      "item": "electroenergetics:connector"
+    },
+    "B": {
+      "item": "electroenergetics:bulb"
+    }
+  },
+  "pattern": [
+    "SRS",
+    "BYB",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:cee_traffic_signal"
+  }
+}

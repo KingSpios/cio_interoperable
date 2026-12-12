@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "createinteroperable:models/block/traffic_signal/glow_yellow.obj",
+  "mtl_override": "createinteroperable:models/block/traffic_signal/glow.mtl",
+  "flip_v": true,
+  "emissive_ambient": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createinteroperable:block/traffic_signal/pole"
+  }
+}

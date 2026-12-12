@@ -96,14 +96,28 @@ public abstract class UtilityPoleArmBlock extends Block implements IWrenchable {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-            level.scheduleTick(pos, this, 1);
+        if (!level.isClientSide) {
+            PoleChanges.bump();
+            if (!level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.scheduleTick(pos, this, 1);
+            }
         }
+    }
+
+    /** A removed arm changes the circuit: the CEE pole devices re-read the world ({@link PoleChanges}). */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide) {
+            PoleChanges.bump();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         syncNodes(level, pos, state);
+        // The wire nodes may have changed: the CEE pole devices re-read ({@link PoleChanges}).
+        PoleChanges.bump();
     }
 
     @Override

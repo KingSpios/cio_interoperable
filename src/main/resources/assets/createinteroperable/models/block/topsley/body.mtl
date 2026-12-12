@@ -1,0 +1,12 @@
+newmtl plate
+map_Kd createinteroperable:block/topsley/plate
+newmtl box
+map_Kd createinteroperable:block/topsley/box
+newmtl pole
+map_Kd createinteroperable:block/topsley/pole
+newmtl rim
+map_Kd createinteroperable:block/topsley/rim
+newmtl hood
+map_Kd createinteroperable:block/topsley/hood
+newmtl pins
+map_Kd createinteroperable:block/traffic_signal/pins

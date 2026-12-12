@@ -1,0 +1,364 @@
+{
+  "variants": {
+    "dim=false,facing=south,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0"
+    },
+    "dim=false,facing=south,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_left"
+    },
+    "dim=false,facing=south,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_right"
+    },
+    "dim=true,facing=south,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim"
+    },
+    "dim=true,facing=south,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_left"
+    },
+    "dim=true,facing=south,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_right"
+    },
+    "dim=false,facing=south,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1"
+    },
+    "dim=false,facing=south,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_left"
+    },
+    "dim=false,facing=south,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_right"
+    },
+    "dim=true,facing=south,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim"
+    },
+    "dim=true,facing=south,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_left"
+    },
+    "dim=true,facing=south,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_right"
+    },
+    "dim=false,facing=south,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0"
+    },
+    "dim=false,facing=south,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_left"
+    },
+    "dim=false,facing=south,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_right"
+    },
+    "dim=true,facing=south,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim"
+    },
+    "dim=true,facing=south,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_left"
+    },
+    "dim=true,facing=south,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_right"
+    },
+    "dim=false,facing=south,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1"
+    },
+    "dim=false,facing=south,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_left"
+    },
+    "dim=false,facing=south,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_right"
+    },
+    "dim=true,facing=south,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim"
+    },
+    "dim=true,facing=south,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_left"
+    },
+    "dim=true,facing=south,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_right"
+    },
+    "dim=false,facing=west,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0",
+      "y": 90
+    },
+    "dim=false,facing=west,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_left",
+      "y": 90
+    },
+    "dim=false,facing=west,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_right",
+      "y": 90
+    },
+    "dim=true,facing=west,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim",
+      "y": 90
+    },
+    "dim=true,facing=west,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_left",
+      "y": 90
+    },
+    "dim=true,facing=west,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_right",
+      "y": 90
+    },
+    "dim=false,facing=west,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1",
+      "y": 90
+    },
+    "dim=false,facing=west,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_left",
+      "y": 90
+    },
+    "dim=false,facing=west,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_right",
+      "y": 90
+    },
+    "dim=true,facing=west,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim",
+      "y": 90
+    },
+    "dim=true,facing=west,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_left",
+      "y": 90
+    },
+    "dim=true,facing=west,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_right",
+      "y": 90
+    },
+    "dim=false,facing=west,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0",
+      "y": 90
+    },
+    "dim=false,facing=west,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_left",
+      "y": 90
+    },
+    "dim=false,facing=west,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_right",
+      "y": 90
+    },
+    "dim=true,facing=west,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim",
+      "y": 90
+    },
+    "dim=true,facing=west,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_left",
+      "y": 90
+    },
+    "dim=true,facing=west,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_right",
+      "y": 90
+    },
+    "dim=false,facing=west,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1",
+      "y": 90
+    },
+    "dim=false,facing=west,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_left",
+      "y": 90
+    },
+    "dim=false,facing=west,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_right",
+      "y": 90
+    },
+    "dim=true,facing=west,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim",
+      "y": 90
+    },
+    "dim=true,facing=west,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_left",
+      "y": 90
+    },
+    "dim=true,facing=west,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_right",
+      "y": 90
+    },
+    "dim=false,facing=north,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0",
+      "y": 180
+    },
+    "dim=false,facing=north,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_left",
+      "y": 180
+    },
+    "dim=false,facing=north,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_right",
+      "y": 180
+    },
+    "dim=true,facing=north,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim",
+      "y": 180
+    },
+    "dim=true,facing=north,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_left",
+      "y": 180
+    },
+    "dim=true,facing=north,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_right",
+      "y": 180
+    },
+    "dim=false,facing=north,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1",
+      "y": 180
+    },
+    "dim=false,facing=north,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_left",
+      "y": 180
+    },
+    "dim=false,facing=north,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_right",
+      "y": 180
+    },
+    "dim=true,facing=north,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim",
+      "y": 180
+    },
+    "dim=true,facing=north,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_left",
+      "y": 180
+    },
+    "dim=true,facing=north,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_right",
+      "y": 180
+    },
+    "dim=false,facing=north,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0",
+      "y": 180
+    },
+    "dim=false,facing=north,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_left",
+      "y": 180
+    },
+    "dim=false,facing=north,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_right",
+      "y": 180
+    },
+    "dim=true,facing=north,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim",
+      "y": 180
+    },
+    "dim=true,facing=north,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_left",
+      "y": 180
+    },
+    "dim=true,facing=north,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_right",
+      "y": 180
+    },
+    "dim=false,facing=north,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1",
+      "y": 180
+    },
+    "dim=false,facing=north,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_left",
+      "y": 180
+    },
+    "dim=false,facing=north,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_right",
+      "y": 180
+    },
+    "dim=true,facing=north,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim",
+      "y": 180
+    },
+    "dim=true,facing=north,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_left",
+      "y": 180
+    },
+    "dim=true,facing=north,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_right",
+      "y": 180
+    },
+    "dim=false,facing=east,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0",
+      "y": 270
+    },
+    "dim=false,facing=east,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_left",
+      "y": 270
+    },
+    "dim=false,facing=east,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_right",
+      "y": 270
+    },
+    "dim=true,facing=east,green=false,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim",
+      "y": 270
+    },
+    "dim=true,facing=east,green=false,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_left",
+      "y": 270
+    },
+    "dim=true,facing=east,green=false,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y0_dim_right",
+      "y": 270
+    },
+    "dim=false,facing=east,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1",
+      "y": 270
+    },
+    "dim=false,facing=east,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_left",
+      "y": 270
+    },
+    "dim=false,facing=east,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_right",
+      "y": 270
+    },
+    "dim=true,facing=east,green=false,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim",
+      "y": 270
+    },
+    "dim=true,facing=east,green=false,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_left",
+      "y": 270
+    },
+    "dim=true,facing=east,green=false,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g0_y1_dim_right",
+      "y": 270
+    },
+    "dim=false,facing=east,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0",
+      "y": 270
+    },
+    "dim=false,facing=east,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_left",
+      "y": 270
+    },
+    "dim=false,facing=east,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_right",
+      "y": 270
+    },
+    "dim=true,facing=east,green=true,turn=straight,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim",
+      "y": 270
+    },
+    "dim=true,facing=east,green=true,turn=left,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_left",
+      "y": 270
+    },
+    "dim=true,facing=east,green=true,turn=right,yellow=false": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y0_dim_right",
+      "y": 270
+    },
+    "dim=false,facing=east,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1",
+      "y": 270
+    },
+    "dim=false,facing=east,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_left",
+      "y": 270
+    },
+    "dim=false,facing=east,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_right",
+      "y": 270
+    },
+    "dim=true,facing=east,green=true,turn=straight,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim",
+      "y": 270
+    },
+    "dim=true,facing=east,green=true,turn=left,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_left",
+      "y": 270
+    },
+    "dim=true,facing=east,green=true,turn=right,yellow=true": {
+      "model": "createinteroperable:block/traffic_signal/lower_g1_y1_dim_right",
+      "y": 270
+    }
+  }
+}

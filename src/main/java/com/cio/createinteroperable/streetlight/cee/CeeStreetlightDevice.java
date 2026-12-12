@@ -44,6 +44,8 @@ public class CeeStreetlightDevice extends SimpleElectricalDevice {
     /** The pole BASE this tick's lamp draws from, or null when on its own pins. */
     @Nullable
     private BlockPos feedBase;
+    /** While the block entity can't be found (chunk unloaded), the game time of the next look (no per-tick lookups). */
+    private long nextLookup;
 
     public CeeStreetlightDevice(Level level, BlockPos pos, DevicesSavedData deviceSD, SimulatedDeviceType<?> type) {
         super(level, pos, deviceSD, type);
@@ -55,20 +57,24 @@ public class CeeStreetlightDevice extends SimpleElectricalDevice {
         if (found != null) {
             lamp.setSwitchedOn(found.isSwitchedOn());
         }
-        feedBase = poleFeed();
+        feedBase = poleFeed(found);
         if (feedBase != null && lamp.energised()) {
             PoleLighting.demand(level, feedBase, pos);
         }
         bridges.builder(pos).resistor(0, 1, lamp.energised() && feedBase == null ? Streetlight.LAMP_RESISTANCE : SENSE_RESISTANCE);
     }
 
-    /** The BASE of the Utility Pole this hangs on, while its streetlighting pins are live. */
+    /**
+     * The BASE of the Utility Pole this hangs on, while its streetlighting pins are live. Reads the block state the
+     * block entity holds (kept current by the chunk), not the world: no chunk lookup each tick, and none at all while
+     * the chunk is unloaded (no block entity then).
+     */
     @Nullable
-    private BlockPos poleFeed() {
-        if (!level.isLoaded(pos)) {
+    private BlockPos poleFeed(@Nullable CeeStreetlightBlockEntity found) {
+        if (found == null) {
             return null;
         }
-        BlockState state = level.getBlockState(pos);
+        BlockState state = found.getBlockState();
         if (!state.hasProperty(Streetlight.FACING)) {
             return null;
         }
@@ -109,8 +115,17 @@ public class CeeStreetlightDevice extends SimpleElectricalDevice {
         if (be != null && be.isRemoved()) {
             be = null;
         }
-        if (be == null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CeeStreetlightBlockEntity found) {
-            be = found;
+        if (be == null) {
+            // CEE ticks this device while its chunk is unloaded too: look again once a second, not every tick.
+            long now = level.getGameTime();
+            if (now < nextLookup) {
+                return null;
+            }
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CeeStreetlightBlockEntity found) {
+                be = found;
+            } else {
+                nextLookup = now + 20;
+            }
         }
         return be;
     }

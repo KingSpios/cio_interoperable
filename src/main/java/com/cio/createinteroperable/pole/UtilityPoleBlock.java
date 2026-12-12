@@ -336,9 +336,21 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-            level.scheduleTick(pos, this, 1);
+        if (!level.isClientSide) {
+            PoleChanges.bump();
+            if (!level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.scheduleTick(pos, this, 1);
+            }
         }
+    }
+
+    /** A removed pole changes its neighbours' risers: the CEE pole devices re-read the world ({@link PoleChanges}). */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide) {
+            PoleChanges.bump();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     /**
@@ -368,6 +380,8 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
             }
         }
         syncNodes(level, pos, state);
+        // The wire nodes may have changed: the CEE pole devices re-read ({@link PoleChanges}).
+        PoleChanges.bump();
     }
 
     @Override
@@ -753,6 +767,7 @@ public abstract class UtilityPoleBlock<T extends BlockEntity & UtilityPoleFittin
     /** A riser section went on or off: this block's pins and its neighbours' (their sections change) sync again. */
     private void risersChanged(ServerLevel level, BlockPos pos, BlockState state) {
         syncNodes(level, pos, state);
+        PoleChanges.bump();
         for (BlockPos at : new BlockPos[]{pos.above(), pos.below()}) {
             BlockState there = level.getBlockState(at);
             if (there.getBlock() instanceof UtilityPoleBlock<?> other) {

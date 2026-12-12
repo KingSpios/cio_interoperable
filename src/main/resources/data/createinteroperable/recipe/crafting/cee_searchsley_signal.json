@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "createinteroperable:signals_in_cio"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "item": "minecraft:white_stained_glass_pane"
+    },
+    "T": {
+      "item": "create:track_signal"
+    },
+    "C": {
+      "item": "electroenergetics:connector"
+    },
+    "B": {
+      "item": "electroenergetics:bulb"
+    }
+  },
+  "pattern": [
+    "SWS",
+    "BTB",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:cee_searchsley_signal"
+  }
+}

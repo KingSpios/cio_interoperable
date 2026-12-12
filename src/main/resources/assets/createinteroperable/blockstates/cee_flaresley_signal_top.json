@@ -1,0 +1,3763 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/body_upper_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_off_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_green_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_blue_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_orange_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_yellow_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_red_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "top": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_top_white_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_off_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_green_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "blue",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_blue_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_orange_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_yellow_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_red_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "upper": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/flaresley/lens_upper_upper_white_dim_right",
+    "y": 270
+   }
+  }
+ ]
+}

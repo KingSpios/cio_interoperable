@@ -1,0 +1,4480 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "straight",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "left",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/body_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "off"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_off_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "white",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "white",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_white_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "yellow",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_yellow_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "orange",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "orange",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_orange_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_red_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "o_green",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_o_green_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "x_red",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_x_red_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "forward",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "forward",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_forward_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "left",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "left",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_left_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "right",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "right",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_right_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_1",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_1_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_2",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_2_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_3",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_3_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_4",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_4_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_5",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_5_dim_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "false"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "turn": "right",
+    "display": "digit_6",
+    "dim": "true"
+   },
+   "apply": {
+    "model": "createinteroperable:block/topsley/lens_digit_6_dim_right",
+    "y": 270
+   }
+  }
+ ]
+}

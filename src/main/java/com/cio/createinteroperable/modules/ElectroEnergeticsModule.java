@@ -433,6 +433,10 @@ public final class ElectroEnergeticsModule {
         ITEMS.register(modEventBus);
         // Against CEE's own SIMULATED_DEVICE_TYPE registry.
         CIODevices.register(modEventBus);
+        // The CEE-wired signals (back from Texel Utopia since 0.1.481), unless Texel Utopia 0.1.47+ owns them.
+        if (com.cio.createinteroperable.trafficsignal.SignalGate.cioOwnsSignals()) {
+            com.cio.createinteroperable.trafficsignal.CIOSignals.register(modEventBus);
+        }
         modEventBus.addListener(RegisterCapabilitiesEvent.class, ElectroEnergeticsModule::registerCapabilities);
         modEventBus.addListener(RegisterPayloadHandlersEvent.class, ElectroEnergeticsModule::registerPayloads);
         // Display Link sources: Frequency Meter and the transformers.

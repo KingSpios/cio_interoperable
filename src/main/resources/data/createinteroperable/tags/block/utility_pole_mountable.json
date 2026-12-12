@@ -76,6 +76,15 @@
     {"id": "createinteroperable:cee_style_inverter", "required": false},
     {"id": "createinteroperable:cee_rectifier", "required": false},
     {"id": "createinteroperable:cee_coupling_rectifier", "required": false},
-    {"id": "createinteroperable:cee_style_tri_phase_transformer", "required": false}
+    {"id": "createinteroperable:cee_style_tri_phase_transformer", "required": false},
+    {"id": "createinteroperable:cee_traffic_signal", "required": false},
+    {"id": "createinteroperable:cee_traffic_signal_top", "required": false},
+    {"id": "createinteroperable:cee_flaresley_signal", "required": false},
+    {"id": "createinteroperable:cee_flaresley_signal_top", "required": false},
+    {"id": "createinteroperable:cee_searchsley_signal", "required": false},
+    {"id": "createinteroperable:cee_topsley_signal", "required": false},
+    {"id": "createinteroperable:cee_crossingsley_signal", "required": false},
+    {"id": "createinteroperable:cee_crossingsley_signal_top", "required": false},
+    {"id": "createinteroperable:cee_tpsley_signal", "required": false}
   ]
 }

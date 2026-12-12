@@ -5,6 +5,7 @@
   "plugin": "com.cio.createinteroperable.mixin.ccee.CceeMixinPlugin",
   "mixins": [
     "CeePeripheralSourceMixin",
+    "SignalPeripheralSourceMixin",
     "ThermostatDataPinMixin",
     "CEERadioStationAccessor",
     "CEERadioStationAirMixin",

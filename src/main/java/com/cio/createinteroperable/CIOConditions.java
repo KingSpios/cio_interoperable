@@ -22,6 +22,10 @@ public class CIOConditions {
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<ClimateBlocksCondition>> CLIMATE_BLOCKS_ENABLED =
             CONDITION_CODECS.register("climate_blocks_enabled", () -> ClimateBlocksCondition.CODEC);
 
+    /** {@code createinteroperable:signals_in_cio} — the signal recipes, skipped while Texel Utopia owns the signals. */
+    public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<com.cio.createinteroperable.trafficsignal.SignalsInCioCondition>> SIGNALS_IN_CIO =
+            CONDITION_CODECS.register("signals_in_cio", () -> com.cio.createinteroperable.trafficsignal.SignalsInCioCondition.CODEC);
+
 
     public static void register(IEventBus modEventBus) {
         CONDITION_CODECS.register(modEventBus);

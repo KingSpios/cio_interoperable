@@ -107,7 +107,44 @@ public final class PoleLighting {
      */
     @Nullable
     public static BlockPos baseFor(Level level, BlockPos lamp, Direction facing) {
-        BlockPos pos = lamp.relative(facing);
+        // Every lamp and pole appliance asks this every tick; the answer only moves when a pole block changes
+        // (PoleChanges), so it is cached per level until the epoch moves. An unloaded neighbour is never read
+        // (that would load its chunk synchronously) and never cached, so it is asked again once loaded.
+        BaseCache cache = BASES.computeIfAbsent(level, l -> new BaseCache());
+        int epoch = PoleChanges.epoch();
+        if (cache.epoch != epoch) {
+            cache.bases.clear();
+            cache.epoch = epoch;
+        }
+        BaseKey key = new BaseKey(lamp.asLong(), facing);
+        BlockPos cached = cache.bases.get(key);
+        if (cached != null) {
+            return cached == NO_BASE ? null : cached;
+        }
+        BlockPos pole = lamp.relative(facing);
+        if (!level.isLoaded(pole)) {
+            return null;
+        }
+        BlockPos base = findBase(level, pole);
+        cache.bases.put(key, base == null ? NO_BASE : base);
+        return base;
+    }
+
+    private record BaseKey(long lamp, Direction facing) {
+    }
+
+    private static final class BaseCache {
+        volatile int epoch = Integer.MIN_VALUE;
+        final Map<BaseKey, BlockPos> bases = new ConcurrentHashMap<>();
+    }
+
+    private static final Map<Level, BaseCache> BASES = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Cached "no pole here" (a ConcurrentHashMap can't hold null). */
+    private static final BlockPos NO_BASE = new BlockPos(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
+
+    @Nullable
+    private static BlockPos findBase(Level level, BlockPos pole) {
+        BlockPos pos = pole;
         if (!(level.getBlockState(pos).getBlock() instanceof UtilityPoleBlock)) {
             return null;
         }

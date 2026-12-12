@@ -196,6 +196,7 @@ place in an existing page's `items`.
 | train_signal | TEXEL_UTOPIA | cee_flaresley_signal | CEE |
 | searchlight_signal | TEXEL_UTOPIA | cee_searchsley_signal | CEE |
 | indicator_signal | TEXEL_UTOPIA | cee_topsley_signal | CEE |
+| tps_signal (IV rubberbanding WARN, wait-at-town STICKY, pairing ITEMS, aspects, averaging; 0.1.480) | TEXEL_UTOPIA | texelutopia:cee_tpsley_signal | CEE |
 | crossing_light | TEXEL_UTOPIA | cee_crossingsley_signal | CEE |
 | simple_window (place, wide = 3x3 note, cottage, recolour, style, pillars, open, climate; 0.1.463) | TEXEL_UTOPIA | simple_window_2x3, simple_window_3x3, simple_window_2x3_cottage, simple_window_3x3_cottage | - |
 | simple_door (place, recolour, leaf, dye, style, open, climate; 0.1.466) | TEXEL_UTOPIA | simple_door_3x4 | - |

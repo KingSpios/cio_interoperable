@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "createinteroperable:models/block/tpsley/monitor_right.obj",
+  "mtl_override": "createinteroperable:models/block/tpsley/monitor.mtl",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createinteroperable:block/tpsley/housing"
+  }
+}

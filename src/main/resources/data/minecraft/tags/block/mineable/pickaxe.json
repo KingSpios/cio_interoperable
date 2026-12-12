@@ -62,6 +62,15 @@
     {"id": "createinteroperable:electric_core_lever_control_panel", "required": false},
     {"id": "createinteroperable:telephone", "required": false},
     {"id": "createinteroperable:mini_display_link", "required": false},
-    {"id": "createinteroperable:utility_pole_metal_arm", "required": false}
+    {"id": "createinteroperable:utility_pole_metal_arm", "required": false},
+    {"id": "createinteroperable:cee_traffic_signal", "required": false},
+    {"id": "createinteroperable:cee_traffic_signal_top", "required": false},
+    {"id": "createinteroperable:cee_flaresley_signal", "required": false},
+    {"id": "createinteroperable:cee_flaresley_signal_top", "required": false},
+    {"id": "createinteroperable:cee_searchsley_signal", "required": false},
+    {"id": "createinteroperable:cee_topsley_signal", "required": false},
+    {"id": "createinteroperable:cee_crossingsley_signal", "required": false},
+    {"id": "createinteroperable:cee_crossingsley_signal_top", "required": false},
+    {"id": "createinteroperable:cee_tpsley_signal", "required": false}
   ]
 }

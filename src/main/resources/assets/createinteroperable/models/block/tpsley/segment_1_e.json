@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "segment": "createinteroperable:block/tpsley/segment",
+    "particle": "createinteroperable:block/tpsley/segment"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        6,
+        3.02
+      ],
+      "to": [
+        10,
+        8,
+        3.02
+      ],
+      "shade": false,
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            8,
+            10,
+            10
+          ],
+          "texture": "#segment"
+        }
+      }
+    }
+  ]
+}

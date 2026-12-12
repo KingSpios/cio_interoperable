@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "createinteroperable:models/block/searchsley/lens_left.obj",
+  "mtl_override": "createinteroperable:models/block/searchsley/lens_yellow_dim.mtl",
+  "flip_v": true,
+  "emissive_ambient": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createinteroperable:block/searchsley/pole"
+  }
+}
