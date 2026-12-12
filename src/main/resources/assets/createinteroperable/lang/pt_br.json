@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Segure o botão direito_ no botão de frequência e _role_ para ajustar. O _botão_ liga e desliga. _Clique na caixa_ para o painel.",
   "createinteroperable.inverter.item.protection": "Especificado em ampères: _%s A_ por fase. Acima disso ele _desarma_: cerca de %s s com o dobro da corrente, na hora em um _curto_. Ligue-o de novo para rearmar.",
   "createinteroperable.tooltip.hold_sneak": "Segure Agachar para detalhes",
+  "createinteroperable.tooltip.experimental_wip": "Experimental (WIP)",
   "createinteroperable.inverter.node.dc_positive": "CC+ (entrada 10-4000 V)",
   "createinteroperable.inverter.node.dc_negative": "CC- (entrada 10-4000 V)",
   "createinteroperable.inverter.node.data": "Dados (Cabo Periférico até um computador)",

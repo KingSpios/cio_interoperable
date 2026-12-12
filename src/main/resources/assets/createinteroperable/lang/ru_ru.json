@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Удерживайте ПКМ_ на ручке частоты и _крутите колесо_ для настройки. _Кнопка_ включает и выключает. _Щелчок по корпусу_ открывает панель.",
   "createinteroperable.inverter.item.protection": "Номинал в амперах: _%s А_ на фазу. Сверх этого он _отключается_: около %s с при двойном токе, сразу при _коротком замыкании_. Включите снова, чтобы сбросить.",
   "createinteroperable.tooltip.hold_sneak": "Удерживайте Shift (красться) для подробностей",
+  "createinteroperable.tooltip.experimental_wip": "Экспериментально (WIP)",
   "createinteroperable.inverter.node.dc_positive": "DC+ (вход 10-4000 В)",
   "createinteroperable.inverter.node.dc_negative": "DC- (вход 10-4000 В)",
   "createinteroperable.inverter.node.data": "Данные (периферийный кабель к компьютеру)",

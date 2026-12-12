@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Przytrzymaj prawy przycisk_ na pokrętle częstotliwości i _przewiń_, by ją dostroić. _Przycisk_ włącza go i wyłącza. _Kliknij obudowę_, by otworzyć panel.",
   "createinteroperable.inverter.item.protection": "Znamionowany w amperach: _%s A_ na fazę. Powyżej _wyłącza się_: około %s s przy podwójnym prądzie, od razu przy _zwarciu_. Włącz ponownie, aby zresetować.",
   "createinteroperable.tooltip.hold_sneak": "Przytrzymaj skradanie, by zobaczyć szczegóły",
+  "createinteroperable.tooltip.experimental_wip": "Eksperymentalne (WIP)",
   "createinteroperable.inverter.node.dc_positive": "DC+ (wej. 10-4000 V)",
   "createinteroperable.inverter.node.dc_negative": "DC- (wej. 10-4000 V)",
   "createinteroperable.inverter.node.data": "Dane (kabel peryferyjny do komputera)",

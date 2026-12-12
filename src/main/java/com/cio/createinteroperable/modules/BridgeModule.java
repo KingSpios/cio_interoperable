@@ -249,7 +249,7 @@ public final class BridgeModule {
 
         CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, DOUBLE_COUPLER_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, MINI_GRID_COUPLER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, COUPLING_RECTIFIER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, COUPLING_RECTIFIER_ITEM); // WIP, see ElectroEnergeticsModule
         CIOCreativeTab.add(CIOCreativeTab.Section.INTEROPERABLE, TELEPHONE_ITEM);
 
         if (FMLEnvironment.dist.isClient()) {

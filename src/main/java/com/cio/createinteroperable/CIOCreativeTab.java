@@ -65,7 +65,7 @@ public class CIOCreativeTab {
         FURNITURE("furniture"),
         /** Texel Utopia: CIO lists none itself now (its blocks moved to Texel Utopia in 0.1.472); kept for the manual tab. */
         TEXEL_UTOPIA("texel_utopia"),
-        /** Experimental content (Mini Display Link, the 3-phase transformers, the CIO Inverter). */
+        /** Experimental content (Mini Display Link, the 3-phase transformers, the inverters and rectifiers, WIP-labelled). */
         EXPERIMENTAL("experimental");
 
         private final String id;

@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.inverter.cee;
 
+import com.cio.createinteroperable.CIOTooltips;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.cee.CeeWireTools;
@@ -196,6 +197,7 @@ public class CeeStyleInverterBlock extends SimpleElectricalDeviceBlock<InverterD
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        CIOTooltips.experimental(tooltip);
         InverterTooltips.appendItem(tooltip, "inverter.item.pins_cee", maxPower());
     }
 

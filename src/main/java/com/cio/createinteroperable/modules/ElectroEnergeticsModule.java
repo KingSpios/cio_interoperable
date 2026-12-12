@@ -458,8 +458,9 @@ public final class ElectroEnergeticsModule {
         CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, CEE_TRI_PHASE_TRANSFORMER_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, CEE_TRI_PHASE_TRANSFORMER_LARGE_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_STYLE_TRI_PHASE_TRANSFORMER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_STYLE_INVERTER_ITEM);
-        CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_RECTIFIER_ITEM);
+        // Inverters and rectifiers are WIP: Experimental section, with an "Experimental (WIP)" tooltip label.
+        CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, CEE_STYLE_INVERTER_ITEM);
+        CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, CEE_RECTIFIER_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, CEE_STREETLIGHT_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.ELECTRO_ENERGETICS, LETTERINO_ITEM);
         CIOCreativeTab.add(CIOCreativeTab.Section.EXPERIMENTAL, CEE_INVERTER_ITEM);

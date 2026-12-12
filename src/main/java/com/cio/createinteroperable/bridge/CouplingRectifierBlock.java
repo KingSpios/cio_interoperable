@@ -140,6 +140,7 @@ public class CouplingRectifierBlock extends HorizontalElectricBlock
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        CIOTooltips.experimental(tooltip);
         CIOTooltips.summary(tooltip, Lang.component("coupling_rectifier.item.short"));
         InverterTooltips.appendRating(tooltip, CouplingRectifierDevice.MAX_POWER);
         CIOTooltips.details(tooltip, Lang.component("coupling_rectifier.item.summary"));

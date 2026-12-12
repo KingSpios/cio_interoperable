@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Maintenez clic droit_ sur le bouton de fréquence et _faites défiler_ pour régler. Le _poussoir_ allume et éteint. _Cliquez sur le boîtier_ pour le panneau.",
   "createinteroperable.inverter.item.protection": "Calibré en ampères : _%s A_ par phase. Au-delà il _disjoncte_ : environ %s s au double du courant, immédiatement sur un _court-circuit_. Rallumez-le pour réarmer.",
   "createinteroperable.tooltip.hold_sneak": "Maintenez Accroupi pour les détails",
+  "createinteroperable.tooltip.experimental_wip": "Expérimental (WIP)",
   "createinteroperable.inverter.node.dc_positive": "CC+ (entrée 10-4000 V)",
   "createinteroperable.inverter.node.dc_negative": "CC- (entrée 10-4000 V)",
   "createinteroperable.inverter.node.data": "Données (câble périphérique vers un ordinateur)",

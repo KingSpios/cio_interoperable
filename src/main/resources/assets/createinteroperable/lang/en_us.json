@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Hold right-click_ on the frequency knob and _scroll_ to tune it. The _button_ switches it on and off. _Click the case_ for the panel.",
   "createinteroperable.inverter.item.protection": "Rated in amps: _%s A_ per phase. Over that it _trips_: about %s s at twice the current, at once on a _short_. Switch it on again to reset.",
   "createinteroperable.tooltip.hold_sneak": "Hold Sneak for details",
+  "createinteroperable.tooltip.experimental_wip": "Experimental (WIP)",
   "createinteroperable.inverter.node.dc_positive": "DC+ (10-4000 V in)",
   "createinteroperable.inverter.node.dc_negative": "DC- (10-4000 V in)",
   "createinteroperable.inverter.node.data": "Data (Peripheral Cable to a computer)",

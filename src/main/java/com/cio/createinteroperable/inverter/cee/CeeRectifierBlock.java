@@ -204,6 +204,7 @@ public class CeeRectifierBlock extends SimpleElectricalDeviceBlock<RectifierDevi
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        CIOTooltips.experimental(tooltip);
         CIOTooltips.summary(tooltip, Lang.component("rectifier.item.short"));
         InverterTooltips.appendRating(tooltip, maxPower());
         CIOTooltips.details(tooltip, Lang.component("rectifier.item.summary"));

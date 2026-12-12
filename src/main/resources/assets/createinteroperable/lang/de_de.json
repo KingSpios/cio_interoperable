@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Rechtsklick halten_ auf dem Frequenzknopf und _scrollen_ zum Einstellen. Der _Taster_ schaltet ein und aus. _Gehäuse anklicken_ für das Panel.",
   "createinteroperable.inverter.item.protection": "In Ampere ausgelegt: _%s A_ je Phase. Darüber _löst er aus_: etwa %s s beim doppelten Strom, sofort bei einem _Kurzschluss_. Wieder einschalten zum Zurücksetzen.",
   "createinteroperable.tooltip.hold_sneak": "Schleichen halten für Details",
+  "createinteroperable.tooltip.experimental_wip": "Experimentell (WIP)",
   "createinteroperable.inverter.node.dc_positive": "DC+ (Eingang 10-4000 V)",
   "createinteroperable.inverter.node.dc_negative": "DC- (Eingang 10-4000 V)",
   "createinteroperable.inverter.node.data": "Daten (Peripheriekabel zu einem Computer)",

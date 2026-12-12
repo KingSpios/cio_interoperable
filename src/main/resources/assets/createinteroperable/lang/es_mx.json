@@ -1029,6 +1029,7 @@
   "createinteroperable.inverter.item.controls": "_Mantén clic derecho_ en la perilla de frecuencia y _gira la rueda_ para ajustarla. El _botón_ enciende y apaga. _Haz clic en la caja_ para el panel.",
   "createinteroperable.inverter.item.protection": "Especificado en amperes: _%s A_ por fase. Por encima se _dispara_: unos %s s al doble de corriente, al instante en un _corto_. Enciéndelo de nuevo para restablecer.",
   "createinteroperable.tooltip.hold_sneak": "Mantén Agacharse para ver detalles",
+  "createinteroperable.tooltip.experimental_wip": "Experimental (WIP)",
   "createinteroperable.inverter.node.dc_positive": "CD+ (entrada 10-4000 V)",
   "createinteroperable.inverter.node.dc_negative": "CD- (entrada 10-4000 V)",
   "createinteroperable.inverter.node.data": "Datos (cable periférico a una computadora)",

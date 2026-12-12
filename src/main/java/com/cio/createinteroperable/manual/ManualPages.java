@@ -485,7 +485,7 @@ public final class ManualPages {
                     text("limits", Paper.WARN),
                     text("approx", Paper.TIP),
                     text("versions", Paper.WARN))),
-            wip(page("rectifiers", List.of(Category.ELECTRO_ENERGETICS, Category.INTEROPERABLE),
+            wip(page("rectifiers", List.of(Category.ELECTRO_ENERGETICS, Category.INTEROPERABLE, Category.EXPERIMENTAL),
                     List.of("cee_rectifier", "cee_coupling_rectifier"), List.of(Mods.ELECTRO_ENERGETICS),
                     List.of("inverters", "grid_coupler"),
                     wide("wip", Paper.STICKY),

@@ -41,6 +41,14 @@ public final class CIOTooltips {
         }
     }
 
+    /**
+     * The orange "Experimental (WIP)" label, first under the item name, for blocks in the tab's Experimental
+     * section that testers are still trying out (inverters, rectifiers).
+     */
+    public static void experimental(List<Component> tooltip) {
+        tooltip.add(Lang.component("tooltip.experimental_wip").withStyle(net.minecraft.ChatFormatting.GOLD));
+    }
+
     public static void wrap(List<Component> tooltip, Component text) {
         tooltip.addAll(TooltipHelper.cutTextComponent(text, FontHelper.Palette.GRAY_AND_WHITE));
     }
