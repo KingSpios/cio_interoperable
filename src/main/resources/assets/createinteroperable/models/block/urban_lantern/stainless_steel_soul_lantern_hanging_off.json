@@ -1,0 +1,7 @@
+{
+  "parent": "urban_decor:block/stainless_steel_soul_lantern_hanging",
+  "textures": {
+    "0": "createinteroperable:block/urban_soul_lantern_off",
+    "particle": "createinteroperable:block/urban_soul_lantern_off"
+  }
+}

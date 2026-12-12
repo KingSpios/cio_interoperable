@@ -31,13 +31,16 @@ public class CIOCapabilities {
     static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CIOBlockEntities.STEAM_OUTLET.get(),
                 (be, side) -> be.getSteamHandler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CIOBlockEntities.BRASS_HEATER.get(),
-                (be, side) -> be.getSteamHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CIOBlockEntities.RADIATOR_VALVE_NORTH.get(),
                 (be, side) -> be.getSteamHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CIOBlockEntities.RADIATOR_VALVE_SOUTH.get(),
                 (be, side) -> be.getWaterHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CIOBlockEntities.AIRCON_VENTER.get(),
                 (be, side) -> be.getFluidHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CIOBlockEntities.AIRCON_INTAKE.get(),
+                (be, side) -> be.getFluidHandler(side));
+        // The gas buckets are BucketItem subclasses, which NeoForge does not cover by itself.
+        event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper(stack),
+                CIOItems.STEAM_BUCKET.get(), CIOItems.HOT_AIR_BUCKET.get(), CIOItems.COLD_AIR_BUCKET.get());
     }
 }

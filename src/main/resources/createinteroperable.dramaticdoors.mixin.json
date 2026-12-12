@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.dramaticdoors",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.dramaticdoors.DramaticDoorsMixinPlugin",
+  "mixins": [
+    "TallSlidingDoorMovementMixin",
+    "ContraptionTallDoorPlacementMixin"
+  ],
+  "client": [
+    "ContraptionTallDoorClientMixin"
+  ],
+  "minVersion": "0.8"
+}

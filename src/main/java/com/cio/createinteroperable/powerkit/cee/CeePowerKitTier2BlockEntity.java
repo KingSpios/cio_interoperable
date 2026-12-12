@@ -11,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * CEE-only twin of {@link PowerKitTier2BlockEntity}: the tier-2 ("Domestic")
- * kit with the 120&nbsp;V / 240&nbsp;V intake slider, six terminals (no HV feed)
- * and the flat viewer bank. Everything else is inherited from
+ * kit with the 120&nbsp;V / 240&nbsp;V intake slider, six terminals (no Line
+ * Outlet) and the flat viewer bank. Everything else is inherited from
  * {@link CeePowerKitTier3BlockEntity}.
  */
 public class CeePowerKitTier2BlockEntity extends CeePowerKitTier3BlockEntity {
@@ -31,10 +31,6 @@ public class CeePowerKitTier2BlockEntity extends CeePowerKitTier3BlockEntity {
         return false;
     }
 
-    @Override
-    protected boolean hasHvFeed() {
-        return false;
-    }
 
     /** Transformer balance — see {@link PowerKitTier2BlockEntity#softCap}: the 240&nbsp;V tap's cap rates the intake, so the 120&nbsp;V pool's caps shrink by the step-down efficiency. */
     @Override

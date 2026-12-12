@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=south,turn=straight": {
+   "model": "createinteroperable:block/tpsley/monitor"
+  },
+  "facing=south,turn=left": {
+   "model": "createinteroperable:block/tpsley/monitor_left"
+  },
+  "facing=south,turn=right": {
+   "model": "createinteroperable:block/tpsley/monitor_right"
+  },
+  "facing=west,turn=straight": {
+   "model": "createinteroperable:block/tpsley/monitor",
+   "y": 90
+  },
+  "facing=west,turn=left": {
+   "model": "createinteroperable:block/tpsley/monitor_left",
+   "y": 90
+  },
+  "facing=west,turn=right": {
+   "model": "createinteroperable:block/tpsley/monitor_right",
+   "y": 90
+  },
+  "facing=north,turn=straight": {
+   "model": "createinteroperable:block/tpsley/monitor",
+   "y": 180
+  },
+  "facing=north,turn=left": {
+   "model": "createinteroperable:block/tpsley/monitor_left",
+   "y": 180
+  },
+  "facing=north,turn=right": {
+   "model": "createinteroperable:block/tpsley/monitor_right",
+   "y": 180
+  },
+  "facing=east,turn=straight": {
+   "model": "createinteroperable:block/tpsley/monitor",
+   "y": 270
+  },
+  "facing=east,turn=left": {
+   "model": "createinteroperable:block/tpsley/monitor_left",
+   "y": 270
+  },
+  "facing=east,turn=right": {
+   "model": "createinteroperable:block/tpsley/monitor_right",
+   "y": 270
+  }
+ }
+}

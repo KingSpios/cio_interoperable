@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "createrailwaysnavigator:train_station_clock",
+      "required": false
+    },
+    {
+      "id": "createrailwaysnavigator:advanced_display_sloped",
+      "required": false
+    }
+  ]
+}

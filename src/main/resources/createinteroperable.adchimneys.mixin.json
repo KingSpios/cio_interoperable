@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.adchimneys",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "AdChimneysSmokeTintMixin",
+    "AdChimneysSteamSmokeMixin"
+  ],
+  "minVersion": "0.8"
+}

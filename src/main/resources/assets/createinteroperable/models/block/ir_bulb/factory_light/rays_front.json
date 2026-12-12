@@ -1,0 +1,50 @@
+{
+  "textures": {
+    "0": "createinteroperable:block/ir_bulb/godrays",
+    "particle": "createinteroperable:block/ir_bulb/godrays"
+  },
+  "elements": [
+    {
+      "name": "projected",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.5,
+            6,
+            8.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            9,
+            4
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9,
+            0,
+            16,
+            4
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

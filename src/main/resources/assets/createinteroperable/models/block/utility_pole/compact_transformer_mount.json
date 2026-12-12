@@ -1,0 +1,354 @@
+{
+  "credit": "CIO: the transformer bracket's uprights with a lower arm and a 6x6 shelf under the Compact Transformer's foot (x 5-11, z 5-11 of its block; drawn south). Faces 1:1 on the 16x16 sheet.",
+  "textures": {
+    "2": "createinteroperable:block/utility_pole/mount_south_full",
+    "particle": "createinteroperable:block/utility_pole/oak_tree16"
+  },
+  "elements": [
+    {
+      "name": "upright_pole_side",
+      "from": [
+        7,
+        0,
+        11
+      ],
+      "to": [
+        9,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            11,
+            0,
+            12,
+            16
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            7,
+            11,
+            9,
+            12
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            7,
+            4,
+            9,
+            5
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "upright_outer",
+      "from": [
+        7,
+        0,
+        15
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            7,
+            15,
+            9,
+            16
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "top_arm",
+      "from": [
+        7,
+        15,
+        12
+      ],
+      "to": [
+        9,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            15,
+            1
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            4,
+            1
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            7,
+            12,
+            9,
+            15
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            7,
+            1,
+            9,
+            4
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "lower_arm",
+      "from": [
+        7,
+        -1,
+        11
+      ],
+      "to": [
+        9,
+        0,
+        21
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            16,
+            1
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            7,
+            0,
+            9,
+            10
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "compact_shelf",
+      "from": [
+        5,
+        -1.01,
+        21
+      ],
+      "to": [
+        11,
+        -0.01,
+        27
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#2"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "loader": "createinteroperable:utility_pole",
+  "retexture": {
+    "createinteroperable:block/utility_pole/pole_insulator": "createinteroperable:block/utility_pole/pole_insulator_dark"
+  },
+  "textures": {
+    "particle": "createinteroperable:block/utility_pole/oak_tree16"
+  }
+}

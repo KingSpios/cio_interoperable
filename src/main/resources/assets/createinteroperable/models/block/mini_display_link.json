@@ -1,0 +1,38 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench by KingSpios",
+	"textures": {
+		"0": "block/mini_display_link",
+		"particle": "block/mini_display_link"
+	},
+	"elements": [
+		{
+			"name": "body",
+			"from": [5, 0, 5],
+			"to": [11, 2, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 7]},
+			"faces": {
+				"north": {"uv": [6, 0, 12, 2], "texture": "#0"},
+				"east": {"uv": [6, 2, 12, 4], "texture": "#0"},
+				"south": {"uv": [6, 4, 12, 6], "texture": "#0"},
+				"west": {"uv": [6, 6, 12, 8], "texture": "#0"},
+				"up": {"uv": [0, 0, 6, 6], "texture": "#0"},
+				"down": {"uv": [0, 6, 6, 12], "texture": "#0"}
+			}
+		},
+		{
+			"name": "antenna",
+			"from": [6, 1, 6],
+			"to": [6, 5, 7],
+			"rotation": {"angle": 0, "axis": "y", "origin": [6, 3, 6.5]},
+			"faces": {
+				"north": {"uv": [2, 0, 2, 4], "texture": "#0"},
+				"east": {"uv": [12, 0, 13, 4], "texture": "#0"},
+				"south": {"uv": [0, 0, 0, 4], "texture": "#0"},
+				"west": {"uv": [13, 0, 14, 4], "texture": "#0"},
+				"up": {"uv": [0, 0, 0, 1], "texture": "#0"},
+				"down": {"uv": [0, 1, 0, 2], "texture": "#0"}
+			}
+		}
+	]
+}

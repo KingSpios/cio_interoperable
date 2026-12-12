@@ -12,11 +12,11 @@ import net.minecraft.world.phys.Vec3;
  * Tier-2 ("Domestic") BlockEntity. It reuses the substation machinery of
  * {@link PowerKitTier3BlockEntity} for its two-tap intake slider (120&nbsp;V
  * default / 240&nbsp;V, from {@link DebTier#TIER_2}'s substation), but keeps the
- * tier-2 model: six terminals (no HV feed pair) and the flat three-readout
+ * tier-2 model: six terminals (no Line Outlet pair) and the flat three-readout
  * viewer bank rather than the tier-3 plate cross.
  *
  * <p>The 120&nbsp;V Power Feed is therefore now a regulated step-down (a bare
- * 1:1 strap at the 120&nbsp;V tap) rather than the old raw pass-through, so it
+ * 1:1 strap at the 120&nbsp;V tap) rather than a raw pass-through, so it
  * can stay at 120&nbsp;V when the intake is on the 240&nbsp;V tap.</p>
  */
 public class PowerKitTier2BlockEntity extends PowerKitTier3BlockEntity {
@@ -35,13 +35,8 @@ public class PowerKitTier2BlockEntity extends PowerKitTier3BlockEntity {
         return false;
     }
 
-    @Override
-    protected boolean hasHvFeed() {
-        return false;
-    }
-
     /**
-     * Transformer balance. Tier 2 has no HV pass-through, so on the 240&nbsp;V
+     * Transformer balance. Tier 2 has no Line Outlet, so on the 240&nbsp;V
      * tap everything on the 120&nbsp;V pool (the Power Feed outlets AND linked
      * appliances) sits behind the real 240&rarr;120 step-down, and the tap's
      * cap is a rating of the <em>intake</em> (~40&nbsp;A). The pool is metered

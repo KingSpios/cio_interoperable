@@ -1,0 +1,14 @@
+newmtl housing
+map_Kd createinteroperable:block/crossingsley/housing
+newmtl board
+map_Kd createinteroperable:block/crossingsley/board
+newmtl board_face
+map_Kd createinteroperable:block/crossingsley/board_face
+newmtl pole
+map_Kd createinteroperable:block/crossingsley/pole
+newmtl rim
+map_Kd createinteroperable:block/crossingsley/rim
+newmtl hood
+map_Kd createinteroperable:block/crossingsley/hood
+newmtl pins
+map_Kd createinteroperable:block/traffic_signal/pins

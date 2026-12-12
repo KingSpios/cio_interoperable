@@ -1,0 +1,28 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.towntopia",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.towntopia.TowntopiaMixinPlugin",
+  "mixins": [
+    "TowntopiaVillageBuildingsMixin",
+    "TowntopiaNavGraphMixin",
+    "TowntopiaNavNodeMixin",
+    "TowntopiaRoomScannerMixin",
+    "TowntopiaRouteDoorHandlerMixin",
+    "TowntopiaFollowRouteMixin",
+    "TowntopiaEveningActivityMixin",
+    "TowntopiaShelterDoorMixin",
+    "TowntopiaWarlordPoundMixin",
+    "TowntopiaLeadDoorwaysMixin",
+    "TowntopiaClaimLockMixin",
+    "TowntopiaTravelerSpotsMixin",
+    "TowntopiaBlueprintGuessMixin",
+    "TowntopiaWalkBumpMixin"
+  ],
+  "client": [
+    "TowntopiaRoomSchematicMixin",
+    "TowntopiaStorageRoomScreenMixin",
+    "TowntopiaButcheryRoomScreenMixin"
+  ],
+  "minVersion": "0.8"
+}

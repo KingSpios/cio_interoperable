@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "createinteroperable:block/letterino"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "createinteroperable:item/letterino_gui"
+    }
+  }
+}

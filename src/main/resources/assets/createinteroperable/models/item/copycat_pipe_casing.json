@@ -1,0 +1,38 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "casing": "create:block/copycat_base",
+    "opening": "create:block/pipes",
+    "particle": "create:block/copycat_base"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#casing"}
+      }
+    },
+    {
+      "from": [3, 3, -0.01],
+      "to": [13, 13, 16.01],
+      "faces": {
+        "north": {"uv": [11, 11, 16, 16], "texture": "#opening"},
+        "south": {"uv": [11, 11, 16, 16], "texture": "#opening"}
+      }
+    },
+    {
+      "from": [-0.01, 3, 3],
+      "to": [16.01, 13, 13],
+      "faces": {
+        "east": {"uv": [11, 11, 16, 16], "texture": "#opening"},
+        "west": {"uv": [11, 11, 16, 16], "texture": "#opening"}
+      }
+    }
+  ]
+}

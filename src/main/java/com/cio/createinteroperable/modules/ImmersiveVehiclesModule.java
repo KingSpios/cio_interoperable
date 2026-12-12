@@ -13,6 +13,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.cio.createinteroperable.modules.client.ImmersiveVehiclesModuleClient;
 
 /**
  * Immersive Vehicles content (PURELY EXPERIMENTAL, experimental branch only):

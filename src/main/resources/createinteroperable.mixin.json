@@ -6,11 +6,40 @@
   "mixins": [
     "ApplianceGridHolder",
     "FluidTankBlockEntityAccessor",
+    "LevelChunkAppliancesMixin",
+    "AbstractFurnaceAccessor",
+    "BlockDefaultStateInvoker",
     "BlockDescriptionIdAccessor",
+    "BlockStateOffsetAccessor",
+    "BlockDynamicShapeAccessor",
+    "BlockEntityTypeValidBlocksAccessor",
     "BoilerDataMixin",
+    "SteamEngineBlockMixin",
+    "SteamEngineBlockEntityMixin",
+    "FluidTankBoilerSyncMixin",
     "LampEmissiveMixin",
-    "FluidNetworkSteamFlowMixin"
+    "FluidNetworkSteamFlowMixin",
+    "FluidPropagatorChimneyMixin",
+    "FluidReactionsGasMixin",
+    "PipeConnectionFlowAccessor",
+    "ServerLevelSongMixin",
+    "LadderPoleMixin",
+    "FenceRailsMixin",
+    "PoleLadderClimbMixin"
   ],
-  "client": [],
+  "client": [
+    "SoundBufferLibraryMixin",
+    "ClientPacketListenerSoundMixin",
+    "SoundManagerAccessor",
+    "SoundEngineAccessor",
+    "ChannelAccessor",
+    "CreativeItemPickerMenuMixin",
+    "CreativeScreenSelectedTabAccessor",
+    "CreativeScreenBannersMixin",
+    "ClientLanguageSingleGridNamesMixin",
+    "AirCurrentVenterParticlesMixin",
+    "TrueTypeFaceLockMixin",
+    "NativeImageFontLockMixin"
+  ],
   "minVersion": "0.8"
 }

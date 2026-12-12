@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "createinteroperable:cee_streetlight",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cpg_streetlight",
+      "required": false
+    }
+  ]
+}

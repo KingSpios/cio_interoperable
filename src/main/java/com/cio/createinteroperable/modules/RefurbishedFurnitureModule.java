@@ -3,6 +3,7 @@ package com.cio.createinteroperable.modules;
 import com.cio.createinteroperable.compat.Mods;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
+import com.cio.createinteroperable.modules.client.RefurbishedFurnitureModuleClient;
 
 /**
  * MrCrayfish's Refurbished Furniture: CIO's furniture-power layer runs on
@@ -20,6 +21,14 @@ public final class RefurbishedFurnitureModule {
     }
 
     static void register(IEventBus modEventBus) {
+        // Its fridge and freezer in the universal appliance wrapper.
+        com.cio.createinteroperable.appliance.Appliances.register(com.cio.createinteroperable.appliance.CrayfishAppliances.create());
+        // Sitting on Refurbished Furniture's toilet cleanses like Urban Decor's (see CrayfishToilets).
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                com.cio.createinteroperable.appliance.CrayfishToilets::onPlayerTick);
+        // Its bath has no seat of its own: an empty-handed click sits in it, and a filled bath washes (CrayfishToilets).
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                com.cio.createinteroperable.appliance.CrayfishToilets::onRightClick);
         if (FMLEnvironment.dist.isClient()) {
             RefurbishedFurnitureModuleClient.register(modEventBus);
         }

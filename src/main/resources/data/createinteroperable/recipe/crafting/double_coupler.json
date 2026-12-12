@@ -9,13 +9,14 @@
     "H": { "item": "powergrid:heavy_wire_connector" },
     "C": { "item": "electroenergetics:connector" },
     "L": { "item": "minecraft:clock" },
-    "I": { "item": "minecraft:iron_block" },
+    "P": { "item": "powergrid:diode" },
+    "D": { "item": "electroenergetics:diode" },
     "V": { "item": "create:item_vault" }
   },
   "pattern": [
     "H C",
     "HLC",
-    "IVI"
+    "PVD"
   ],
   "result": {
     "count": 1,

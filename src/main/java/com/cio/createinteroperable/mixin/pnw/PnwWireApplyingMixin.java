@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.mixin.pnw;
 
-import com.cio.createinteroperable.compat.PnwNodePicker;
+import com.cio.createinteroperable.compat.client.PnwNodePicker;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.detached_nodes.DetachedNodeHelper;
 import org.spongepowered.asm.mixin.Mixin;

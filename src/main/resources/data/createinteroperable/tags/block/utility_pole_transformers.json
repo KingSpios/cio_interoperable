@@ -1,0 +1,269 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "powergrid:transformer_core",
+      "required": false
+    },
+    {
+      "id": "powergrid:transformer_small",
+      "required": false
+    },
+    {
+      "id": "powergrid:transformer_medium",
+      "required": false
+    },
+    {
+      "id": "powergrid:nether_transformer",
+      "required": false
+    },
+    {
+      "id": "powergrid:electric_motor",
+      "required": false
+    },
+    {
+      "id": "powergrid:constant_speed_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:transformer",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:transformer_core",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:voltage_regulator",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:white_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:orange_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:magenta_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:light_blue_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:yellow_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:lime_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:pink_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:gray_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:light_gray_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:cyan_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:purple_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:blue_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:brown_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:green_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:red_electric_motor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:black_electric_motor",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cee_mini_transformer",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cee_tri_phase_transformer",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cee_tri_phase_transformer_large",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_computer",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_speaker",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_monitor",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_server_rack",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_keyboard",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_mouse",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_radio_modem",
+      "required": false
+    },
+    {
+      "id": "minecraft:note_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:jukebox",
+      "required": false
+    },
+    {
+      "id": "create:white_postbox",
+      "required": false
+    },
+    {
+      "id": "create:orange_postbox",
+      "required": false
+    },
+    {
+      "id": "create:magenta_postbox",
+      "required": false
+    },
+    {
+      "id": "create:light_blue_postbox",
+      "required": false
+    },
+    {
+      "id": "create:yellow_postbox",
+      "required": false
+    },
+    {
+      "id": "create:lime_postbox",
+      "required": false
+    },
+    {
+      "id": "create:pink_postbox",
+      "required": false
+    },
+    {
+      "id": "create:gray_postbox",
+      "required": false
+    },
+    {
+      "id": "create:light_gray_postbox",
+      "required": false
+    },
+    {
+      "id": "create:cyan_postbox",
+      "required": false
+    },
+    {
+      "id": "create:purple_postbox",
+      "required": false
+    },
+    {
+      "id": "create:blue_postbox",
+      "required": false
+    },
+    {
+      "id": "create:brown_postbox",
+      "required": false
+    },
+    {
+      "id": "create:green_postbox",
+      "required": false
+    },
+    {
+      "id": "create:red_postbox",
+      "required": false
+    },
+    {
+      "id": "create:black_postbox",
+      "required": false
+    },
+    {
+      "id": "create:package_frogport",
+      "required": false
+    },
+    {
+      "id": "create:packager",
+      "required": false
+    },
+    {
+      "id": "create:repackager",
+      "required": false
+    },
+    {
+      "id": "create:stock_ticker",
+      "required": false
+    },
+    {
+      "id": "createrailwaysnavigator:advanced_display_block",
+      "required": false
+    },
+    {
+      "id": "createrailwaysnavigator:advanced_display_slab",
+      "required": false
+    },
+    {
+      "id": "createrailwaysnavigator:advanced_display_small",
+      "required": false
+    },
+    {
+      "id": "powergrid:variac",
+      "required": false
+    },
+    {
+      "id": "powergrid:rheostat",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:variac",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:redstone_variac",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:potentiometer",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:redstone_potentiometer",
+      "required": false
+    }
+  ]
+}

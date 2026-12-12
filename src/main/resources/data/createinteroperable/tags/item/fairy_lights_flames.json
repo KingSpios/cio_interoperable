@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "fairylights:candle_lantern", "required": false },
+    { "id": "fairylights:oil_lantern", "required": false }
+  ]
+}

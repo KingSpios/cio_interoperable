@@ -2,7 +2,7 @@ package com.cio.createinteroperable.mixin.letsdo;
 
 import com.cio.createinteroperable.CIOConfig;
 import com.cio.createinteroperable.grid.ApplianceNode;
-import com.cio.createinteroperable.grid.CrayfishClient;
+import com.cio.createinteroperable.grid.client.CrayfishClient;
 import com.cio.createinteroperable.compat.Mods;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;

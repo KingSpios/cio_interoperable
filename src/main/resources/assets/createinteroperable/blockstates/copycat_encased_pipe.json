@@ -1,0 +1,10 @@
+{
+  "multipart": [
+    {"when": {"down": "true"},  "apply": {"model": "createinteroperable:block/copycat_encased_pipe/opening", "x": 270}},
+    {"when": {"up": "true"},    "apply": {"model": "createinteroperable:block/copycat_encased_pipe/opening", "x": 90}},
+    {"when": {"north": "true"}, "apply": {"model": "createinteroperable:block/copycat_encased_pipe/opening", "y": 180}},
+    {"when": {"south": "true"}, "apply": {"model": "createinteroperable:block/copycat_encased_pipe/opening"}},
+    {"when": {"west": "true"},  "apply": {"model": "createinteroperable:block/copycat_encased_pipe/opening", "y": 90}},
+    {"when": {"east": "true"},  "apply": {"model": "createinteroperable:block/copycat_encased_pipe/opening", "y": 270}}
+  ]
+}

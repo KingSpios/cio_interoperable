@@ -86,11 +86,13 @@ public class CIOFluids {
     // elsewhere in this project for DeferredHolder self/forward-references.
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> STEAM_STILL = FLUIDS.register("steam",
             () -> new BaseFlowingFluid.Source(new BaseFlowingFluid.Properties(
-                    CIOFluids.STEAM_TYPE::get, CIOFluids.STEAM_STILL::get, CIOFluids.STEAM_FLOWING::get)));
+                    CIOFluids.STEAM_TYPE::get, CIOFluids.STEAM_STILL::get, CIOFluids.STEAM_FLOWING::get)
+                    .bucket(() -> CIOItems.STEAM_BUCKET.get())));
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> STEAM_FLOWING = FLUIDS.register("steam_flowing",
             () -> new BaseFlowingFluid.Flowing(new BaseFlowingFluid.Properties(
-                    CIOFluids.STEAM_TYPE::get, CIOFluids.STEAM_STILL::get, CIOFluids.STEAM_FLOWING::get)));
+                    CIOFluids.STEAM_TYPE::get, CIOFluids.STEAM_STILL::get, CIOFluids.STEAM_FLOWING::get)
+                    .bucket(() -> CIOItems.STEAM_BUCKET.get())));
 
     // --- "hot_air" / "cold_air" — the Aircon's two carried gases. Same
     // pattern as steam above: density -1 (gas), no block/bucket form (falls
@@ -121,11 +123,13 @@ public class CIOFluids {
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HOT_AIR_STILL = FLUIDS.register("hot_air",
             () -> new BaseFlowingFluid.Source(new BaseFlowingFluid.Properties(
-                    CIOFluids.HOT_AIR_TYPE::get, CIOFluids.HOT_AIR_STILL::get, CIOFluids.HOT_AIR_FLOWING::get)));
+                    CIOFluids.HOT_AIR_TYPE::get, CIOFluids.HOT_AIR_STILL::get, CIOFluids.HOT_AIR_FLOWING::get)
+                    .bucket(() -> CIOItems.HOT_AIR_BUCKET.get())));
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> HOT_AIR_FLOWING = FLUIDS.register("hot_air_flowing",
             () -> new BaseFlowingFluid.Flowing(new BaseFlowingFluid.Properties(
-                    CIOFluids.HOT_AIR_TYPE::get, CIOFluids.HOT_AIR_STILL::get, CIOFluids.HOT_AIR_FLOWING::get)));
+                    CIOFluids.HOT_AIR_TYPE::get, CIOFluids.HOT_AIR_STILL::get, CIOFluids.HOT_AIR_FLOWING::get)
+                    .bucket(() -> CIOItems.HOT_AIR_BUCKET.get())));
 
     // Deliberately POSITIVE (unlike every other gas above) — density's sign
     // is the actual, load-bearing "gas vs. liquid" signal a density-aware
@@ -153,11 +157,13 @@ public class CIOFluids {
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COLD_AIR_STILL = FLUIDS.register("cold_air",
             () -> new BaseFlowingFluid.Source(new BaseFlowingFluid.Properties(
-                    CIOFluids.COLD_AIR_TYPE::get, CIOFluids.COLD_AIR_STILL::get, CIOFluids.COLD_AIR_FLOWING::get)));
+                    CIOFluids.COLD_AIR_TYPE::get, CIOFluids.COLD_AIR_STILL::get, CIOFluids.COLD_AIR_FLOWING::get)
+                    .bucket(() -> CIOItems.COLD_AIR_BUCKET.get())));
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> COLD_AIR_FLOWING = FLUIDS.register("cold_air_flowing",
             () -> new BaseFlowingFluid.Flowing(new BaseFlowingFluid.Properties(
-                    CIOFluids.COLD_AIR_TYPE::get, CIOFluids.COLD_AIR_STILL::get, CIOFluids.COLD_AIR_FLOWING::get)));
+                    CIOFluids.COLD_AIR_TYPE::get, CIOFluids.COLD_AIR_STILL::get, CIOFluids.COLD_AIR_FLOWING::get)
+                    .bucket(() -> CIOItems.COLD_AIR_BUCKET.get())));
 
     public static void register(IEventBus modEventBus) {
         FLUID_TYPES.register(modEventBus);

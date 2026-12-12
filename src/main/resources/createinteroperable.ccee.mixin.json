@@ -1,0 +1,33 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.ccee",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.ccee.CceeMixinPlugin",
+  "mixins": [
+    "CeePeripheralSourceMixin",
+    "SignalPeripheralSourceMixin",
+    "ThermostatDataPinMixin",
+    "CEERadioStationAccessor",
+    "CEERadioStationAirMixin",
+    "BeachpartyRadioPinMixin",
+    "BeachpartyRadioNodesMixin",
+    "UrbanSpeakerPinMixin",
+    "UrbanSpeakerNodesMixin",
+    "CEERadioAntennaDriveMixin",
+    "CEERadioStationHeardMixin",
+    "CEERadioStationHissMixin",
+    "PoleCEEComputerDeviceFeedMixin",
+    "PoleCEEMonitorDeviceFeedMixin",
+    "PoleCEESpeakerDeviceFeedMixin",
+    "PoleFedTooltipMixin",
+    "CceeComputerStandardMixin",
+    "CceeMonitorStandardMixin",
+    "CceeSpeakerStandardMixin",
+    "CceeDataScriberStandardMixin",
+    "CceeSignalPortStandardMixin",
+    "CceeRadioModemStandardMixin",
+    "CceeSpeakerGateStandardMixin",
+    "CceePowerGateStandardMixin"
+  ],
+  "minVersion": "0.8"
+}

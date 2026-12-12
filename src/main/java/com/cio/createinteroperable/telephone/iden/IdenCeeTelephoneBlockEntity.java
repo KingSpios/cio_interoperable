@@ -106,7 +106,7 @@ public class IdenCeeTelephoneBlockEntity extends SmartBlockEntity implements Ide
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        core.addGoggleTooltip(tooltip);
+        core.addGoggleTooltip(tooltip, isPlayerSneaking);
         return true;
     }
 }

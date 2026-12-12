@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "powergrid"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "powergrid:light_bulb"
+    },
+    "X": [
+      {
+        "item": "minecraft:redstone"
+      },
+      {
+        "item": "minecraft:blaze_powder"
+      }
+    ]
+  },
+  "pattern": [
+    "BX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:ir_light_bulb"
+  }
+}

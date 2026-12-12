@@ -1,8 +1,38 @@
 {
   "variants": {
-    "facing=south": { "model": "createinteroperable:block/double_coupler" },
-    "facing=west":  { "model": "createinteroperable:block/double_coupler", "y": 90 },
-    "facing=north": { "model": "createinteroperable:block/double_coupler", "y": 180 },
-    "facing=east":  { "model": "createinteroperable:block/double_coupler", "y": 270 }
+    "facing=south,hanging=false": {
+      "model": "createinteroperable:block/double_coupler"
+    },
+    "facing=south,hanging=true": {
+      "model": "createinteroperable:block/double_coupler",
+      "x": 180
+    },
+    "facing=west,hanging=false": {
+      "model": "createinteroperable:block/double_coupler",
+      "y": 90
+    },
+    "facing=west,hanging=true": {
+      "model": "createinteroperable:block/double_coupler",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,hanging=false": {
+      "model": "createinteroperable:block/double_coupler",
+      "y": 180
+    },
+    "facing=north,hanging=true": {
+      "model": "createinteroperable:block/double_coupler",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,hanging=false": {
+      "model": "createinteroperable:block/double_coupler",
+      "y": 270
+    },
+    "facing=east,hanging=true": {
+      "model": "createinteroperable:block/double_coupler",
+      "x": 180,
+      "y": 270
+    }
   }
 }

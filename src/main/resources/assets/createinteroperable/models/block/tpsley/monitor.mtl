@@ -1,0 +1,12 @@
+newmtl housing
+map_Kd createinteroperable:block/tpsley/housing
+newmtl front
+map_Kd createinteroperable:block/tpsley/front
+newmtl sign_front
+map_Kd createinteroperable:block/tpsley/sign_front
+newmtl sign_back
+map_Kd createinteroperable:block/tpsley/sign_back
+newmtl sign_text
+map_Kd createinteroperable:block/tpsley/sign_text
+newmtl chain
+map_Kd minecraft:block/chain

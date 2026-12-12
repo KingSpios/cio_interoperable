@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "createinteroperable:block/cpg_utility_pole"
+    }
+  }
+}

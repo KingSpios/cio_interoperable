@@ -1,0 +1,7 @@
+{
+  "parent": "createinteroperable:block/aircon_venter",
+  "textures": {
+    "0": "createinteroperable:block/aircon_closed",
+    "5": "createinteroperable:block/basin_ac_top2_closed"
+  }
+}

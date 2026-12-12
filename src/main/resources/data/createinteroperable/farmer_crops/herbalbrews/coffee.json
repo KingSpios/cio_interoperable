@@ -1,0 +1,13 @@
+{
+  "planting_item": "herbalbrews:coffee_beans",
+  "crop_block": "herbalbrews:coffee_plant",
+  "maturity": {
+    "type": "towntopia:age_property"
+  },
+  "planting": {
+    "type": "towntopia:farmland"
+  },
+  "harvest": {
+    "type": "towntopia:break_and_replant"
+  }
+}

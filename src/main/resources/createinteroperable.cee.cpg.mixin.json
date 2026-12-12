@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.cee",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.cee.CeeCpgMixinPlugin",
+  "mixins": [
+    "CpgTelephoneTapNodeMixin",
+    "CpgTelephoneTapReachMixin",
+    "CeeRotorBalanceMixin",
+    "PgClutchBalanceMixin"
+  ],
+  "minVersion": "0.8"
+}

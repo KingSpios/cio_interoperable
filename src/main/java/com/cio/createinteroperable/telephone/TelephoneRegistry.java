@@ -4,8 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.Set;
 
 /**
  * Every currently-loaded Telephone, regardless of which of the three
@@ -21,21 +19,37 @@ import java.util.Set;
  * phone's label is still worth showing.
  */
 public class TelephoneRegistry {
-    private static final Set<TelephoneNode> LOADED = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    // Copy-on-write: in singleplayer the client thread adds/removes phones while the server
+    // thread iterates (0.1.403 crashed with a ConcurrentModificationException). Iterators
+    // see a stable snapshot; phones are few, so the O(n) add/remove is irrelevant.
+    private static final java.util.concurrent.CopyOnWriteArrayList<TelephoneNode> LOADED =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static void add(TelephoneNode be) {
-        LOADED.add(be);
+        LOADED.addIfAbsent(be);
     }
 
     /**
-     * Every loaded phone that lives on a server level. Server thread only (LOADED is
-     * unsynchronised); singleplayer's client copies are filtered out.
+     * Every loaded phone that lives on a server level; singleplayer's client copies are
+     * filtered out.
      */
     public static java.util.List<TelephoneNode> serverPhones() {
         java.util.List<TelephoneNode> out = new java.util.ArrayList<>();
         for (TelephoneNode node : LOADED) {
             if (node instanceof net.minecraft.world.level.block.entity.BlockEntity be
                     && be.getLevel() instanceof net.minecraft.server.level.ServerLevel) {
+                out.add(node);
+            }
+        }
+        return out;
+    }
+
+    /** Every loaded phone that lives on a client level. */
+    public static java.util.List<TelephoneNode> clientPhones() {
+        java.util.List<TelephoneNode> out = new java.util.ArrayList<>();
+        for (TelephoneNode node : LOADED) {
+            if (node instanceof net.minecraft.world.level.block.entity.BlockEntity be
+                    && be.getLevel() != null && be.getLevel().isClientSide) {
                 out.add(node);
             }
         }
@@ -49,7 +63,8 @@ public class TelephoneRegistry {
     @Nullable
     public static TelephoneNode findByNumber(TelephoneNode caller, String number) {
         for (TelephoneNode be : LOADED) {
-            if (sameSide(caller, be) && !be.isBusy() && caller.canReach(be) && number.equals(be.ownNumber())) {
+            // The number first: reachability can be a wire walk or a radio path check.
+            if (number.equals(be.ownNumber()) && sameSide(caller, be) && !be.isBusy() && caller.canReach(be)) {
                 return be;
             }
         }
@@ -60,7 +75,7 @@ public class TelephoneRegistry {
     @Nullable
     public static TelephoneNode findAnyByNumber(TelephoneNode caller, String number) {
         for (TelephoneNode be : LOADED) {
-            if (sameSide(caller, be) && caller.canReach(be) && number.equals(be.ownNumber())) {
+            if (number.equals(be.ownNumber()) && sameSide(caller, be) && caller.canReach(be)) {
                 return be;
             }
         }

@@ -1,0 +1,81 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench by KingSpios",
+	"texture_size": [32, 32],
+	"textures": {
+		"1": "createinteroperable:block/rise_tube_16",
+		"3": "createinteroperable:block/pin_texture_riser",
+		"particle": "createinteroperable:block/riser_tube_15"
+	},
+	"elements": [
+		{
+			"from": [6, 0, 1],
+			"to": [10, 16, 5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 1, 2]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 8], "texture": "#1"},
+				"east": {"uv": [2, 0, 4, 8], "texture": "#1"},
+				"south": {"uv": [4, 0, 6, 8], "texture": "#1"},
+				"west": {"uv": [6, 0, 8, 8], "texture": "#1"},
+				"up": {"uv": [0, 8, 2, 10], "texture": "#1"},
+				"down": {"uv": [8, 0, 10, 2], "texture": "#1"}
+			}
+		},
+		{
+			"name": "pin A",
+			"from": [6.5, 14.6, 1.5],
+			"to": [7.5, 16.6, 2.5],
+			"rotation": {"angle": -45, "axis": "y", "origin": [7, 15.6, 2]},
+			"faces": {
+				"north": {"uv": [1, 0, 2, 2], "texture": "#3"},
+				"east": {"uv": [0, 2, 1, 4], "texture": "#3"},
+				"south": {"uv": [2, 0, 3, 2], "texture": "#3"},
+				"west": {"uv": [0, 0, 1, 2], "texture": "#3"},
+				"up": {"uv": [1, 2, 2, 3], "rotation": 270, "texture": "#3"},
+				"down": {"uv": [2, 2, 3, 3], "rotation": 90, "texture": "#3"}
+			}
+		},
+		{
+			"name": "pin B",
+			"from": [8.5, 14.6, 1.5],
+			"to": [9.5, 16.6, 2.5],
+			"rotation": {"angle": 45, "axis": "y", "origin": [9, 15.6, 2]},
+			"faces": {
+				"north": {"uv": [0, 0, 1, 2], "texture": "#3"},
+				"east": {"uv": [1, 0, 2, 2], "texture": "#3"},
+				"south": {"uv": [0, 2, 1, 4], "texture": "#3"},
+				"west": {"uv": [2, 0, 3, 2], "texture": "#3"},
+				"up": {"uv": [1, 2, 2, 3], "texture": "#3"},
+				"down": {"uv": [2, 2, 3, 3], "texture": "#3"}
+			}
+		},
+		{
+			"name": "pin D",
+			"from": [8.5, 14.6, 3.5],
+			"to": [9.5, 16.6, 4.5],
+			"rotation": {"angle": 45, "axis": "y", "origin": [9, 15.6, 4]},
+			"faces": {
+				"north": {"uv": [0, 0, 1, 2], "texture": "#3"},
+				"east": {"uv": [1, 0, 2, 2], "texture": "#3"},
+				"south": {"uv": [0, 2, 1, 4], "texture": "#3"},
+				"west": {"uv": [2, 0, 3, 2], "texture": "#3"},
+				"up": {"uv": [1, 2, 2, 3], "texture": "#3"},
+				"down": {"uv": [2, 2, 3, 3], "texture": "#3"}
+			}
+		},
+		{
+			"name": "pin C",
+			"from": [6.5, 14.6, 3.5],
+			"to": [7.5, 16.6, 4.5],
+			"rotation": {"angle": 45, "axis": "y", "origin": [7, 15.6, 4]},
+			"faces": {
+				"north": {"uv": [0, 0, 1, 2], "texture": "#3"},
+				"east": {"uv": [1, 0, 2, 2], "texture": "#3"},
+				"south": {"uv": [0, 2, 1, 4], "texture": "#3"},
+				"west": {"uv": [2, 0, 3, 2], "texture": "#3"},
+				"up": {"uv": [1, 2, 2, 3], "texture": "#3"},
+				"down": {"uv": [2, 2, 3, 3], "texture": "#3"}
+			}
+		}
+	]
+}

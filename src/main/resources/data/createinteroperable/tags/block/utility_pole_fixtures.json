@@ -1,0 +1,101 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "powergrid:cord_junction",
+      "required": false
+    },
+    {
+      "id": "powergrid:socket",
+      "required": false
+    },
+    {
+      "id": "powergrid:light_fixture",
+      "required": false
+    },
+    {
+      "id": "powergrid:alarm_bell",
+      "required": false
+    },
+    {
+      "id": "powergrid:device_connector",
+      "required": false
+    },
+    {
+      "id": "powergrid:fuse_holder",
+      "required": false
+    },
+    {
+      "id": "powergrid:redstone_converter",
+      "required": false
+    },
+    {
+      "id": "powergrid:mv_switch",
+      "required": false
+    },
+    {
+      "id": "powergrid:lv_switch",
+      "required": false
+    },
+    {
+      "id": "powergrid:lv_button",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:cpg_telephone",
+      "required": false
+    },
+    {
+      "id": "createinteroperable:redstone_switch",
+      "required": false
+    },
+    {
+      "id": "powergrid:heavy_wire_connector",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:bulb",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:broken_bulb",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:emergency_stop_button",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:buzzer",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:momentary_switch",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:indicator_bulb",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:cut_off_switch",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_radio_dish",
+      "required": false
+    },
+    {
+      "id": "computercraft_cee_addon:cee_signal_port",
+      "required": false
+    },
+    {
+      "id": "createrailwaysnavigator:train_station_clock",
+      "required": false
+    },
+    {
+      "id": "createrailwaysnavigator:advanced_display_sloped",
+      "required": false
+    }
+  ]
+}

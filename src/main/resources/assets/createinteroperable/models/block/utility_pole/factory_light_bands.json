@@ -1,0 +1,165 @@
+{
+    "credit": "Made with Blockbench by KingSpios",
+    "textures": {
+        "6": "createinteroperable:block/utility_pole/mount_south",
+        "particle": "createinteroperable:block/utility_pole/oak_tree16"
+    },
+    "elements": [
+        {
+            "name": "bottom_band_cpg_factory_light",
+            "from": [
+                5,
+                12,
+                5
+            ],
+            "to": [
+                11,
+                13,
+                11
+            ],
+            "rotation": {
+                "angle": 0,
+                "axis": "y",
+                "origin": [
+                    8,
+                    19,
+                    11.75
+                ]
+            },
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "east": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                },
+                "down": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                }
+            }
+        },
+        {
+            "name": "top_band_cpg_factory_light",
+            "from": [
+                5,
+                14,
+                5
+            ],
+            "to": [
+                11,
+                15,
+                11
+            ],
+            "rotation": {
+                "angle": 0,
+                "axis": "y",
+                "origin": [
+                    8,
+                    8,
+                    11.75
+                ]
+            },
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "east": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        1,
+                        6,
+                        2
+                    ],
+                    "texture": "#6"
+                },
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                },
+                "down": {
+                    "uv": [
+                        0,
+                        0,
+                        6,
+                        6
+                    ],
+                    "texture": "#6"
+                }
+            }
+        }
+    ]
+}

@@ -52,6 +52,11 @@ public enum Mods {
      */
     COLD_SWEAT(Id.COLD_SWEAT),
     /**
+     * Legendary Survival Overhaul, the other temperature mod the climate blocks work with
+     * (see {@link com.cio.createinteroperable.thermal.TemperatureMods}).
+     */
+    LEGENDARY_SURVIVAL(Id.LEGENDARY_SURVIVAL),
+    /**
      * Iden's Decor. Gates CIO's Electric variants of Iden's buttons / switches
      * and the swapped-in Iden telephone, which reuse Iden's own blockstate
      * models and are crafted from Iden's items. CIO never compiles against
@@ -70,7 +75,31 @@ public enum Mods {
     /** Create: Pipes n Physics ({@code de.devin.pipesnphysics}). */
     PIPES_N_PHYSICS(Id.PIPES_N_PHYSICS),
     /** Simple Voice Chat (the telephone voice relay). */
-    SIMPLE_VOICE_CHAT(Id.SIMPLE_VOICE_CHAT);
+    SIMPLE_VOICE_CHAT(Id.SIMPLE_VOICE_CHAT),
+    /** CC: Tweaked. Only of use together with {@link #CC_CEE_ADDON}. */
+    CC_TWEAKED(Id.CC_TWEAKED),
+    /**
+     * The ComputerCraft CEE Addon ({@code com.newclear.ccceaddon}): Electro
+     * Energetics-powered CC computers. With it the Telephones and Tier 2&ndash;4
+     * Power Kits become peripherals reached over its Peripheral Cable (see
+     * {@link com.cio.createinteroperable.computer}). It requires CC: Tweaked and
+     * Electro Energetics itself.
+     */
+    CC_CEE_ADDON(Id.CC_CEE_ADDON),
+    /**
+     * Dramatic Doors. Only bug fixes for its tall Create sliding doors on contraptions (see
+     * {@link DramaticDoorsTallDoors}); CIO never compiles against its classes.
+     */
+    DRAMATIC_DOORS(Id.DRAMATIC_DOORS),
+    /** TownTopia. Behind a config switch that is off by default (see {@link TowntopiaDoors}). */
+    TOWNTOPIA(Id.TOWNTOPIA),
+    /**
+     * Fairy Lights (the lucalabs port, package {@code de.lucalabs.fairylights}): its strings tie to
+     * Utility Poles. CIO never compiles against its classes; the mixins are name-targeted.
+     */
+    FAIRY_LIGHTS(Id.FAIRY_LIGHTS),
+    /** Texel Utopia (the user's sibling mod): owns the windows, the door and the CEE-wired signals since 0.1.472. */
+    TEXEL_UTOPIA(Id.TEXEL_UTOPIA);
 
     /**
      * Mod ids as compile-time constants, for module {@code REQUIRES} strings.
@@ -83,12 +112,24 @@ public enum Mods {
         public static final String REFURBISHED_FURNITURE = "refurbished_furniture";
         /** Confirmed via Cold Sweat's own {@code ColdSweat.MOD_ID}. */
         public static final String COLD_SWEAT = "cold_sweat";
+        public static final String LEGENDARY_SURVIVAL = "legendarysurvivaloverhaul";
         public static final String IDEN_DECOR = "iden_decor";
         public static final String IMMERSIVE_VEHICLES = "mts";
         public static final String PANTOGRAPHS_AND_WIRES = "pantographsandwires";
         /** Confirmed via Pipes n Physics' own neoforge.mods.toml. */
         public static final String PIPES_N_PHYSICS = "pipesnphysics";
         public static final String SIMPLE_VOICE_CHAT = "voicechat";
+        public static final String CC_TWEAKED = "computercraft";
+        /** Confirmed via the addon jar's own neoforge.mods.toml. */
+        public static final String CC_CEE_ADDON = "computercraft_cee_addon";
+        /** Confirmed via the Roofino mod list ("Dramatic Doors 1.21.1-3.3.2 (dramaticdoors)"). */
+        public static final String DRAMATIC_DOORS = "dramaticdoors";
+        /** Confirmed via TownTopia 0.1.3's own neoforge.mods.toml. */
+        public static final String TOWNTOPIA = "towntopia";
+        /** Confirmed via Fairy Lights 1.2.3's own neoforge.mods.toml. */
+        public static final String FAIRY_LIGHTS = "fairylights";
+        /** Texel Utopia's own neoforge.mods.toml (C:\JavaProjects\TexelUtopia). */
+        public static final String TEXEL_UTOPIA = "texelutopia";
 
         private Id() {
         }

@@ -2,6 +2,7 @@ package com.cio.createinteroperable.modules;
 
 import com.cio.createinteroperable.CreateInteroperable;
 import com.cio.createinteroperable.thermal.coldsweat.ColdSweatIntegration;
+import com.cio.createinteroperable.thermal.lso.LsoIntegration;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.compat.PipesNPhysicsIntegration;
 import com.cio.createinteroperable.voice.VoiceCallTracker;
@@ -80,6 +81,18 @@ public final class CIOModules {
             PantographsAndWiresModule.register(modEventBus);
             markEnabled("PantographsAndWiresModule");
         }
+        if (isEnabled(ComputerModule.REQUIRES)) {
+            ComputerModule.register(modEventBus);
+            markEnabled("ComputerModule");
+        }
+        if (isEnabled(FairyLightsCeeModule.REQUIRES)) {
+            FairyLightsCeeModule.register(modEventBus);
+            markEnabled("FairyLightsCeeModule");
+        }
+        if (isEnabled(FairyLightsPgModule.REQUIRES)) {
+            FairyLightsPgModule.register(modEventBus);
+            markEnabled("FairyLightsPgModule");
+        }
         // See ColdSweatIntegration's own doc for why this is a runtime-gated
         // call rather than @EventBusSubscriber: that annotation would let
         // NeoForge's classpath scanner load the class (and touch Cold-Sweat-only
@@ -87,6 +100,10 @@ public final class CIOModules {
         if (isEnabled(ColdSweatIntegration.REQUIRES)) {
             ColdSweatIntegration.register();
             markEnabled("ColdSweatIntegration");
+        }
+        if (isEnabled(LsoIntegration.REQUIRES)) {
+            LsoIntegration.register();
+            markEnabled("LsoIntegration");
         }
         if (isEnabled(PipesNPhysicsIntegration.REQUIRES)) {
             PipesNPhysicsIntegration.register(modEventBus);

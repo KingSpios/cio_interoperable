@@ -1,0 +1,13 @@
+{
+  "planting_item": "herbalbrews:tea_blossom",
+  "crop_block": "herbalbrews:tea_plant",
+  "maturity": {
+    "type": "towntopia:age_property"
+  },
+  "planting": {
+    "type": "towntopia:farmland"
+  },
+  "harvest": {
+    "type": "towntopia:break_and_replant"
+  }
+}

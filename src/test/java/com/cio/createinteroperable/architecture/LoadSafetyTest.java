@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  *     touches a module after checking those mods are loaded.</li>
  *     <li><b>Package gates</b> (any other class): a package named after a mod
  *     ({@link #PACKAGE_GATES}: {@code cpg}, {@code cee}, {@code coldsweat},
- *     {@code interop}, {@code bridge}) may need only that mod; the top level of a
+ *     {@code interop}, {@code bridge}, {@code ccee}) may need only that mod; the top level of a
  *     feature package ({@link #NEUTRAL_FEATURE_PACKAGES}, e.g. {@code telephone}
  *     with {@code TelephoneCore}) may need none, so logic shared by a PG and a
  *     CEE twin can't quietly start needing one of them.</li>
@@ -59,6 +59,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  *     named *Client / *ClientUtil / *ClientEvents / *Renderer / *Visual /
  *     *Screen / *Particle or living in a {@code client} package. Calling such a
  *     class from common code is the project's idiom and is allowed.</li>
+ *     <li>A client class that touches a client-only type itself lives in a
+ *     {@code client} package (mixins excepted). A {@code client} segment takes the
+ *     gate of the package it sits in.</li>
  * </ol>
  *
  * <p>What this can't see: whether a bootstrap call into a module sits behind
@@ -72,7 +75,8 @@ class LoadSafetyTest {
     /** Mods that are always present when the key mod is (hard dependencies of it). */
     private static final Map<String, Set<String>> IMPLIES = Map.of(
             "refurbished_furniture", Set.of("framework"),
-            "powergrid", Set.of("architectury"));
+            "powergrid", Set.of("architectury"),
+            "computercraft_cee_addon", Set.of("computercraft", "electroenergetics"));
 
     static {
         OPTIONAL_NAMESPACES.put("org/patryk3211/powergrid/", "powergrid");
@@ -80,30 +84,45 @@ class LoadSafetyTest {
         OPTIONAL_NAMESPACES.put("com/mrcrayfish/furniture/refurbished/", "refurbished_furniture");
         OPTIONAL_NAMESPACES.put("com/mrcrayfish/framework/", "framework");
         OPTIONAL_NAMESPACES.put("com/momosoftworks/coldsweat/", "cold_sweat");
+        OPTIONAL_NAMESPACES.put("sfiomn/legendarysurvivaloverhaul/", "legendarysurvivaloverhaul");
         OPTIONAL_NAMESPACES.put("de/devin/pipesnphysics/", "pipesnphysics");
         OPTIONAL_NAMESPACES.put("de/maxhenkel/voicechat/", "voicechat");
         OPTIONAL_NAMESPACES.put("minecrafttransportsimulator/", "mts");
         OPTIONAL_NAMESPACES.put("dev/architectury/", "architectury");
+        OPTIONAL_NAMESPACES.put("dan200/computercraft/", "computercraft");
+        OPTIONAL_NAMESPACES.put("com/newclear/ccceaddon/", "computercraft_cee_addon");
+        OPTIONAL_NAMESPACES.put("com/alex/test/", "towntopia");
     }
 
     /** Core classes loaded on every install (besides the auto-detected ones). Nested classes included. */
     private static final Set<String> ALWAYS_LOADED = Set.of(
             "CIOBlocks", "CIOBlockEntities", "CIOItems", "CIOCreativeTab", "modules/CIOModules",
-            "CIOConfig", "CIOFluids", "CIOParticles", "compat/Mods", "compat/ModGatedMixinPlugin");
+            "CIOConfig", "CIOConditions", "CIOFluids", "CIOParticles", "compat/Mods", "compat/ModGatedMixinPlugin");
 
     /** Package segment -> the mods a class in such a package may need (the deepest matching segment wins). */
     private static final Map<String, Set<String>> PACKAGE_GATES = Map.of(
             "cpg", Set.of("powergrid"),
             "cee", Set.of("electroenergetics"),
             "coldsweat", Set.of("cold_sweat"),
+            "lso", Set.of("legendarysurvivaloverhaul"),
             "interop", Set.of("powergrid", "electroenergetics"),
-            "bridge", Set.of("powergrid", "electroenergetics"));
+            "bridge", Set.of("powergrid", "electroenergetics"),
+            "ccee", Set.of("computercraft", "computercraft_cee_addon", "electroenergetics"),
+            "towntopia", Set.of("towntopia"));
 
     /**
      * Feature packages whose own top level is shared by every variant (the
      * mod-specific variants live in sub-packages), so it may need no optional mod.
      */
-    private static final Set<String> NEUTRAL_FEATURE_PACKAGES = Set.of("telephone", "thermal", "powerkit", "experimental");
+    private static final Set<String> NEUTRAL_FEATURE_PACKAGES = Set.of("telephone", "thermal", "powerkit", "experimental", "pole", "streetlight", "embedded", "computer", "goggles", "radio", "letterino", "generation", "fairylights");
+
+    /**
+     * Feature packages whose sub-packages are neutral too unless named after a mod
+     * ({@code radio.message}, {@code radio.reception}... but {@code radio.ccee} is gated;
+     * {@code thermal.aircon}, {@code thermal.steam}... but {@code thermal.aircon.cee} is gated;
+     * {@code api.computer} but not {@code api.computer.ccee}).
+     */
+    private static final Set<String> NEUTRAL_TREES = Set.of("radio", "thermal", "api");
 
     /** The presence enum; mixin plugins name their mods by its constants. */
     private static final String MODS = BytecodeModel.CIO + "compat/Mods";
@@ -205,6 +224,28 @@ class LoadSafetyTest {
         report("Optional-mod gating", violations);
     }
 
+    /**
+     * NeoForge's recommended layout, made a rule: client code lives in a {@code client} package
+     * (the client half of the package above it, e.g. {@code telephone.client}, {@code thermal.aircon.client},
+     * {@code inverter.cee.client}), so a reader sees at a glance what never loads on a dedicated server.
+     * Applies to every client class that touches a client-only type directly; mixins stay in their configs' packages.
+     */
+    @Test
+    void clientCodeLivesInClientPackages() {
+        java.util.Set<String> violations = new java.util.TreeSet<>();
+        for (CioClass c : model.cio.values()) {
+            CioClass outer = model.cio.getOrDefault(c.outermost(), c);
+            if (outer.mixin || outer.name.contains("/client/") || !isClientClass(c)) {
+                continue;
+            }
+            boolean direct = c.refs.keySet().stream().anyMatch(r -> !model.cio.containsKey(r) && isClientType(r));
+            if (direct) {
+                violations.add(dotted(outer.name) + " uses client-only types; move it into a client package");
+            }
+        }
+        report("Client code outside client packages", new ArrayList<>(violations));
+    }
+
     @Test
     void commonClassesNeverTouchClientTypes() {
         List<String> violations = new ArrayList<>();
@@ -270,7 +311,12 @@ class LoadSafetyTest {
         if (slash < 0) {
             return null;
         }
-        String[] segments = rel.substring(0, slash).split("/");
+        // A "client" segment holds the client half of whatever package it sits in: same gate.
+        String[] segments = java.util.Arrays.stream(rel.substring(0, slash).split("/"))
+                .filter(s -> !s.equals("client")).toArray(String[]::new);
+        if (segments.length == 0) {
+            return null;
+        }
         for (int i = segments.length - 1; i >= 0; i--) {
             Set<String> mods = PACKAGE_GATES.get(segments[i]);
             if (mods != null) {
@@ -279,6 +325,10 @@ class LoadSafetyTest {
         }
         if (segments.length == 1 && NEUTRAL_FEATURE_PACKAGES.contains(segments[0])) {
             return new Gate(Set.of(), false, "package " + segments[0]);
+        }
+        // Feature packages neutral all the way down: every sub-package not named after a mod.
+        if (NEUTRAL_TREES.contains(segments[0])) {
+            return new Gate(Set.of(), false, "package " + String.join(".", segments));
         }
         return null;
     }

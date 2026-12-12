@@ -56,11 +56,38 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+// The Brass Heater (retired 0.1.268) was deleted 2026-12-06; git history has it.
 
 // Editor sources and scratch art live next to the real assets while being worked on; they don't ship.
 tasks.named('processResources') {
     exclude '**/*.bbmodel', '**/*.psd', '**/_wip/**', '**/*.wip.png'
+    // Orphan Blockbench export (nothing references it) in the 1.21.4+ "x/y/z" rotation format, which
+    // 1.21.1's model loader rejects with "Missing axis" on every resource reload.
+    exclude 'assets/createinteroperable/models/block/large_embedded_panel.json'
+    // Artist sources the generate* tasks below read straight from src/ and split into
+    // models/block/utility_pole/*. Their own texture paths are Blockbench's (a Desktop folder),
+    // not resource locations, so shipping them logs "is not valid resource location" on load.
+    exclude 'assets/createinteroperable/models/block/utility_pole_transformer_mount.json'
+    exclude 'assets/createinteroperable/models/block/utility_pole_street_sign.json'
 }
+
+
+// CIO's own CC apps, shipped as the optional built-in data pack cio_computer_apps (see
+// computer/ComputerApps + the computerApps.preinstall config). The Lua lives in its own
+// projects under C:\JavaProjects; this copies the current builds in. Run by hand after an app
+// changes (Telecontrol/Radiotronic: run Telecontrol's build.py first); not part of build.
+tasks.register("syncComputerApps", Copy) {
+    group = "cio"
+    description = "Copies CIO's CC apps from their projects into the cio_computer_apps data pack"
+    def apps = [Folio: 'folio', Radiotronic: 'radiotronic', Redsignal: 'redsignal', Publister: 'publister',
+                Telecontrol: 'telecontrol', KitControl: 'kitcontrol', Microcast: 'microcast',
+                Greenlight: 'greenlight', Frostfire: 'frostfire', Wordshare: 'wordshare']
+    def projects = file(providers.gradleProperty('cio_apps_dir').getOrElse('C:/JavaProjects'))
+    apps.each { dir, name -> from(new File(projects, "${dir}/${name}.lua")) }
+    from(new File(projects, 'Wordshare/wordserver.lua'))   // a launcher: wordshare --server
+    into 'src/main/resources/cio_computer_apps/data/computercraft/lua/rom/programs'
+}
+tasks.named('processResources') { mustRunAfter 'syncComputerApps' }
 
 repositories {
     // Create, Ponder, Flywheel
@@ -82,9 +109,30 @@ repositories {
     maven { url = "https://jitpack.io" }
     // Simple Voice Chat's API artifact (compileOnly below).
     maven { url = "https://maven.maxhenkel.de/repository/public" }
+    // CC: Tweaked's API artifacts (compileOnly below).
+    maven {
+        url = "https://maven.squiddev.cc"
+        content { includeGroup "cc.tweaked" }
+    }
     // JUnit / ASM / Gson for the load-safety bytecode test (test scope only).
     mavenCentral()
 }
+
+// Compile-only signature stubs of the ComputerCraft CEE Addon classes CIO calls (see the
+// dependency block below). Compiled against Minecraft + CC's API + Electro Energetics,
+// put on main's compile classpath only, never into the jar.
+sourceSets {
+    ccceStubs {
+        java.srcDir "src/ccceStubs/java"
+    }
+    // Same idea for a handful of TownTopia classes (all-rights-reserved, on no maven).
+    // Only the compat-gated towntopia code and its mixins touch them; never packaged.
+    towntopiaStubs {
+        java.srcDir "src/towntopiaStubs/java"
+    }
+}
+neoForge.addModdingDependenciesTo(sourceSets.ccceStubs)
+neoForge.addModdingDependenciesTo(sourceSets.towntopiaStubs)
 
 dependencies {
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
@@ -154,7 +202,16 @@ dependencies {
     // MC 1.21.1, uploaded 2026-09-15), matching the exact jar this addon's
     // code is now verified against. See gradle.properties for the raised
     // minimum-supported-version floor that goes with this bump.
-    implementation "curse.maven:cold-sweat-506194:8888797"
+    // 2026-11-23: moved to 2.4.5 (Modrinth maven, version 2.4.5 = ColdSweat-2.4.5.jar, published 2026-11-01). 2.4.5 removed
+    // Hearth getHeatingLevel/getCoolingLevel and WorldHelper.getInsulationAt/InsulationSnapshot (see ColdSweatWorldTemp and
+    // AirconClimateAmbientTempMixin), so the floor is 2.4.5 and there is no 2.4.3 fallback.
+    implementation "maven.modrinth:cold-sweat:${cold_sweat_version}"
+
+    // --- Legendary Survival Overhaul --------------------------------------
+    // sfiomn.legendarysurvivaloverhaul, mod id "legendarysurvivaloverhaul". Soft (optional)
+    // dependency: see Mods.LEGENDARY_SURVIVAL / LsoIntegration. CurseForge project 840254,
+    // file 8597620 = legendarysurvivaloverhaul-1.21.1-2.4.7.2.jar.
+    compileOnly "curse.maven:legendary-survival-overhaul-840254:8597620"
 
     // --- Create: Pipes n Physics -----------------------------------------
     // de.devin.pipesnphysics, mod id "pipesnphysics". Soft (optional) dependency:
@@ -170,6 +227,19 @@ dependencies {
     // only class that touches it, and Simple Voice Chat only instantiates that class
     // when it is installed.
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+
+    // --- CC: Tweaked + the ComputerCraft CEE Addon -------------------------
+    // Both optional: compileOnly, so nothing of either is required at runtime.
+    // Only com.cio.createinteroperable.computer.ccee, modules.ComputerModule and the
+    // mixin.ccee packages touch them, all gated on both mods (and Electro Energetics,
+    // which the addon itself requires). The addon is on no maven, so CIO compiles
+    // against signature stubs of the handful of its classes it calls (src/ccceStubs,
+    // never packaged); its real classes are what run in game.
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}"
+    compileOnly sourceSets.ccceStubs.output
+    compileOnly sourceSets.towntopiaStubs.output
+    ccceStubsCompileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}"
+    ccceStubsCompileOnly "curse.maven:create-electro-energetics-1443327:8345582"
 
     // --- Immersive Vehicles (formerly MTS) -----------------------------
     // PURELY EXPERIMENTAL integration, experimental branch only.
@@ -189,6 +259,11 @@ dependencies {
     testImplementation "org.ow2.asm:asm:9.8"
     testImplementation "com.google.code.gson:gson:2.10.1"
 }
+
+// InverterAcSolveTest runs Electro Energetics' own circuit solver off-line, which uses Minecraft's
+// BlockPos and fastutil: the tests see what the main code compiles against (no game is started).
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
 // --- Dedicated-server smoke test --------------------------------------------
 // ./gradlew smokeTest boots a real NeoForge dedicated server once per mod set
@@ -270,8 +345,11 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             electro_energetics_version_range: electro_energetics_version_range,
             refurbished_furniture_version_range: refurbished_furniture_version_range,
             cold_sweat_version_range        : cold_sweat_version_range,
+            legendary_survival_version_range: legendary_survival_version_range,
             pipes_n_physics_version_range   : pipes_n_physics_version_range,
-            voicechat_version_range         : voicechat_version_range
+            voicechat_version_range         : voicechat_version_range,
+            cc_tweaked_version_range        : cc_tweaked_version_range,
+            ccee_addon_version_range        : ccee_addon_version_range
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -281,6 +359,10 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+// Model / texture generators (Power Kit switches, pole parts, phones, inverter, aircon, dyed
+// sheets, ...): see gradle/asset-generators.gradle.
+apply from: 'gradle/asset-generators.gradle'
+
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "electroenergetics" }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": { "item": "electroenergetics:connector" },
+    "T": { "item": "electroenergetics:transformer_core_lamination" },
+    "O": { "item": "electroenergetics:transformer_oil_bucket" },
+    "W": { "item": "electroenergetics:copper_wire_spool" },
+    "S": { "item": "electroenergetics:synchroscope" }
+  },
+  "pattern": [
+    "CCC",
+    "TOT",
+    "WSW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:cee_style_tri_phase_transformer"
+  }
+}

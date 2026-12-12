@@ -65,3 +65,9 @@ src/main/resources/assets/createinteroperable/textures/block/deb_rectifier_tier3
 src/main/resources/assets/createinteroperable/textures/block/pipes_connected.png
 src/main/resources/assets/createinteroperable/textures/block/steam_outlet_realpng.png
 src/main/resources/assets/createinteroperable/textures/block/streetlight_broken_new.png
+
+# Stray build / JVM crash logs in the project root
+/*.log
+
+# Local AI-client profile (holds an API key) - never commit
+.openclaude-profile.json

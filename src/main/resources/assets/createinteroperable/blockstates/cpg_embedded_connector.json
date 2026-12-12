@@ -1,0 +1,228 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/cpg_pins"
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/hinges"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "open": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "open": "true"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/cpg_pins",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/hinges",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "open": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "open": "true"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/cpg_pins",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/hinges",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "open": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "open": "true"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/cpg_pins",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/hinges",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "open": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "open": "true"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/cpg_pins",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/hinges",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "open": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "open": "true"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid_open",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/cpg_pins",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/hinges",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "open": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "open": "true"
+      },
+      "apply": {
+        "model": "createinteroperable:block/embedded_connector/lid_open",
+        "x": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "_comment": "Telephone colours in the hand-made style (the pre-0.1.168 art, which used one shared layout of colour slots). telephone_slots.png: red channel = slot number (1 = first name below), transparent = keep the base sheet. Each dye lists its colour per slot; 'drawn': true = taken from the hand-made sheet as is, false = built from the drawn ramps (light_gray = halfway grey -> white, light_blue = blue/cyan ramps on the dye's hue). 'art' = a whole hand-drawn overlay (transparent = base) instead of slots. Dye names follow palette.json except gray = grey. The back rim column (x 31) stays the base's aluminium.",
+  "slots": [
+    "edge",
+    "corner",
+    "body_dark",
+    "body_mid",
+    "body",
+    "body_light",
+    "body_highlight",
+    "label",
+    "label_bright",
+    "label_shade",
+    "label_strip",
+    "label_strip_light",
+    "speaker_light",
+    "speaker",
+    "speaker_shadow",
+    "speaker_hole"
+  ],
+  "dyes": {
+    "white": {
+      "drawn": true,
+      "slots": {
+        "edge": "#888888",
+        "corner": "#808080",
+        "body_dark": "#8C8C8C",
+        "body_mid": "#8F8F8F",
+        "body": "#939393",
+        "body_light": "#969696",
+        "body_highlight": "#9F9F9F",
+        "label": "#EFEFEF",
+        "label_bright": "#F2F2F2",
+        "label_shade": "#E4E4E4",
+        "label_strip": "#CDCDCD",
+        "label_strip_light": "#D4D4D4",
+        "speaker_light": "#7E7E7E",
+        "speaker": "#757575",
+        "speaker_shadow": "#717171",
+        "speaker_hole": "#595959"
+      }
+    },
+    "orange": {
+      "drawn": true,
+      "slots": {
+        "edge": "#595937",
+        "corner": "#464831",
+        "body_dark": "#685F36",
+        "body_mid": "#726035",
+        "body": "#7D5F35",
+        "body_light": "#895E33",
+        "body_highlight": "#9C6C3B",
+        "label": "#F3E8D8",
+        "label_bright": "#FFEFD9",
+        "label_shade": "#F4DBB7",
+        "label_strip": "#FFC167",
+        "label_strip_light": "#FFCA7C",
+        "speaker_light": "#4D3D24",
+        "speaker": "#2E2E27",
+        "speaker_shadow": "#322717",
+        "speaker_hole": "#000000"
+      }
+    },
+    "magenta": {
+      "drawn": true,
+      "slots": {
+        "edge": "#5A2F44",
+        "corner": "#492A36",
+        "body_dark": "#6B2B56",
+        "body_mid": "#762963",
+        "body": "#832778",
+        "body_light": "#922091",
+        "body_highlight": "#A527A1",
+        "label": "#EDC8E9",
+        "label_bright": "#FFC2FA",
+        "label_shade": "#F2A5E9",
+        "label_strip": "#FF56EB",
+        "label_strip_light": "#FF6AEE",
+        "speaker_light": "#501C47",
+        "speaker": "#2D2428",
+        "speaker_shadow": "#34122F",
+        "speaker_hole": "#000000"
+      }
+    },
+    "light_blue": {
+      "drawn": false,
+      "slots": {
+        "edge": "#455E67",
+        "corner": "#3C4E54",
+        "body_dark": "#456A76",
+        "body_mid": "#447281",
+        "body": "#457C8D",
+        "body_light": "#44859A",
+        "body_highlight": "#4F98AF",
+        "label": "#F4F9FB",
+        "label_bright": "#F0FBFF",
+        "label_shade": "#F3FAFC",
+        "label_strip": "#A7EAFF",
+        "label_strip_light": "#C0F0FF",
+        "speaker_light": "#2F4E58",
+        "speaker": "#2F3436",
+        "speaker_shadow": "#1E3339",
+        "speaker_hole": "#000000"
+      }
+    },
+    "yellow": {
+      "drawn": true,
+      "slots": {
+        "edge": "#4B5D34",
+        "corner": "#3B4A2F",
+        "body_dark": "#5E6D31",
+        "body_mid": "#6E782E",
+        "body": "#82852D",
+        "body_light": "#928B2A",
+        "body_highlight": "#A69F30",
+        "label": "#F5F6D5",
+        "label_bright": "#FEFFD9",
+        "label_shade": "#F8FAB0",
+        "label_strip": "#FAFF67",
+        "label_strip_light": "#FAFF7C",
+        "speaker_light": "#4F5120",
+        "speaker": "#2A2E26",
+        "speaker_shadow": "#343514",
+        "speaker_hole": "#000000"
+      }
+    },
+    "lime": {
+      "drawn": true,
+      "slots": {
+        "edge": "#2F5A55",
+        "corner": "#2A4948",
+        "body_dark": "#2B6B57",
+        "body_mid": "#297657",
+        "body": "#278353",
+        "body_light": "#20924A",
+        "body_highlight": "#27A559",
+        "label": "#C8EDD9",
+        "label_bright": "#C2FFDD",
+        "label_shade": "#A5F2CA",
+        "label_strip": "#56FFA7",
+        "label_strip_light": "#6AFFB1",
+        "speaker_light": "#1C5037",
+        "speaker": "#242D2C",
+        "speaker_shadow": "#123424",
+        "speaker_hole": "#000000"
+      }
+    },
+    "pink": {
+      "drawn": true,
+      "slots": {
+        "edge": "#533D47",
+        "corner": "#44363B",
+        "body_dark": "#5F3F53",
+        "body_mid": "#67405D",
+        "body": "#704269",
+        "body_light": "#794276",
+        "body_highlight": "#8A4C86",
+        "label": "#EEDDEC",
+        "label_bright": "#FDDBF8",
+        "label_shade": "#E9C2E3",
+        "label_strip": "#FF67E8",
+        "label_strip_light": "#FF7CEB",
+        "speaker_light": "#462C42",
+        "speaker": "#2C282A",
+        "speaker_shadow": "#2D1C2B",
+        "speaker_hole": "#000000"
+      }
+    },
+    "grey": {
+      "drawn": true,
+      "slots": {
+        "edge": "#484848",
+        "corner": "#3D3D3D",
+        "body_dark": "#4F4F4F",
+        "body_mid": "#535353",
+        "body": "#595959",
+        "body_light": "#5E5E5E",
+        "body_highlight": "#6B6B6B",
+        "label": "#E6E6E6",
+        "label_bright": "#ECECEC",
+        "label_shade": "#D5D5D5",
+        "label_strip": "#B3B3B3",
+        "label_strip_light": "#BDBDBD",
+        "speaker_light": "#393939",
+        "speaker": "#2A2A2A",
+        "speaker_shadow": "#252525",
+        "speaker_hole": "#000000"
+      }
+    },
+    "light_gray": {
+      "drawn": false,
+      "slots": {
+        "edge": "#6B6B64",
+        "corner": "#62625B",
+        "body_dark": "#717169",
+        "body_mid": "#74746C",
+        "body": "#797970",
+        "body_light": "#7D7D74",
+        "body_highlight": "#88887E",
+        "label": "#EBEBDB",
+        "label_bright": "#EFEFDF",
+        "label_shade": "#DDDDCE",
+        "label_strip": "#C1C1B4",
+        "label_strip_light": "#CACABC",
+        "speaker_light": "#5F5F58",
+        "speaker": "#53534D",
+        "speaker_shadow": "#4F4F49",
+        "speaker_hole": "#31312E"
+      }
+    },
+    "cyan": {
+      "drawn": true,
+      "slots": {
+        "edge": "#3C4B55",
+        "corner": "#343C45",
+        "body_dark": "#3D5861",
+        "body_mid": "#3D656A",
+        "body": "#3E7273",
+        "body_light": "#3E7D77",
+        "body_highlight": "#488F89",
+        "label": "#DCF0F0",
+        "label_bright": "#D9FFFF",
+        "label_shade": "#BFEBEC",
+        "label_strip": "#67FDFF",
+        "label_strip_light": "#7CFCFF",
+        "speaker_light": "#2A4748",
+        "speaker": "#282B2D",
+        "speaker_shadow": "#1B2F2F",
+        "speaker_hole": "#000000"
+      }
+    },
+    "purple": {
+      "drawn": true,
+      "slots": {
+        "edge": "#4E3D53",
+        "corner": "#423644",
+        "body_dark": "#523F5F",
+        "body_mid": "#534067",
+        "body": "#534270",
+        "body_light": "#514279",
+        "body_highlight": "#5E4C8A",
+        "label": "#E3DDEE",
+        "label_bright": "#E7DBFD",
+        "label_shade": "#D1C2E9",
+        "label_strip": "#A167FF",
+        "label_strip_light": "#AE7CFF",
+        "speaker_light": "#362C46",
+        "speaker": "#2B282C",
+        "speaker_shadow": "#221C2D",
+        "speaker_hole": "#000000"
+      }
+    },
+    "blue": {
+      "drawn": true,
+      "slots": {
+        "edge": "#414150",
+        "corner": "#393842",
+        "body_dark": "#44485A",
+        "body_mid": "#464E61",
+        "body": "#495669",
+        "body_light": "#4B5E71",
+        "body_highlight": "#566B81",
+        "label": "#E0E5EC",
+        "label_bright": "#E0EAF8",
+        "label_shade": "#C8D3E3",
+        "label_strip": "#70A6F6",
+        "label_strip_light": "#83B2F8",
+        "speaker_light": "#303742",
+        "speaker": "#29292C",
+        "speaker_shadow": "#1F242B",
+        "speaker_hole": "#000000"
+      }
+    },
+    "brown": {
+      "art": "telephone_brown_art.png"
+    },
+    "green": {
+      "drawn": true,
+      "slots": {
+        "edge": "#3C5546",
+        "corner": "#34453C",
+        "body_dark": "#3D6144",
+        "body_mid": "#3D6A41",
+        "body": "#3F733E",
+        "body_light": "#457D3E",
+        "body_highlight": "#4F8F48",
+        "label": "#DDF0DC",
+        "label_bright": "#DAFFD9",
+        "label_shade": "#C0ECBF",
+        "label_strip": "#6AFF67",
+        "label_strip_light": "#7EFF7C",
+        "speaker_light": "#2A482A",
+        "speaker": "#282D2A",
+        "speaker_shadow": "#1C2F1B",
+        "speaker_hole": "#000000"
+      }
+    },
+    "red": {
+      "drawn": true,
+      "slots": {
+        "edge": "#55433C",
+        "corner": "#453A34",
+        "body_dark": "#61403D",
+        "body_mid": "#6A3D3E",
+        "body": "#733E45",
+        "body_light": "#7D3E4D",
+        "body_highlight": "#8F4858",
+        "label": "#F0DCDF",
+        "label_bright": "#FFD9DF",
+        "label_shade": "#ECBFC5",
+        "label_strip": "#FF677C",
+        "label_strip_light": "#FF7C8D",
+        "speaker_light": "#482A2E",
+        "speaker": "#2D2928",
+        "speaker_shadow": "#2F1B1E",
+        "speaker_hole": "#000000"
+      }
+    },
+    "black": {
+      "drawn": true,
+      "slots": {
+        "edge": "#262724",
+        "corner": "#1F201E",
+        "body_dark": "#2A2B26",
+        "body_mid": "#2E2F29",
+        "body": "#32322B",
+        "body_light": "#35342D",
+        "body_highlight": "#3C3B33",
+        "label": "#797976",
+        "label_bright": "#7D7D78",
+        "label_shade": "#72726C",
+        "label_strip": "#6B6C4E",
+        "label_strip_light": "#6E6F55",
+        "speaker_light": "#1F1F1B",
+        "speaker": "#161615",
+        "speaker_shadow": "#141411",
+        "speaker_hole": "#000000"
+      }
+    }
+  }
+}

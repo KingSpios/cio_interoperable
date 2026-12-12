@@ -62,4 +62,40 @@ public final class PipesNPhysicsPipeContent {
         }
         return false;
     }
+
+    /**
+     * The fluid PnP's own per-cell store says this pipe block holds right now, or {@code EMPTY} when it holds none or
+     * the read failed (an incompatible PnP: fail open, the caller then treats the pipe as clean). Used by
+     * {@code thermal.PipeContents} so an Aircon port never pushes a gas into a pipe standing full of another one.
+     */
+    public static FluidStack contentOf(FluidTransportBehaviour pipe) {
+        try {
+            if (pipe instanceof PipeFluidCell cell) {
+                FluidStack content = cell.pipesnphysics$content();
+                return content == null || content.getAmount() <= 0 ? FluidStack.EMPTY : content;
+            }
+        } catch (Throwable t) {
+            // PnP's internal engine shape changed since this build was compiled against it: fail open.
+        }
+        return FluidStack.EMPTY;
+    }
+
+    /**
+     * Empties this pipe block's stored content in PnP's own store (an HVAC unit's purge). Returns whether it held
+     * anything. Guarded like the reads: an incompatible PnP does nothing.
+     */
+    public static boolean clear(FluidTransportBehaviour pipe) {
+        try {
+            if (pipe instanceof PipeFluidCell cell) {
+                FluidStack content = cell.pipesnphysics$content();
+                if (content != null && content.getAmount() > 0) {
+                    cell.pipesnphysics$setContent(FluidStack.EMPTY);
+                    return true;
+                }
+            }
+        } catch (Throwable t) {
+            // PnP's internal engine shape changed since this build was compiled against it: leave the pipe alone.
+        }
+        return false;
+    }
 }

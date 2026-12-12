@@ -1,0 +1,164 @@
+{
+  "textures": {
+    "hinge": "createinteroperable:block/embedded_connector_lid",
+    "particle": "createinteroperable:block/embedded_connector_lid"
+  },
+  "elements": [
+    {
+      "name": "hinges",
+      "from": [
+        9.5,
+        3,
+        10.6
+      ],
+      "to": [
+        10.5,
+        5,
+        11.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.5,
+          3,
+          10.6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            1,
+            4.5,
+            3
+          ],
+          "texture": "#hinge"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            2.5,
+            4.5,
+            4.5
+          ],
+          "texture": "#hinge"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            0,
+            4.5,
+            2
+          ],
+          "texture": "#hinge"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            3,
+            4.5,
+            5
+          ],
+          "texture": "#hinge"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            3.5,
+            1.5,
+            4.5
+          ],
+          "texture": "#hinge"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            3.5,
+            2.5,
+            4.5
+          ],
+          "texture": "#hinge"
+        }
+      }
+    },
+    {
+      "name": "hinges",
+      "from": [
+        9.5,
+        12,
+        10.6
+      ],
+      "to": [
+        10.5,
+        14,
+        11.6
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          9.5,
+          12,
+          10.6
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            1,
+            4.5,
+            3
+          ],
+          "texture": "#hinge"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            2.5,
+            4.5,
+            4.5
+          ],
+          "texture": "#hinge"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            0,
+            4.5,
+            2
+          ],
+          "texture": "#hinge"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            3,
+            4.5,
+            5
+          ],
+          "texture": "#hinge"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            3.5,
+            1.5,
+            4.5
+          ],
+          "texture": "#hinge"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            3.5,
+            2.5,
+            4.5
+          ],
+          "texture": "#hinge"
+        }
+      }
+    }
+  ]
+}

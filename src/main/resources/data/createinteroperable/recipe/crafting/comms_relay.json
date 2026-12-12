@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "createinteroperable:comms_relay" }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "createinteroperable:radio_telephone" },
+    [
+      { "item": "computercraft_cee_addon:cee_computer" },
+      { "item": "computercraft:computer_normal" },
+      { "item": "computercraft:computer_advanced" }
+    ]
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:comms_relay"
+  }
+}

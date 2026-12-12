@@ -62,6 +62,8 @@ final class BytecodeModel {
         final Set<String> staticFieldReads = new TreeSet<>();
         /** Declared static fields: name -> descriptor. */
         final Map<String, String> staticFields = new HashMap<>();
+        /** Methods that call String.toLowerCase()/toUpperCase() with the default locale (see LocaleSafetyTest). */
+        final Set<String> defaultLocaleCaseCalls = new TreeSet<>();
         boolean modEntrypoint;
         /** null when not an @EventBusSubscriber; otherwise its Dist values (empty = both). */
         List<String> subscriberDists;
@@ -232,6 +234,9 @@ final class BytecodeModel {
                         if (opcode == Opcodes.INVOKESTATIC) {
                             c.staticCallOwners.add(owner);
                         }
+                        if (isDefaultLocaleCase(owner, mname, mdesc)) {
+                            c.defaultLocaleCaseCalls.add(where + " -> " + mname + "()");
+                        }
                     }
 
                     @Override
@@ -239,6 +244,9 @@ final class BytecodeModel {
                         desc(c, idesc, where);
                         for (Object arg : args) {
                             constant(c, arg, where);
+                            if (arg instanceof Handle h && isDefaultLocaleCase(h.getOwner(), h.getName(), h.getDesc())) {
+                                c.defaultLocaleCaseCalls.add(where + " -> String::" + h.getName());
+                            }
                         }
                     }
 
@@ -263,6 +271,13 @@ final class BytecodeModel {
             }
         }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         return c;
+    }
+
+    /** String.toLowerCase()/toUpperCase() without a Locale: "I".toLowerCase() is "ı" on Turkish systems. */
+    static boolean isDefaultLocaleCase(String owner, String name, String desc) {
+        return "java/lang/String".equals(owner)
+                && ("toLowerCase".equals(name) || "toUpperCase".equals(name))
+                && "()Ljava/lang/String;".equals(desc);
     }
 
     private static AnnotationVisitor enumArrayCollector(String element, List<String> out) {

@@ -1,0 +1,78 @@
+{
+    "credit": "Generated for CIO by Claude (scratch make_component_mount.py)",
+    "textures": {
+        "0": "createinteroperable:block/utility_pole/component_mount",
+        "particle": "createinteroperable:block/utility_pole/component_mount"
+    },
+    "elements": [
+        {
+            "name": "plate",
+            "from": [
+                6,
+                3,
+                15
+            ],
+            "to": [
+                10,
+                13,
+                16
+            ],
+            "faces": {
+                "north": {
+                    "uv": [
+                        6,
+                        3,
+                        10,
+                        13
+                    ],
+                    "texture": "#0"
+                },
+                "south": {
+                    "uv": [
+                        6,
+                        3,
+                        10,
+                        13
+                    ],
+                    "texture": "#0"
+                },
+                "east": {
+                    "uv": [
+                        0,
+                        3,
+                        1,
+                        13
+                    ],
+                    "texture": "#0"
+                },
+                "west": {
+                    "uv": [
+                        15,
+                        3,
+                        16,
+                        13
+                    ],
+                    "texture": "#0"
+                },
+                "up": {
+                    "uv": [
+                        6,
+                        15,
+                        10,
+                        16
+                    ],
+                    "texture": "#0"
+                },
+                "down": {
+                    "uv": [
+                        6,
+                        0,
+                        10,
+                        1
+                    ],
+                    "texture": "#0"
+                }
+            }
+        }
+    ]
+}

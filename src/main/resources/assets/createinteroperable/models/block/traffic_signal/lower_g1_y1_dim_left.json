@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "createinteroperable:models/block/traffic_signal/lower_left.obj",
+  "mtl_override": "createinteroperable:models/block/traffic_signal/lower_g1_y1_dim.mtl",
+  "flip_v": true,
+  "emissive_ambient": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "createinteroperable:block/traffic_signal/pole"
+  }
+}

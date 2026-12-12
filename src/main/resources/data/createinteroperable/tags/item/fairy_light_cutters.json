@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "#electroenergetics:wire_cutters", "required": false },
+    { "id": "powergrid:wire_cutter", "required": false }
+  ]
+}

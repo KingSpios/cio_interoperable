@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "createinteroperable:aircon_motor_bottom", "required": false },
+    { "id": "createinteroperable:cee_aircon_motor_bottom", "required": false }
+  ]
+}

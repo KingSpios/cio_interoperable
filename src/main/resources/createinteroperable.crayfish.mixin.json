@@ -5,13 +5,20 @@
   "plugin": "com.cio.createinteroperable.mixin.crayfish.CrayfishMixinPlugin",
   "mixins": [
     "CeeDebSourceNodeMixin",
+    "CrayfishToiletBottleMixin",
+    "CrayfishFreezerInsertMixin",
+    "CrayfishFreezerSlotMixin",
+    "CrayfishRecycleBinUnpoweredMixin",
     "DebSourceNodeMixin",
     "ElectricSwitchNodeMixin",
     "IFluidContainerBlockMixin",
     "IdenTelephoneNodeMixin",
     "LetsDoLampNodeMixin",
     "MtsAaPowerNodeCrayfishMixin",
-    "RefurbishedFixtureTapMixin"
+    "RadioBlingNodeMixin",
+    "RefurbishedFixtureTapMixin",
+    "UrbanFanNodeMixin",
+    "UrbanWashingMachineNodeMixin"
   ],
   "client": [],
   "minVersion": "0.8"

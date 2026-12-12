@@ -1,7 +1,10 @@
 package com.cio.createinteroperable.compat;
 
-import com.cio.createinteroperable.thermal.AirconMotorBottomInfo;
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconIntakeBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorBottomInfo;
+import com.cio.createinteroperable.thermal.aircon.AirconMotorUnit;
+import com.cio.createinteroperable.thermal.aircon.AirconPortLink;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlockEntity;
 import com.cio.createinteroperable.CIOConfig;
 import de.devin.pipesnphysics.PipesNPhysicsConfig;
 import de.devin.pipesnphysics.engine.boundary.BoundaryColumn;
@@ -29,7 +32,9 @@ public final class PipesNPhysicsAirconPressure {
 
     /**
      * Signed head this column adds to the branch leaving it: positive pushes fluid out of the
-     * column (the cold port), negative pulls fluid into it (the hot port), 0 for anything else.
+     * column (the line's supply port), negative pulls fluid into it (its return port), 0 for
+     * anything else. Any block of an HVAC line may be a port: a motor, lead or follower, or the
+     * Heating Inverter ending the line; {@code AirconPortLink} says which face is which.
      */
     public static double signedHead(Level level, BoundaryColumn column) {
         Direction face = column.accessFace();
@@ -40,33 +45,35 @@ public final class PipesNPhysicsAirconPressure {
         if (rpm <= 0) {
             return 0;
         }
-        if (!(level.getBlockEntity(column.accessPos()) instanceof AirconMotorBottomInfo motor)) {
+        BlockEntity be = level.getBlockEntity(column.accessPos());
+        AirconPortLink link = be instanceof AirconMotorBottomInfo motor ? motor.unit().link()
+                : be instanceof AirconIntakeBlockEntity inverter ? inverter.link() : null;
+        if (link == null) {
             return 0;
         }
-        double drive = motor.getSmoothedPerformance();
-        if (drive <= 0.01) {
+        int sign = link.portSign(face);
+        AirconMotorUnit lead = link.lead();
+        if (sign == 0 || lead == null || lead.getCondition() == AirconMotorUnit.Condition.PIPES_JOINED) {
             return 0;
         }
-        double head = rpm * drive * PipesNPhysicsConfig.PUMP_HEAD_PER_RPM.get();
-        if (face == motor.getColdOutSide()) {
-            return head;
+        if (sign > 0 && lead.isPurging()) {
+            sign = -1; // purging, the supply port drains its pipes instead of pushing
         }
-        if (face == motor.getHotInSide()) {
-            return -head;
-        }
-        return 0;
+        double drive = lead.getSmoothedPerformance();
+        return drive <= 0.01 ? 0 : sign * rpm * drive * PipesNPhysicsConfig.PUMP_HEAD_PER_RPM.get();
     }
 
     /**
-     * Whether a port on this block is a machine port that should give at any fill level: the motor
-     * and the venters are plumbed connections, and their pressure is meant to move air regardless
-     * of how full a one-block tank is.
+     * Whether a port on this block is a machine port that should give at any fill level: the motor,
+     * the inverters and the venters are plumbed connections, and their pressure is meant to move air
+     * regardless of how full a one-block tank is.
      */
     public static boolean givesFromAnyLevel(Level level, BlockPos pos, Direction face) {
         if (face == null) {
             return false;
         }
         BlockEntity be = level.getBlockEntity(pos);
-        return be instanceof AirconMotorBottomInfo || be instanceof AirconVenterBlockEntity;
+        return be instanceof AirconMotorBottomInfo || be instanceof AirconVenterBlockEntity
+                || be instanceof AirconIntakeBlockEntity;
     }
 }

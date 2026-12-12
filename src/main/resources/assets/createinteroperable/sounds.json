@@ -1,0 +1,42 @@
+{
+  "telephone.dial_tone": {
+    "subtitle": "createinteroperable.subtitle.telephone.dial_tone",
+    "sounds": [
+      {
+        "name": "createinteroperable:telephone/dial_tone",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "telephone.busy_tone": {
+    "subtitle": "createinteroperable.subtitle.telephone.busy_tone",
+    "sounds": [
+      {
+        "name": "createinteroperable:telephone/busy_tone",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "telephone.keypad": {
+    "subtitle": "createinteroperable.subtitle.telephone.keypad",
+    "sounds": [
+      {
+        "name": "createinteroperable:telephone/dial_tone",
+        "stream": true,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "radio.hiss": {
+    "subtitle": "createinteroperable.subtitle.radio.hiss",
+    "sounds": [
+      {
+        "name": "createinteroperable:radio/hiss",
+        "stream": false,
+        "attenuation_distance": 8
+      }
+    ]
+  }
+}

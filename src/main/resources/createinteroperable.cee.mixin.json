@@ -3,8 +3,21 @@
   "package": "com.cio.createinteroperable.mixin.cee",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ElectricalDeviceHeatMixin"
+    "ElectricalDeviceHeatMixin",
+    "BulbDeviceStandardMixin",
+    "IndicatorBulbStandardMixin",
+    "CreativeBatteryDeviceStandardMixin",
+    "CreativeBatteryBlockEntityStandardMixin",
+    "ConnectorPoleOffsetMixin",
+    "FrequencyMeterReadingMixin",
+    "TransformerReadingMixin",
+    "TransformerCoreReadingMixin",
+    "VoltageRegulatorReadingMixin"
   ],
-  "client": [],
+  "client": [
+    "WireSpoolNodeBoxMixin",
+    "SynchroscopeGlowMixin",
+    "FrequencyMeterGlowMixin"
+  ],
   "minVersion": "0.8"
 }

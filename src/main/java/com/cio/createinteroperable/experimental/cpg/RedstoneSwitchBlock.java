@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.experimental.cpg;
 
 import com.cio.createinteroperable.Lang;
-import com.cio.createinteroperable.experimental.RedstoneSwitchRenderer;
+import com.cio.createinteroperable.experimental.client.RedstoneSwitchRenderer;
 import com.cio.createinteroperable.experimental.RedstoneSwitchState;
 import com.cio.createinteroperable.experimental.RedstoneSwitchStats;
 import com.cio.createinteroperable.modules.RedstoneSwitchModule;
@@ -72,12 +72,12 @@ public class RedstoneSwitchBlock extends DirectionalElectricBlock implements IBE
 
     static final VoxelShape SHAPE = PowerKitGeometry.REDSTONE_SWITCH_SHAPE;
     private static final VoxelShaper SHAPE_SHAPER =
-            VoxelShaper.forDirectional(SHAPE, Direction.NORTH).withVerticalShapes(SHAPE);
+            VoxelShaper.forDirectional(SHAPE, Direction.NORTH);
 
     public RedstoneSwitchBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(POWERED, false));
-        setTerminalCollection(DirectionalElectricBlock.directionalNorthTerminals(this, TERMINALS, SHAPE, SHAPE));
+        setTerminalCollection(DirectionalElectricBlock.directionalNorthTerminals(this, TERMINALS, SHAPE));
     }
 
     @Override

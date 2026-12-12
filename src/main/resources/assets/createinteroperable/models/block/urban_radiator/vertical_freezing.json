@@ -1,0 +1,6 @@
+{
+  "parent": "urban_decor:block/radiator_vertical",
+  "textures": {
+    "0": "createinteroperable:block/urban_radiator/vertical_freezing"
+  }
+}

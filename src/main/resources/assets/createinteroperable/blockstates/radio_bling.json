@@ -1,0 +1,78 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/body"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "kit": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/pins"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/body",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "kit": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/pins",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/body",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "kit": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/pins",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/body",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "kit": "false"
+      },
+      "apply": {
+        "model": "createinteroperable:block/radio_bling/pins",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench by KingSpios",
+	"texture_size": [8, 8],
+	"textures": {
+		"6": "mount_south",
+		"particle": "oak_tree16"
+	},
+	"elements": [
+		{
+			"name": "factory_light_arm",
+			"from": [7, 13, 11],
+			"to": [9, 15, 19],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 13, 11]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 2], "texture": "#6"},
+				"east": {"uv": [0, 0, 8, 2], "texture": "#6"},
+				"south": {"uv": [0, 0, 2, 2], "texture": "#6"},
+				"west": {"uv": [0, 0, 8, 2], "texture": "#6"},
+				"up": {"uv": [0, 0, 2, 8], "texture": "#6"},
+				"down": {"uv": [0, 0, 2, 8], "texture": "#6"}
+			}
+		},
+		{
+			"name": "top_arm_cpg_factory_light",
+			"from": [7, 12, 10],
+			"to": [9, 13, 14],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 6, 10.75]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 1], "texture": "#6"},
+				"east": {"uv": [1, 0, 5, 1], "texture": "#6"},
+				"south": {"uv": [0, 0, 2, 1], "texture": "#6"},
+				"west": {"uv": [1, 0, 5, 1], "texture": "#6"},
+				"up": {"uv": [0, 1, 2, 5], "texture": "#6"},
+				"down": {"uv": [0, 1, 2, 5], "texture": "#6"}
+			}
+		},
+		{
+			"name": "bottom_band_cpg_factory_light",
+			"from": [5, 12, 5],
+			"to": [11, 13, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 19, 11.75]},
+			"faces": {
+				"north": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"east": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"south": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"west": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"up": {"uv": [0, 0, 6, 6], "texture": "#6"},
+				"down": {"uv": [0, 0, 6, 6], "texture": "#6"}
+			}
+		},
+		{
+			"name": "top_band_cpg_factory_light",
+			"from": [5, 14, 5],
+			"to": [11, 15, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 11.75]},
+			"faces": {
+				"north": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"east": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"south": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"west": {"uv": [0, 1, 6, 2], "texture": "#6"},
+				"up": {"uv": [0, 0, 6, 6], "texture": "#6"},
+				"down": {"uv": [0, 0, 6, 6], "texture": "#6"}
+			}
+		}
+	]
+}

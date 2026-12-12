@@ -1,0 +1,13 @@
+{
+  "planting_item": "farm_and_charm:kernels",
+  "crop_block": "farm_and_charm:corn_crop",
+  "maturity": {
+    "type": "towntopia:age_property"
+  },
+  "planting": {
+    "type": "towntopia:farmland"
+  },
+  "harvest": {
+    "type": "towntopia:break_and_replant"
+  }
+}

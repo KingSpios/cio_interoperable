@@ -1,0 +1,23 @@
+# CIO traffic signal, generated
+newmtl bolt
+map_Kd createinteroperable:block/traffic_signal/bolt
+newmtl rim
+map_Kd createinteroperable:block/traffic_signal/rim
+newmtl pole
+map_Kd createinteroperable:block/traffic_signal/pole
+newmtl plate
+map_Kd createinteroperable:block/traffic_signal/plate
+newmtl top_pole
+map_Kd createinteroperable:block/traffic_signal/top_pole
+newmtl box
+map_Kd createinteroperable:block/traffic_signal/box
+newmtl hood
+map_Kd createinteroperable:block/traffic_signal/hood
+newmtl lamp_red
+map_Kd createinteroperable:block/traffic_signal/lamp_red_off
+newmtl lamp_yellow
+map_Kd createinteroperable:block/traffic_signal/lamp_yellow_off
+newmtl lamp_green
+map_Kd createinteroperable:block/traffic_signal/lamp_green_off
+newmtl pins
+map_Kd createinteroperable:block/traffic_signal/pins

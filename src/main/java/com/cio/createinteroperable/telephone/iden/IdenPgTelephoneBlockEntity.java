@@ -121,7 +121,7 @@ public class IdenPgTelephoneBlockEntity extends ElectricBlockEntity implements I
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        core.addGoggleTooltip(tooltip);
+        core.addGoggleTooltip(tooltip, isPlayerSneaking);
         return true;
     }
 }

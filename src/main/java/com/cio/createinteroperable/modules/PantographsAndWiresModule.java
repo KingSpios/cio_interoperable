@@ -7,6 +7,7 @@ import com.cio.createinteroperable.compat.PnwCeeWireTypes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
+import com.cio.createinteroperable.modules.client.PantographsAndWiresModuleClient;
 
 /**
  * Pantographs & Wires <-> Electro Energetics conductor bridge (experimental

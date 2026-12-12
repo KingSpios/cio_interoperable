@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createinteroperable:block/tri_phase_cio_transformer"
+    },
+    "facing=east": {
+      "model": "createinteroperable:block/tri_phase_cio_transformer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createinteroperable:block/tri_phase_cio_transformer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createinteroperable:block/tri_phase_cio_transformer",
+      "y": 270
+    }
+  }
+}

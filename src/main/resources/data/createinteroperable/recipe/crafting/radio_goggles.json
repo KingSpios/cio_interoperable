@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "createinteroperable:radio_goggles" }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "create:goggles" },
+    { "item": "computercraft_cee_addon:cee_radio_rx_antenna" }
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:radio_goggles"
+  }
+}

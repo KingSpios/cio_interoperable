@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "createinteroperable:radio_telephone" }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "createinteroperable:cee_telephone" },
+    { "item": "computercraft_cee_addon:cee_radio_modem" }
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:radio_telephone"
+  }
+}

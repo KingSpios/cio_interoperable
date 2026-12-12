@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "urban_decor:block/stove",
+      "uvlock": false
+    },
+    "facing=north,lit=true": {
+      "model": "createinteroperable:block/urban_stove/stove_on",
+      "uvlock": false
+    },
+    "facing=south,lit=false": {
+      "model": "urban_decor:block/stove",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=south,lit=true": {
+      "model": "createinteroperable:block/urban_stove/stove_on",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west,lit=false": {
+      "model": "urban_decor:block/stove",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=west,lit=true": {
+      "model": "createinteroperable:block/urban_stove/stove_on",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=east,lit=false": {
+      "model": "urban_decor:block/stove",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=east,lit=true": {
+      "model": "createinteroperable:block/urban_stove/stove_on",
+      "y": 90,
+      "uvlock": false
+    }
+  }
+}

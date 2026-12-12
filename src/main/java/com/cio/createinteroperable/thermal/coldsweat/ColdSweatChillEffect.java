@@ -1,6 +1,6 @@
 package com.cio.createinteroperable.thermal.coldsweat;
 
-import com.cio.createinteroperable.thermal.AirconVenterBlockEntity;
+import com.cio.createinteroperable.thermal.aircon.AirconVenterBlockEntity;
 import com.momosoftworks.coldsweat.api.temperature.modifier.SimpleTempModifier;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.api.util.placement.Matcher;

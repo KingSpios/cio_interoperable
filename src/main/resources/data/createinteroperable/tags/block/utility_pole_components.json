@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "electroenergetics:diode",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:resistor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:creative_resistor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:capacitor",
+      "required": false
+    },
+    {
+      "id": "electroenergetics:inductor",
+      "required": false
+    }
+  ]
+}

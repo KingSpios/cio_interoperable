@@ -1,6 +1,7 @@
 package com.cio.createinteroperable.telephone.iden;
 
 import com.cio.createinteroperable.Lang;
+import com.cio.createinteroperable.telephone.TelephoneCore;
 import com.cio.createinteroperable.telephone.TelephoneNode;
 import com.cio.createinteroperable.telephone.TelephoneNumbers;
 import com.cio.createinteroperable.telephone.TelephoneRedstone;
@@ -215,7 +216,7 @@ public final class IdenPhoneCore {
         MutableComponent failure = dial();
         if (failure != null) {
             denyFeedback();
-            player.displayClientMessage(failure.withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(failure.withStyle(ChatFormatting.GRAY), true);
         }
     }
 
@@ -356,6 +357,7 @@ public final class IdenPhoneCore {
         if (busy && callPartner != null) {
             TelephoneNode partner = TelephoneRegistry.get(level, callPartner);
             if (partner == null || !phone.canReach(partner)) {
+                TelephoneCore.dropLine(partner, pos()); // the far end may not tick (see TelephoneCore)
                 resetCallState();
             }
         }
@@ -420,7 +422,7 @@ public final class IdenPhoneCore {
 
     // --- goggles ---------------------------------------------------------
 
-    public void addGoggleTooltip(List<Component> tooltip) {
+    public void addGoggleTooltip(List<Component> tooltip, boolean details) {
         tooltip.add(Lang.component("telephone.telephone_2").withStyle(ChatFormatting.WHITE));
         tooltip.add(Lang.component("iden_phone.number",
                 ownNumberText.isEmpty() ? Lang.component("telephone.not_set") : Component.literal(ownNumber()))
@@ -428,8 +430,10 @@ public final class IdenPhoneCore {
         if (!label.isEmpty()) {
             tooltip.add(Component.literal(label).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         }
-        tooltip.add(Lang.component("telephone.powered", Lang.component(powered ? "common.yes" : "common.no"))
-                .withStyle(powered ? ChatFormatting.GREEN : ChatFormatting.RED));
+        if (details || !powered) {
+            tooltip.add(Lang.component("telephone.powered", Lang.component(powered ? "common.yes" : "common.no"))
+                    .withStyle(powered ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
 
         if (ringing && receivingCall) {
             tooltip.add(partnerLine("telephone.incoming_call").withStyle(ChatFormatting.YELLOW));
@@ -441,6 +445,10 @@ public final class IdenPhoneCore {
             tooltip.add(Lang.component("telephone.off_the_hook").withStyle(ChatFormatting.GRAY));
         } else {
             tooltip.add(Lang.component("telephone.idle").withStyle(ChatFormatting.GREEN));
+        }
+        if (!details) {
+            TelephoneCore.sneakHint(tooltip);
+            return;
         }
 
         tooltip.add(Lang.component("iden_phone.calls",

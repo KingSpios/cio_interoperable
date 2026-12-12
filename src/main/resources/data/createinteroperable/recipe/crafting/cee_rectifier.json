@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "electroenergetics" }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": { "item": "electroenergetics:connector" },
+    "D": { "item": "electroenergetics:diode" },
+    "V": { "item": "electroenergetics:voltage_regulator" },
+    "S": { "item": "electroenergetics:synchroscope" }
+  },
+  "pattern": [
+    "CSC",
+    "DVD",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createinteroperable:cee_rectifier"
+  }
+}

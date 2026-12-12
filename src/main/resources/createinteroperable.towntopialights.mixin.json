@@ -1,0 +1,42 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.towntopialights",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.towntopialights.TowntopiaLightsMixinPlugin",
+  "mixins": [
+    "ThoughtIconInvoker",
+    "ThoughtIconExtendMixin",
+    "MemoryTopicInvoker",
+    "MemoryTopicExtendMixin",
+    "VillagerBrainLightsMixin",
+    "TowntopiaKitchenStoveMixin",
+    "TowntopiaCookStoveMixin",
+    "TowntopiaCampfiresMixin",
+    "TowntopiaFarmCropsMixin",
+    "TowntopiaCookRecipesMixin",
+    "TowntopiaCookSchemaMixin",
+    "TowntopiaSeatChairsMixin",
+    "TowntopiaSeatNpcMixin",
+    "TowntopiaSeatEntityMixin",
+    "TowntopiaSeatWorldMixin",
+    "TowntopiaSeatSpaceMixin",
+    "VillagerStatsThirstMixin",
+    "TowntopiaStorageWaterMixin",
+    "TowntopiaAwayThirstMixin",
+    "TowntopiaLeisureToiletMixin",
+    "TowntopiaVillagerMenuThirstMixin",
+    "TowntopiaWaterOwnershipMixin",
+    "TowntopiaNpcLookDataMixin"
+  ],
+  "client": [
+    "TowntopiaVillagerScreenThirstMixin",
+    "TowntopiaLookRenderMixin",
+    "TowntopiaLookThemeMixin",
+    "TowntopiaLookSkinMixin",
+    "TowntopiaLookDirtMixin",
+    "TowntopiaLookConfigMixin",
+    "TowntopiaLookMayorScreenMixin",
+    "TowntopiaLookScreenCloseMixin"
+  ],
+  "minVersion": "0.8"
+}

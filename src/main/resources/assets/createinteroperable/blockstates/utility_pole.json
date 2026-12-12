@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "createinteroperable:block/utility_pole"
+    }
+  }
+}

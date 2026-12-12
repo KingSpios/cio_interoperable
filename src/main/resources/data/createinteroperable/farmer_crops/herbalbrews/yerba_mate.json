@@ -1,0 +1,13 @@
+{
+  "planting_item": "herbalbrews:yerba_mate_leaf",
+  "crop_block": "herbalbrews:yerba_mate_plant",
+  "maturity": {
+    "type": "towntopia:age_property"
+  },
+  "planting": {
+    "type": "towntopia:farmland"
+  },
+  "harvest": {
+    "type": "towntopia:break_and_replant"
+  }
+}

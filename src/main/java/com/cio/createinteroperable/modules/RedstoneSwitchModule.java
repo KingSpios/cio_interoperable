@@ -20,6 +20,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.cio.createinteroperable.modules.client.RedstoneSwitchModuleClient;
 
 /**
  * The CPG / CEE Redstone Switch — EXPERIMENTAL, experimental branch only (see

@@ -1,0 +1,634 @@
+{
+  "variants": {
+    "facing=south,mount=row,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north"
+    },
+    "facing=south,mount=row,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_noplate"
+    },
+    "facing=south,mount=hanging,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180"
+    },
+    "facing=south,mount=hanging,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate"
+    },
+    "facing=south,mount=hanging_flipped,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180"
+    },
+    "facing=south,mount=hanging_flipped,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate"
+    },
+    "facing=south,mount=column_up,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90"
+    },
+    "facing=south,mount=column_up,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate"
+    },
+    "facing=south,mount=column_down,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270"
+    },
+    "facing=south,mount=column_down,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate"
+    },
+    "facing=south,mount=column_up_base_left,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270"
+    },
+    "facing=south,mount=column_up_base_left,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate"
+    },
+    "facing=south,mount=column_down_base_right,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90"
+    },
+    "facing=south,mount=column_down_base_right,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate"
+    },
+    "facing=south,mount=row,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino"
+    },
+    "facing=south,mount=row,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_noplate"
+    },
+    "facing=south,mount=hanging,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180"
+    },
+    "facing=south,mount=hanging,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate"
+    },
+    "facing=south,mount=hanging_flipped,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180"
+    },
+    "facing=south,mount=hanging_flipped,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate"
+    },
+    "facing=south,mount=column_up,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90"
+    },
+    "facing=south,mount=column_up,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate"
+    },
+    "facing=south,mount=column_down,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270"
+    },
+    "facing=south,mount=column_down,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate"
+    },
+    "facing=south,mount=column_up_base_left,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270"
+    },
+    "facing=south,mount=column_up_base_left,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate"
+    },
+    "facing=south,mount=column_down_base_right,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90"
+    },
+    "facing=south,mount=column_down_base_right,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate"
+    },
+    "facing=south,mount=row,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south"
+    },
+    "facing=south,mount=row,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_noplate"
+    },
+    "facing=south,mount=hanging,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180"
+    },
+    "facing=south,mount=hanging,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate"
+    },
+    "facing=south,mount=hanging_flipped,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180"
+    },
+    "facing=south,mount=hanging_flipped,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate"
+    },
+    "facing=south,mount=column_up,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90"
+    },
+    "facing=south,mount=column_up,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate"
+    },
+    "facing=south,mount=column_down,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270"
+    },
+    "facing=south,mount=column_down,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate"
+    },
+    "facing=south,mount=column_up_base_left,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270"
+    },
+    "facing=south,mount=column_up_base_left,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate"
+    },
+    "facing=south,mount=column_down_base_right,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90"
+    },
+    "facing=south,mount=column_down_base_right,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate"
+    },
+    "facing=west,mount=row,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north",
+      "y": 90
+    },
+    "facing=west,mount=row,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_noplate",
+      "y": 90
+    },
+    "facing=west,mount=hanging,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180",
+      "y": 90
+    },
+    "facing=west,mount=hanging,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate",
+      "y": 90
+    },
+    "facing=west,mount=hanging_flipped,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180",
+      "y": 90
+    },
+    "facing=west,mount=hanging_flipped,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_up,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90",
+      "y": 90
+    },
+    "facing=west,mount=column_up,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_down,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270",
+      "y": 90
+    },
+    "facing=west,mount=column_down,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_up_base_left,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270",
+      "y": 90
+    },
+    "facing=west,mount=column_up_base_left,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_down_base_right,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90",
+      "y": 90
+    },
+    "facing=west,mount=column_down_base_right,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate",
+      "y": 90
+    },
+    "facing=west,mount=row,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino",
+      "y": 90
+    },
+    "facing=west,mount=row,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_noplate",
+      "y": 90
+    },
+    "facing=west,mount=hanging,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180",
+      "y": 90
+    },
+    "facing=west,mount=hanging,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate",
+      "y": 90
+    },
+    "facing=west,mount=hanging_flipped,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180",
+      "y": 90
+    },
+    "facing=west,mount=hanging_flipped,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_up,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90",
+      "y": 90
+    },
+    "facing=west,mount=column_up,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_down,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270",
+      "y": 90
+    },
+    "facing=west,mount=column_down,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_up_base_left,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270",
+      "y": 90
+    },
+    "facing=west,mount=column_up_base_left,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_down_base_right,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90",
+      "y": 90
+    },
+    "facing=west,mount=column_down_base_right,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate",
+      "y": 90
+    },
+    "facing=west,mount=row,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south",
+      "y": 90
+    },
+    "facing=west,mount=row,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_noplate",
+      "y": 90
+    },
+    "facing=west,mount=hanging,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180",
+      "y": 90
+    },
+    "facing=west,mount=hanging,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate",
+      "y": 90
+    },
+    "facing=west,mount=hanging_flipped,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180",
+      "y": 90
+    },
+    "facing=west,mount=hanging_flipped,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_up,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90",
+      "y": 90
+    },
+    "facing=west,mount=column_up,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_down,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270",
+      "y": 90
+    },
+    "facing=west,mount=column_down,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_up_base_left,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270",
+      "y": 90
+    },
+    "facing=west,mount=column_up_base_left,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate",
+      "y": 90
+    },
+    "facing=west,mount=column_down_base_right,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90",
+      "y": 90
+    },
+    "facing=west,mount=column_down_base_right,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate",
+      "y": 90
+    },
+    "facing=north,mount=row,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north",
+      "y": 180
+    },
+    "facing=north,mount=row,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_noplate",
+      "y": 180
+    },
+    "facing=north,mount=hanging,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180",
+      "y": 180
+    },
+    "facing=north,mount=hanging,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate",
+      "y": 180
+    },
+    "facing=north,mount=hanging_flipped,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180",
+      "y": 180
+    },
+    "facing=north,mount=hanging_flipped,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_up,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90",
+      "y": 180
+    },
+    "facing=north,mount=column_up,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_down,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270",
+      "y": 180
+    },
+    "facing=north,mount=column_down,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_up_base_left,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270",
+      "y": 180
+    },
+    "facing=north,mount=column_up_base_left,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_down_base_right,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90",
+      "y": 180
+    },
+    "facing=north,mount=column_down_base_right,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate",
+      "y": 180
+    },
+    "facing=north,mount=row,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino",
+      "y": 180
+    },
+    "facing=north,mount=row,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_noplate",
+      "y": 180
+    },
+    "facing=north,mount=hanging,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180",
+      "y": 180
+    },
+    "facing=north,mount=hanging,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate",
+      "y": 180
+    },
+    "facing=north,mount=hanging_flipped,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180",
+      "y": 180
+    },
+    "facing=north,mount=hanging_flipped,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_up,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90",
+      "y": 180
+    },
+    "facing=north,mount=column_up,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_down,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270",
+      "y": 180
+    },
+    "facing=north,mount=column_down,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_up_base_left,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270",
+      "y": 180
+    },
+    "facing=north,mount=column_up_base_left,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_down_base_right,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90",
+      "y": 180
+    },
+    "facing=north,mount=column_down_base_right,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate",
+      "y": 180
+    },
+    "facing=north,mount=row,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south",
+      "y": 180
+    },
+    "facing=north,mount=row,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_noplate",
+      "y": 180
+    },
+    "facing=north,mount=hanging,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180",
+      "y": 180
+    },
+    "facing=north,mount=hanging,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate",
+      "y": 180
+    },
+    "facing=north,mount=hanging_flipped,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180",
+      "y": 180
+    },
+    "facing=north,mount=hanging_flipped,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_up,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90",
+      "y": 180
+    },
+    "facing=north,mount=column_up,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_down,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270",
+      "y": 180
+    },
+    "facing=north,mount=column_down,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_up_base_left,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270",
+      "y": 180
+    },
+    "facing=north,mount=column_up_base_left,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate",
+      "y": 180
+    },
+    "facing=north,mount=column_down_base_right,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90",
+      "y": 180
+    },
+    "facing=north,mount=column_down_base_right,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate",
+      "y": 180
+    },
+    "facing=east,mount=row,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north",
+      "y": 270
+    },
+    "facing=east,mount=row,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_noplate",
+      "y": 270
+    },
+    "facing=east,mount=hanging,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180",
+      "y": 270
+    },
+    "facing=east,mount=hanging,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate",
+      "y": 270
+    },
+    "facing=east,mount=hanging_flipped,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll180",
+      "y": 270
+    },
+    "facing=east,mount=hanging_flipped,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll180_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_up,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90",
+      "y": 270
+    },
+    "facing=east,mount=column_up,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_down,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270",
+      "y": 270
+    },
+    "facing=east,mount=column_down,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_up_base_left,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll270",
+      "y": 270
+    },
+    "facing=east,mount=column_up_base_left,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll270_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_down_base_right,offset=back,plate=true": {
+      "model": "createinteroperable:block/letterino_north_roll90",
+      "y": 270
+    },
+    "facing=east,mount=column_down_base_right,offset=back,plate=false": {
+      "model": "createinteroperable:block/letterino_north_roll90_noplate",
+      "y": 270
+    },
+    "facing=east,mount=row,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino",
+      "y": 270
+    },
+    "facing=east,mount=row,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_noplate",
+      "y": 270
+    },
+    "facing=east,mount=hanging,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180",
+      "y": 270
+    },
+    "facing=east,mount=hanging,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate",
+      "y": 270
+    },
+    "facing=east,mount=hanging_flipped,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll180",
+      "y": 270
+    },
+    "facing=east,mount=hanging_flipped,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll180_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_up,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90",
+      "y": 270
+    },
+    "facing=east,mount=column_up,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_down,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270",
+      "y": 270
+    },
+    "facing=east,mount=column_down,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_up_base_left,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll270",
+      "y": 270
+    },
+    "facing=east,mount=column_up_base_left,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll270_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_down_base_right,offset=middle,plate=true": {
+      "model": "createinteroperable:block/letterino_roll90",
+      "y": 270
+    },
+    "facing=east,mount=column_down_base_right,offset=middle,plate=false": {
+      "model": "createinteroperable:block/letterino_roll90_noplate",
+      "y": 270
+    },
+    "facing=east,mount=row,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south",
+      "y": 270
+    },
+    "facing=east,mount=row,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_noplate",
+      "y": 270
+    },
+    "facing=east,mount=hanging,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180",
+      "y": 270
+    },
+    "facing=east,mount=hanging,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate",
+      "y": 270
+    },
+    "facing=east,mount=hanging_flipped,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll180",
+      "y": 270
+    },
+    "facing=east,mount=hanging_flipped,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll180_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_up,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90",
+      "y": 270
+    },
+    "facing=east,mount=column_up,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_down,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270",
+      "y": 270
+    },
+    "facing=east,mount=column_down,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_up_base_left,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll270",
+      "y": 270
+    },
+    "facing=east,mount=column_up_base_left,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll270_noplate",
+      "y": 270
+    },
+    "facing=east,mount=column_down_base_right,offset=front,plate=true": {
+      "model": "createinteroperable:block/letterino_south_roll90",
+      "y": 270
+    },
+    "facing=east,mount=column_down_base_right,offset=front,plate=false": {
+      "model": "createinteroperable:block/letterino_south_roll90_noplate",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "package": "com.cio.createinteroperable.mixin.letsdocooking",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.cio.createinteroperable.mixin.letsdocooking.LetsDoCookingMixinPlugin",
+  "mixins": [
+    "LetsDoVesselStoveHeatMixin",
+    "HerbalBrewsKettleStoveHeatMixin",
+    "RefurbishedFryingPanTickerMixin",
+    "RefurbishedFryingPanHeatMixin",
+    "RefurbishedStoveBrewOvenMixin",
+    "FarmersDelightVesselStoveHeatMixin"
+  ],
+  "client": [],
+  "minVersion": "0.8"
+}

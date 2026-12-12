@@ -1,0 +1,15 @@
+{
+  "textures": {
+    "opening": "create:block/pipes",
+    "particle": "create:block/copycat_base"
+  },
+  "elements": [
+    {
+      "from": [3, 3, 16],
+      "to": [13, 13, 16],
+      "faces": {
+        "south": {"uv": [11, 11, 16, 16], "texture": "#opening", "cullface": "south"}
+      }
+    }
+  ]
+}

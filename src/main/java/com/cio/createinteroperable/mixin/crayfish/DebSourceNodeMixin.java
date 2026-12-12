@@ -65,6 +65,8 @@ public abstract class DebSourceNodeMixin {
     private final Set<Connection> cio$connections = new HashSet<>();
     @Unique
     private boolean cio$overloaded;
+    @Unique
+    private final com.cio.createinteroperable.appliance.CrayfishSourceNetwork cio$network = new com.cio.createinteroperable.appliance.CrayfishSourceNetwork();
 
     @Unique
     private DebRectifierBlockEntity cio$self() {
@@ -155,8 +157,15 @@ public abstract class DebSourceNodeMixin {
         // another source's own territory. Detecting a shared network
         // therefore needs a raw walk of the actual connection graph first,
         // ignoring that filtering.
-        boolean conflict = cio$networkHasOtherSource();
-        be.setNetworkConflict(conflict);
+        // The raw walk is re-run every few ticks (boards staggered), not every tick: wiring rarely changes.
+        boolean conflict;
+        boolean checkDue = com.cio.createinteroperable.grid.ApplianceSource.conflictCheckDue(level, be.getBlockPos());
+        if (checkDue) {
+            conflict = cio$networkHasOtherSource();
+            be.setNetworkConflict(conflict);
+        } else {
+            conflict = be.sourceHasNetworkConflict();
+        }
         if (conflict) {
             be.reportLinkedAppliances(new double[poolCount], new int[poolCount]);
             return;
@@ -169,14 +178,11 @@ public abstract class DebSourceNodeMixin {
         double[] watts = new double[poolCount];
         int[] counts = new int[poolCount];
 
-        int range = be.sourceRangeBlocks();
-        BlockPos origin = be.getBlockPos();
-        for (IElectricityNode node : this.cio$node().searchNodeNetwork(false).nodes()) {
+        // The walk is reused between ticks (redone on the conflict check's staggered beat); only the per-node
+        // "receiving power" flag, which Crayfish clears every tick, and the bill are redone each tick.
+        for (IElectricityNode node : this.cio$network.nodes(this.cio$node(), be, be.getBlockPos(), be.sourceRangeBlocks(), checkDue)) {
             BlockEntity owner = node.getNodeOwner();
-            if (owner == be) {
-                continue;
-            }
-            if (!cio$withinRange(origin, node.getNodePosition(), range)) {
+            if (owner == null || owner.isRemoved()) {
                 continue;
             }
             ApplianceLoads.Spec spec = ApplianceLoads.lookup(owner);
@@ -236,13 +242,6 @@ public abstract class DebSourceNodeMixin {
         return false;
     }
 
-    @Unique
-    private static boolean cio$withinRange(BlockPos origin, BlockPos other, int range) {
-        int dx = Math.abs(other.getX() - origin.getX());
-        int dy = Math.abs(other.getY() - origin.getY());
-        int dz = Math.abs(other.getZ() - origin.getZ());
-        return Math.max(dx, Math.max(dy, dz)) <= range;
-    }
 
     // --- NBT (were inline calls in the old BlockEntity read/write) -------
 

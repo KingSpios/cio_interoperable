@@ -1,0 +1,409 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "west",
+        "part": "short",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "part": "short",
+            "style": "inv|both"
+          },
+          {
+            "facing": "west",
+            "part": "short",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45_inv"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "long_near",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "part": "long_near",
+            "style": "inv|both"
+          },
+          {
+            "facing": "west",
+            "part": "long_near",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near_inv"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "long_far",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "part": "long_far",
+            "style": "inv|both"
+          },
+          {
+            "facing": "west",
+            "part": "long_far",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far_inv"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "span"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/span"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "short",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "part": "short",
+            "style": "inv|both"
+          },
+          {
+            "facing": "north",
+            "part": "short",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45_inv",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "long_near",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "part": "long_near",
+            "style": "inv|both"
+          },
+          {
+            "facing": "north",
+            "part": "long_near",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near_inv",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "long_far",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "part": "long_far",
+            "style": "inv|both"
+          },
+          {
+            "facing": "north",
+            "part": "long_far",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far_inv",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "span"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/span",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "short",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "part": "short",
+            "style": "inv|both"
+          },
+          {
+            "facing": "east",
+            "part": "short",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45_inv",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "long_near",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "part": "long_near",
+            "style": "inv|both"
+          },
+          {
+            "facing": "east",
+            "part": "long_near",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near_inv",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "long_far",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "part": "long_far",
+            "style": "inv|both"
+          },
+          {
+            "facing": "east",
+            "part": "long_far",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far_inv",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "span"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/span",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "short",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "part": "short",
+            "style": "inv|both"
+          },
+          {
+            "facing": "south",
+            "part": "short",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_45_inv",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "long_near",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "part": "long_near",
+            "style": "inv|both"
+          },
+          {
+            "facing": "south",
+            "part": "long_near",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_near_inv",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "long_far",
+        "style": "up|both"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "part": "long_far",
+            "style": "inv|both"
+          },
+          {
+            "facing": "south",
+            "part": "long_far",
+            "hung": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/arm_22_far_inv",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "span"
+      },
+      "apply": {
+        "model": "createinteroperable:block/utility_pole_metal_arm/span",
+        "y": 270
+      }
+    }
+  ]
+}
