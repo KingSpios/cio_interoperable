@@ -88,7 +88,7 @@ public final class CommsRelays {
         }
         CommsRelayBlockEntity relay = null;
         if (phone instanceof RadioTelephoneBlockEntity radio && radio.rtiPos() != null
-                && level.getBlockEntity(radio.rtiPos()) instanceof CommsRelayBlockEntity chosen) {
+                && level.isLoaded(radio.rtiPos()) && level.getBlockEntity(radio.rtiPos()) instanceof CommsRelayBlockEntity chosen) {
             relay = chosen;
         } else if (!onAir(phone)) {
             relay = nearestOnWire(level, phone, CommsRelayBlockEntity.NO_ID);

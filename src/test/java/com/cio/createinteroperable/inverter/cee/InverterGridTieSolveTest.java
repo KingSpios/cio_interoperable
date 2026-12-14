@@ -41,7 +41,7 @@ class InverterGridTieSolveTest {
     }
 
     private final boolean saved = CeeSignConvention.n1Positive;
-    private final InverterCore inverter = new InverterCore(InverterDevice.CEE_STYLE_MAX_POWER, 42);
+    private final InverterCore inverter = SolveHarness.primed(new InverterCore(InverterDevice.CEE_STYLE_MAX_POWER, 42));
     private final InverterCore spare = new InverterCore(20000, 7);
     private final SoftWinding[] soft = {new SoftWinding(), new SoftWinding(), new SoftWinding()};
     private double gridAngle;

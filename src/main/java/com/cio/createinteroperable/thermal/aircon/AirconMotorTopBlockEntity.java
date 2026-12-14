@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.thermal.aircon;
 
+import net.createmod.catnip.platform.CatnipServices;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.thermal.aircon.cpg.AirconMotorBottomBlockEntity;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -16,8 +17,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import com.cio.createinteroperable.thermal.aircon.client.AirconHumClient;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -217,6 +217,7 @@ public class AirconMotorTopBlockEntity extends SmartBlockEntity implements IAirC
         }
 
         if (level.isClientSide) {
+            tickHum(performance);
             bladeAngleDegrees = (bladeAngleDegrees + MAX_BLADE_DEGREES_PER_TICK * performance) % 360f;
             float flapTarget = isPoweredOn() ? 1f : 0f;
             if (flapOpenFraction < flapTarget) {
@@ -234,34 +235,19 @@ public class AirconMotorTopBlockEntity extends SmartBlockEntity implements IAirC
             airCurrent.findEntities();
         }
         if (level instanceof ServerLevel serverLevel) {
-            tickHum(performance);
             tickExtraParticles(serverLevel, performance);
         }
     }
 
-    /**
-     * Plain vanilla-server-broadcast sound, deliberately NOT
-     * {@code org.patryk3211.powergrid.utility.sound.SoundScapes} (PG's own
-     * real ambient-sound-MIXING engine, confirmed by decompiling it — not a
-     * simple SoundEvent wrapper, genuinely PG-only machinery) — this class
-     * must work when powered by either electrical backend (see
-     * {@link AirconMotorBottomInfo}'s own doc), including a CEE-only world
-     * with Power Grid entirely absent, so it can never reference a PG type
-     * at all. Throttled to roughly once per second rather than called every
-     * tick (PG's own mixer is designed to be topped up every tick; a plain
-     * {@code playSound} call retriggered that often would just stack
-     * overlapping copies of the same short clip).
-     */
+    /** Client: asks for this motor's share of the capped aircon hum ({@link AirconHumClient}). */
     private void tickHum(float performance) {
-        if (level == null || (level.getGameTime() & 19) != 0) {
+        if (performance <= PERFORMANCE_EPSILON) {
             return;
         }
         float pitch = 0.8f + 0.2f * performance;
-        // Quartered per direct feedback that the aircon_motor's sounds were
-        // "way too loud" — same 0.25x applied to the bottom half's own hum
-        // (both electrical variants) and its failure explosion.
         float volume = (0.3f + 0.7f * performance) * 0.25f;
-        level.playSound(null, worldPosition, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, volume, pitch);
+        BlockPos pos = worldPosition;
+        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> AirconHumClient.request(pos, volume, pitch));
     }
 
     /**

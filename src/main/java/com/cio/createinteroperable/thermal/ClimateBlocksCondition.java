@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.conditions.ICondition;
 
 /**
  * Recipe condition {@code createinteroperable:climate_blocks_enabled}: true
- * while {@link TemperatureMods#climateBlocksEnabled()} is. Used by the Steam
+ * while {@link TemperatureMods#climateBlocksEnabledForData()} is. Used by the Steam
  * Hearth and Aircon recipes; evaluated when datapacks load, so a config change
  * applies on the next world load (or {@code /reload}).
  */
@@ -19,7 +19,7 @@ public final class ClimateBlocksCondition implements ICondition {
 
     @Override
     public boolean test(IContext context) {
-        return TemperatureMods.climateBlocksEnabled();
+        return TemperatureMods.climateBlocksEnabledForData();
     }
 
     @Override

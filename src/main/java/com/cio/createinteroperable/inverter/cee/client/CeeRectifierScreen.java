@@ -16,6 +16,7 @@ import java.util.Locale;
 import com.cio.createinteroperable.inverter.cee.RectifierDevice;
 import com.cio.createinteroperable.inverter.cee.RectifierSettingsPacket;
 import com.cio.createinteroperable.inverter.cee.RectifierState;
+import com.cio.createinteroperable.inverter.cee.Rectifying;
 
 /**
  * The CEE Rectifier's panel, in the CEE Inverter's Create style (see the cio-create-style-ui
@@ -344,7 +345,7 @@ public class CeeRectifierScreen extends Screen {
     private static int lampColour(RectifierState r) {
         return switch (r.state()) {
             case RUNNING -> CreateStyle.LAMP_GREEN;
-            case LIMIT, NO_AC -> CreateStyle.LAMP_AMBER;
+            case LIMIT, NO_AC, STARTING -> CreateStyle.LAMP_AMBER;
             case OFF -> 0xFF5A5A5A;
             default -> CreateStyle.LAMP_RED;
         };
@@ -352,13 +353,16 @@ public class CeeRectifierScreen extends Screen {
 
     /** The footer: what's wrong with the input if anything, else the state. */
     private Component statusLine(RectifierState r) {
-        if (r.isInputUnsteady()) {
+        if (r.state() == RectifierDevice.State.TRIPPED && r.fault() != Rectifying.Fault.NONE) {
+            return Lang.component("rectifier.fault." + r.fault().key());
+        }
+        if (r.isInputUnsteady() && r.state() != RectifierDevice.State.NO_SYNC) {
             return Lang.component("rectifier.goggles.unsteady");
         }
         if (r.state() == RectifierDevice.State.RUNNING && setpoint > 0 && setpoint > r.dcNatural() + 2) {
             return Lang.component("rectifier.cee_screen.status.short_of", setpoint, Math.round(r.dcNatural()));
         }
-        return Lang.component("rectifier.state." + r.state().key(), maxKw);
+        return Lang.component("rectifier.state." + r.state().key(), r.ratedAmpsText());
     }
 
     @Nullable
@@ -378,7 +382,7 @@ public class CeeRectifierScreen extends Screen {
         for (int i = 0; i < 3; i++) {
             if (CreateStyle.in(mx, my, l + LAMPS_X - 1, t + LAMPS_Y + i * LAMP_STEP - 1, 60, LAMP_STEP)) {
                 return Lang.component(new String[]{"rectifier.cee_screen.lamp.run_tooltip", "rectifier.cee_screen.lamp.limit_tooltip",
-                        "rectifier.cee_screen.lamp.trip_tooltip"}[i], maxKw);
+                        "rectifier.cee_screen.lamp.trip_tooltip"}[i], r.ratedAmpsText());
             }
         }
         if (CreateStyle.in(mx, my, l + IN_DRUMS_X - 2, t + DRUMS_Y0, 4 * DRUM_PITCH + 4, DRUM_Y + DRUM_H + 2 - DRUMS_Y0)) {

@@ -32,13 +32,25 @@ public class RectifierDevice extends SimpleElectricalDevice {
 
     /** The CEE Rectifier's rating: the most the DC output delivers. */
     public static final double CEE_MAX_POWER = 20000.0;
-    public static final double MIN_LINE = RectifierCore.MIN_LINE;
-    public static final double MAX_LINE = RectifierCore.MAX_LINE;
+    public static final double MIN_LINE = Rectifying.MIN_LINE;
+    public static final double MAX_LINE = Rectifying.MAX_LINE;
     public static final int MAX_SETPOINT = 4000;
     public static final int TAPS = RectifierCore.TAPS;
 
+    /** See {@link Rectifying} for what each means in a real converter. */
     public enum State {
-        OFF, NO_AC, OVERVOLTAGE, RUNNING, LIMIT, TRIPPED;
+        OFF, NO_AC, OVERVOLTAGE,
+        /** Standby: one phase missing or far below the others. */
+        PHASE_LOSS,
+        /** Standby: no steady three-phase rotation to time the firing on. */
+        NO_SYNC,
+        /** Mains healthy again: the one-second check before it restarts. */
+        STARTING,
+        RUNNING,
+        /** In current limit: the load wants more than the limit, the DC voltage sags. */
+        LIMIT,
+        /** A latched fault ({@link Rectifying.Fault}): switch off and on to reset. */
+        TRIPPED;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);

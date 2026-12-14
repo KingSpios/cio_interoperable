@@ -28,10 +28,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
-import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
-import org.patryk3211.powergrid.electricity.sim.node.FloatingNode;
-import org.patryk3211.powergrid.electricity.sim.node.ProvidedVoltageSourceCoupling;
-import org.patryk3211.powergrid.electricity.sim.special.PNJunctionWire;
 import org.patryk3211.powergrid.utility.sound.SoundScapes;
 
 import java.util.List;
@@ -39,9 +35,10 @@ import java.util.List;
 /**
  * Functional half of {@link InteroperableDoubleCouplerBlock}, the Grid Coupler: a set of large
  * connectors with a direction switch between a Power Grid circuit and an Electro Energetics circuit.
- * It never transforms power; the electrical maths lives in {@link GridCouplerLink}: a wave exchange for
- * DC through a Power Grid diode set by the direction switch, and the long-standing resistive mirror for
- * AC from CEE.
+ * It never transforms power and has no ratings. This class is an adapter only: everything electrical
+ * is the {@link GridCoupling} engine, the PG circuit is a {@link PgCouplingPort}, the CEE half an
+ * {@link InteroperableDevice}; this class keeps the slider, the needle, the disarm/re-arm state and
+ * what the player sees.
  *
  * <p>Flow control ({@code mode}): 0 = {@code CEE -> CPG}, 1 = {@code OFF} (the default a freshly
  * placed coupler starts in), 2 = {@code CPG -> CEE}. These ordinals only matter for the
@@ -52,11 +49,11 @@ import java.util.List;
  * toward {@link #targetAngle()} at {@value InteroperableCouplerBlockEntity#STEP_DEG_PER_TICK} deg/tick;
  * a full +45&harr;-45 reversal is 60 ticks (3&nbsp;s) and transfer is cut until the needle settles.</p>
  *
- * <p><b>Tripping.</b> In CPG -&gt; CEE, a live AC line on the CEE side (its port voltage reverses inside a
- * tick, or twice, {@link GridCouplerLink.AcTracker}) trips the coupler open, as a real installation's protection would:
- * a short arc between the CEE pins, Electro Energetics' Voltage Regulator step sound, the needle drops
- * to Off, and the goggles say "Disarmed due to Alternating Current". It stays open, also across a
- * reload, until the slider is set to Off and back; closing it into the same AC trips it again.</p>
+ * <p><b>Tripping.</b> When the engine reports a {@link GridCoupling.Trip} (a live AC line fed from CPG,
+ * a non-passive side, a runaway, or readings no block can make) the coupler opens, as a real
+ * installation's protection would: a short arc between the CEE pins, Electro Energetics' Voltage
+ * Regulator step sound, the needle drops to Off, and the goggles say "Disarmed due to unstable voltage".
+ * It stays open, also across a reload, until the slider is set to Off and back.</p>
  */
 public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
 
@@ -102,7 +99,9 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         }
     }
 
-    private ProvidedVoltageSourceCoupling coupling;
+    private final PgCouplingPort pgPort = new PgCouplingPort();
+    /** Everything electrical. Server only; never saved (it re-derives within a second of closing). */
+    private final GridCoupling engine = new GridCoupling();
     private InteroperableDevice ceeDevice;
     private ScrollValueBehaviour mode;
 
@@ -117,37 +116,6 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     private boolean disarmed = false;
     /** Ticks of arc left to show after a trip (counted down on both sides, synced). */
     private int arcTicks = 0;
-
-    /** What PG is handed for its next solve (read by the coupling's providers before the solve). */
-    private double pgEmf = 0;
-    private double pgResistance = GridCouplerLink.SENSE;
-    /** The wave resistance, following the receiving side. Server only. */
-    private final GridCouplerLink.Impedance impedance = new GridCouplerLink.Impedance();
-
-    // PG diode branches (see buildCircuit).
-    private SwitchedWire forwardSwitch;
-    private SwitchedWire reverseSwitch;
-    private SwitchedWire wireSwitch;
-    /** PG's own diode component's silicon (saturation current, ideality), as a large connector (low series resistance). */
-    private static final double DIODE_IS = 5.47e-9;
-    private static final double DIODE_RS = 0.001;
-    private static final double DIODE_TEMP = 22.0;
-    private static final double DIODE_N = 1.783;
-    private static final float SWITCH_OHMS = 0.001f;
-
-    /**
-     * Resistance the CEE side presents on the AC mirror path (fast AC from CEE): the load PG presents,
-     * eased. Not restored from NBT: it re-derives within a few ticks, and a stale low value applied
-     * before this session has measured anything would be a short waiting to happen.
-     */
-    private double mirrorResistance = GridCouplerLink.SENSE;
-
-    /** Reversals of the CEE port voltage while the coupler is closed (AC detection). Server only. */
-    private final GridCouplerLink.AcTracker acTracker = new GridCouplerLink.AcTracker();
-
-    /** Growing swings of the exchanged current (amps) and the CEE port voltage (volts) on the wave path. Server only. */
-    private final GridCouplerLink.Runaway runawayAmps = new GridCouplerLink.Runaway(0.5);
-    private final GridCouplerLink.Runaway runawayVolts = new GridCouplerLink.Runaway(5.0);
 
     public InteroperableDoubleCouplerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -241,39 +209,16 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         }
     }
 
-    /**
-     * PG circuit: + terminal, then one of three switched branches to an inner node, then the coupling
-     * source to the - terminal. Forward diode (CPG -&gt; CEE), reverse diode (CEE -&gt; CPG) or a plain
-     * wire (AC mirror and open). The diodes are Power Grid's own junction model, solved inside each PG
-     * tick (see {@link GridCouplerLink}); parameters are PG's own diode component's silicon with a series
-     * resistance fit for a large connector.
-     */
+    /** The coupling's PG circuit ({@link PgCouplingPort}); no CEE device yet forces the passive tap. */
     @Override
     public void buildCircuit(CircuitBuilder builder) {
-        builder.setTerminalCount(2);
-        FloatingNode plus = builder.terminalNode(0);
-        FloatingNode minus = builder.terminalNode(1);
-        FloatingNode inner = builder.addInternalNode();
-        coupling = builder.addInternalNode(ProvidedVoltageSourceCoupling.class,
-                inner, minus, InteroperableDevice.SENSE_RESISTANCE);
-        FloatingNode afterForward = builder.addInternalNode();
-        FloatingNode afterReverse = builder.addInternalNode();
-        builder.add(new PNJunctionWire(DIODE_IS, DIODE_RS, DIODE_TEMP, DIODE_N, plus, afterForward));   // anode at +
-        forwardSwitch = builder.connectSwitch(SWITCH_OHMS, afterForward, inner, false);
-        builder.add(new PNJunctionWire(DIODE_IS, DIODE_RS, DIODE_TEMP, DIODE_N, inner, afterReverse));  // anode inside
-        reverseSwitch = builder.connectSwitch(SWITCH_OHMS, afterReverse, plus, false);
-        wireSwitch = builder.connectSwitch(SWITCH_OHMS, plus, inner, true);
-        // Read before every PG solve. ceeDevice == null (not yet reconnected this session) forces the
-        // passive tap regardless of mode, so nothing low-resistance is applied before this session has
-        // measured anything of its own.
-        coupling.setVoltageProvider(() -> transferEnabled() && ceeDevice != null ? pgEmf : 0.0);
-        coupling.setResistanceProvider(() -> transferEnabled() && ceeDevice != null ? pgResistance : GridCouplerLink.SENSE);
+        pgPort.build(builder, () -> transferEnabled() && ceeDevice != null);
     }
 
     @Override
     public void electricalTick() {
         super.electricalTick();
-        if (!(level instanceof ServerLevel serverLevel) || coupling == null)
+        if (!(level instanceof ServerLevel serverLevel) || !pgPort.built())
             return;
 
         if (ceeDevice == null || !ceeDevice.isValid())
@@ -292,63 +237,23 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
         ceeDevice.setPgIsSource(pgSource);      // also the "linked this session" signal
         ceeDevice.setTransferEnabled(enabled);
 
-        // This tick's PG solve, and the last finished CEE solve.
-        double vPg = coupling.getPositive().getVoltage() - coupling.getNegative().getVoltage();
-        double iPg = coupling.getCurrent();     // into the + terminal: from PG into the coupler
-        double[] vCee = ceeDevice.getSamplesV();
-        double[] iCee = ceeDevice.getSamplesI();
+        GridCoupling.PgSide pg = pgPort.read();
+        GridCoupling.Direction direction = !enabled ? GridCoupling.Direction.OFF
+                : pgSource ? GridCoupling.Direction.PG_TO_CEE : GridCoupling.Direction.CEE_TO_PG;
+        GridCoupling.Step step = engine.tick(direction, pg, ceeDevice.ceeSide());
+        if (step.trip() != GridCoupling.Trip.NONE)
+            trip(serverLevel);
+        pgPort.apply(step);
+        ceeDevice.drive(step.drive().ceeEmf(), step.drive().ceeResistance());
 
-        GridCouplerLink.Drive drive = GridCouplerLink.OPEN;
-        if (enabled && vCee.length > 0) {
-            acTracker.update(vCee);
-            if (pgSource && acTracker.isAc(2)) {
-                trip(serverLevel);
-            } else if (!pgSource && acTracker.isAc(1)) {
-                double vAc = GridCouplerLink.acValue(vCee);
-                mirrorResistance = GridCouplerLink.mirrorResistance(mirrorResistance, vAc, iPg);
-                drive = GridCouplerLink.mirror(vAc, mirrorResistance);
-            } else {
-                // rho follows the receiving side: CEE in CPG -> CEE, PG (inside its diode) in CEE -> CPG.
-                double rho = pgSource
-                        ? impedance.update(GridCouplerLink.mean(vCee), GridCouplerLink.mean(iCee))
-                        : impedance.update(vPg, -iPg);
-                drive = GridCouplerLink.wave(rho, vPg, iPg, vCee, iCee);
-                // Both detectors see every tick, so neither misses a turning point.
-                boolean ampsRunaway = runawayAmps.update(GridCouplerLink.mean(iCee));
-                boolean voltsRunaway = runawayVolts.update(GridCouplerLink.mean(vCee));
-                if (ampsRunaway || voltsRunaway) {
-                    trip(serverLevel);
-                    drive = GridCouplerLink.OPEN;
-                }
-            }
-        }
-        if (!enabled)
-            acTracker.reset();
-        if (drive.path() != GridCouplerLink.Path.WAVE) {
-            impedance.reset();
-            runawayAmps.reset();
-            runawayVolts.reset();
-        }
-        if (drive.path() != GridCouplerLink.Path.AC_MIRROR)
-            mirrorResistance = GridCouplerLink.SENSE;
-        pgEmf = drive.pgEmf();
-        pgResistance = drive.pgResistance();
-        ceeDevice.drive(drive.ceeEmf(), drive.ceeResistance());
-        boolean wave = drive.path() == GridCouplerLink.Path.WAVE;
-        if (forwardSwitch != null) {
-            forwardSwitch.setState(wave && pgSource);
-            reverseSwitch.setState(wave && !pgSource);
-            wireSwitch.setState(!wave);
-        }
-
-        boolean open = drive.path() == GridCouplerLink.Path.OPEN;
-        lastTransferCurrent = open ? 0f : (float) Math.abs(iPg);
-        lastTransferVoltage = open ? 0f : (float) Math.abs(vPg);
+        boolean open = step.drive().path() == GridCoupling.Path.OPEN;
+        lastTransferCurrent = open || !Double.isFinite(pg.i()) ? 0f : (float) Math.abs(pg.i());
+        lastTransferVoltage = open || !Double.isFinite(pg.v()) ? 0f : (float) Math.abs(pg.v());
         if ((level.getGameTime() & 3) == 0)
             notifyUpdate();
     }
 
-    /** Unstable voltage (live AC fed from CPG, or a runaway swing): open the link, arc, step sound, needle to Off. */
+    /** The engine tripped (see {@link GridCoupling.Trip}): disarm, arc, step sound, needle to Off. */
     private void trip(ServerLevel serverLevel) {
         disarmed = true;
         arcTicks = ARC_TICKS;
@@ -450,7 +355,7 @@ public class InteroperableDoubleCouplerBlockEntity extends ElectricBlockEntity i
     // --- goggle overlay -----------------------------------------------------
 
     private static String num(float v) {
-        return Float.toString(Math.round(v * 100f) / 100f);
+        return GridCoupling.twoDecimals(v);
     }
 
     /**

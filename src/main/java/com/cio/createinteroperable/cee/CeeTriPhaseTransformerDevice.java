@@ -111,7 +111,7 @@ public class CeeTriPhaseTransformerDevice extends SimpleElectricalDevice {
         if (be != null) {
             if (be.isRemoved()) {
                 be = null;
-            } else {
+            } else if (level.isLoaded(pos)) { // a cached BE outlives its chunk's unload
                 be.setReadings(power, lineIn, phaseOut, lineOut, temp);
             }
         }

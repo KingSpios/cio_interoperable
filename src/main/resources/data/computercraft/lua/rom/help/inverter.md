@@ -33,8 +33,9 @@ When switched on it first listens for 1-2 seconds with its output open.
 
 ## States
 * `off`, `no_dc` (under 10 V), `reversed` (swap DC+ and DC-), `overvoltage` (over 4000 V)
-* `running`, `limit` (the load wants more than the rating: the voltage is held down)
-* `tripped` (a short held the output down for 3 seconds: switch it on again)
+* `starting` (the DC is healthy again: it starts after a one-second check)
+* `running`, `limit` (in current limit: 150% of the rated amps for a minute, then rated; the voltage sags, it never trips on this)
+* `tripped` (a short faster than the current limit: switch it on again)
 * `syncing` (listening for a grid, or waiting after losing one), `grid` (following another source's grid), `grid_fault` (a grid is there it can't join)
 
 ## Grid notes (`getStatus().grid.note`)

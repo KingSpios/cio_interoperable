@@ -45,15 +45,15 @@ import com.george_vi.electroenergetics.simulation.electrical_properties.MicroTic
  *   current isn't reached, as in a real one.</li>
  * </ul>
  *
- * <p><b>Protection, rated in amps</b> as power semiconductors are: {@link #ratedAmps} per phase is
- * the nameplate power at the highest output ({@link #MAX_DC} in, {@code m = 1}): 20 kW gives 4.71 A.
- * Above it an I&sup2;t budget of {@link #OVERLOAD_BUDGET} runs down (1 s at twice the current);
- * empty, it trips. Any instant over {@link #PEAK_TRIP} times the rated peak trips at once
- * (desaturation protection). No foldback: the output is the output until it trips.</p>
+ * <p><b>Protection and supervision</b> are {@link Inverting}'s (the control card): a DC bus relay
+ * with hysteresis and a restart delay, a cycle-by-cycle current limit applied here in each leg
+ * ({@link Inverting#limitEmf}), the thermal image's fold-back, and a latched trip only for a
+ * current faster than the control. Rated in amps per phase: the nameplate power at the highest
+ * output ({@link #MAX_DC} in, {@code m = 1}): 20 kW gives 4.71 A.</p>
  */
 final class InverterCore {
-    public static final double MIN_DC = 10.0;
-    public static final double MAX_DC = 4000.0;
+    public static final double MIN_DC = Inverting.MIN_DC;
+    public static final double MAX_DC = Inverting.MAX_DC;
     public static final double MIN_HZ = 1.0;
     public static final double MAX_HZ = 100.0;
     public static final double DEFAULT_HZ = 50.0;
@@ -66,10 +66,6 @@ final class InverterCore {
     static final double R_OPEN = 1.0e7;
     /** Control board, watts (a switch-mode supply: constant power from the DC bus while on). */
     static final double AUX_WATTS = 15.0;
-    /** I^2 t budget above the rated current, in (per-unit^2 - 1) seconds: 1 s at 2x, 3 s at 1.41x. */
-    static final double OVERLOAD_BUDGET = 3.0;
-    /** An instantaneous current over this many times the rated peak trips at once (a short). */
-    static final double PEAK_TRIP = 3.0;
     static final int SOFT_START_TICKS = 20;
     /** Per-tick gain of the slow output-voltage trim (forming, with a setpoint). */
     private static final double TRIM_GAIN = 0.2;
@@ -99,6 +95,7 @@ final class InverterCore {
     final double maxPower;
     final double ratedAmps;
     final GridTie grid;
+    final Inverting logic;
     final Leg[] legs = {new Leg(), new Leg(), new Leg()};
     final DcPort dcPort = new DcPort();
 
@@ -107,7 +104,8 @@ final class InverterCore {
     private double ramp;
     private double trim = 1.0;
     private double modulation;
-    private double overloadHeat;
+    /** This tick's instantaneous current limit per leg, amps. */
+    private double peakLimit;
     private int tap = TAPS;
     private int tapTimeout;
     private boolean active, forming, following;
@@ -130,13 +128,21 @@ final class InverterCore {
     /** Counts tap changes (the modulation moving 1/64: a sound only) and trips. */
     int tapSteps;
     int trips;
-    /** Why the last trip happened: false = overload (I^2 t), true = a short (peak). */
+    /** Why the last trip happened: always a short now (an overload is held by the current limit). */
     boolean lastTripWasShort;
+    /** The current limit held a leg down this tick. */
+    boolean limited;
 
     InverterCore(double maxPower, long seed) {
         this.maxPower = maxPower;
         this.ratedAmps = ratedAmps(maxPower);
         this.grid = new GridTie(seed);
+        this.logic = new Inverting(ratedAmps);
+    }
+
+    /** The thermal image is spent: the limit is folded back to the rated current. */
+    boolean foldedBack() {
+        return logic.thermal.foldedBack();
     }
 
     double dcVolts() {
@@ -175,7 +181,8 @@ final class InverterCore {
         this.microTicks = Math.max(1, microTicks);
         capHz = this.microTicks * 20.0 / 6.0;
         double dc = dcMean;
-        active = enabled && !tripped && dc >= MIN_DC && dc <= MAX_DC;
+        active = logic.mayRun(enabled, tripped);
+        peakLimit = logic.peakLimit();
         forming = active && grid.mode() == GridTie.Mode.FORM;
         following = active && grid.mode() == GridTie.Mode.FOLLOW;
         double dt = SECONDS_PER_TICK / this.microTicks;
@@ -198,6 +205,7 @@ final class InverterCore {
             ramp = 0;
             trim = 1.0;
             modulation = 0;
+            logic.resetCurrentLoop();
             for (Leg leg : legs) {
                 leg.open(this.microTicks);
             }
@@ -205,7 +213,7 @@ final class InverterCore {
         }
         ramp = Math.min(1.0, ramp + 1.0 / SOFT_START_TICKS);
         double feedForward = setpoint > 0 ? setpoint * 2 * Math.sqrt(2) / dc : 1.0;
-        modulation = Math.min(1.0, feedForward * trim) * ramp;
+        modulation = Math.min(1.0, feedForward * trim) * ramp * logic.voltageScale();
         double step = 360.0 * effectiveHz / 20.0 / this.microTicks;
         double[] off = offsets(reversed);
         for (int i = 0; i < 3; i++) {
@@ -242,30 +250,28 @@ final class InverterCore {
             voltSum += phaseVolts[i];
             worstAmps = Math.max(worstAmps, phaseAmps[i]);
             peak = Math.max(peak, leg.peakAmps);
+            leg.gain = leg.samples > 0
+                    ? Inverting.gain(Math.sqrt(leg.sumV2 / leg.samples), Math.sqrt(leg.sumI2 / leg.samples),
+                    R_ON + leg.lOverDt, Math.max(1e-9, peakLimit))
+                    : 0;
             leg.samples = 0;
         }
         acWatts = total;
+        limited = active && peak >= 0.98 * peakLimit;
 
+        if (logic.finish(active, dcMean, worstAmps, peak)) {
+            trip(true);
+            return;
+        }
         if (!active) {
-            overloadHeat = 0;
             grid.idle(reading);
-            state = tripped ? InverterDevice.State.TRIPPED : !enabled ? InverterDevice.State.OFF
-                    : dcMean <= -MIN_DC ? InverterDevice.State.REVERSED
-                    : dcMean > MAX_DC ? InverterDevice.State.OVERVOLTAGE : InverterDevice.State.NO_DC;
+            state = logic.standbyState(enabled, tripped);
             return;
         }
-
-        // Protection, in amps: a short at once, an overload once its I^2 t budget is spent.
-        double perUnit = worstAmps / ratedAmps;
-        overloadHeat = Math.max(0, overloadHeat + (perUnit * perUnit - 1) * SECONDS_PER_TICK);
-        boolean shorted = peak > PEAK_TRIP * Math.sqrt(2) * ratedAmps;
-        if (shorted || overloadHeat >= OVERLOAD_BUDGET) {
-            trip(shorted);
-            return;
-        }
-        boolean overloaded = perUnit > 1.0;
+        boolean overloaded = logic.overloaded(worstAmps, limited);
 
         if (forming) {
+            logic.currentLoop(worstAmps);
             // Slow trim of the modulation on the measured phase volts (cancels the filter's drop),
             // only once soft-started and only within what the DC allows.
             if (setpoint > 0 && ramp >= 1.0 && !overloaded && dcMean > 0) {
@@ -299,7 +305,6 @@ final class InverterCore {
         tripped = true;
         trips++;
         lastTripWasShort = shorted;
-        overloadHeat = 0;
         state = InverterDevice.State.TRIPPED;
     }
 
@@ -335,6 +340,10 @@ final class InverterCore {
         private double refStep;
         /** Following: the voltage predicted this micro-tick, and how far the last measurement was off its sine. */
         private double predicted, predictionError;
+        /** Terminal volts at the last solved micro-tick, and the drive {@code e + (L/dt) i} that made them. */
+        private double voltsDone, driveDone, driveNow;
+        /** The load's divider gain seen through the filter, from the last tick ({@link Inverting#gain}). */
+        double gain;
 
         private void reset(int microTicks) {
             if (terminal.length < microTicks) {
@@ -401,12 +410,21 @@ final class InverterCore {
                     // Deadbeat current control through the filter: the EMF that makes the inductor
                     // current reach the reference if the grid's voltage is as predicted (its sine,
                     // plus how far the last micro-tick's measurement was off it).
-                    double iRef = iPeakRef * Math.sin(Math.toRadians(startAngle + refStep * microTick));
+                    // A current-controlled bridge limits its reference.
+                    double iRef = Math.max(-peakLimit, Math.min(peakLimit,
+                            iPeakRef * Math.sin(Math.toRadians(startAngle + refStep * microTick))));
                     predicted = amplitude * s + predictionError;
                     emf = predicted + R_ON * iRef + lOverDt * (iRef - inductorAmps);
-                    emf = Math.max(-vdc / 2, Math.min(vdc / 2, emf));
                 }
                 default -> emf = 0;
+            }
+            if (mode == FORM) {
+                // A voltage-controlled bridge: the control card's cycle-by-cycle current limit.
+                emf = Inverting.limitEmf(emf, voltsDone, driveDone, inductorAmps, R_ON, lOverDt, gain, peakLimit);
+            }
+            if (mode == FORM || mode == FOLLOW) {
+                // Then what the DC bus can give.
+                emf = Math.max(-vdc / 2, Math.min(vdc / 2, emf));
             }
             if (mode == OPEN) {
                 resistance = R_OPEN;
@@ -416,7 +434,8 @@ final class InverterCore {
             }
             double r = R_ON + lOverDt;
             resistance = r;
-            currentSource = (emf + lOverDt * inductorAmps) / r;
+            driveNow = emf + lOverDt * inductorAmps;
+            currentSource = driveNow / r;
             dutyNow = mode == SINE || vdc <= 0 ? 0 : emf / vdc;
         }
 
@@ -428,6 +447,8 @@ final class InverterCore {
                 return;
             }
             inductorAmps = mode == OPEN ? 0 : current;
+            voltsDone = vd;
+            driveDone = driveNow;
             if (mode == FOLLOW) {
                 predictionError = vd - (predicted - predictionError);
             }

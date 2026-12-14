@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.modules;
 
+import com.cio.createinteroperable.compat.CeeCanon;
 import com.cio.createinteroperable.CIOCreativeTab;
 import com.cio.createinteroperable.CIOItems;
 import com.cio.createinteroperable.CIODevices;
@@ -428,6 +429,7 @@ public final class ElectroEnergeticsModule {
             "cee_duct_heater", ElectroEnergeticsModule.CEE_DUCT_HEATER);
 
     static void register(IEventBus modEventBus) {
+        CeeCanon.logIfWrong();
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         ITEMS.register(modEventBus);

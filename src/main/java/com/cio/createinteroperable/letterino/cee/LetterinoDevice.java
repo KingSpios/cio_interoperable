@@ -25,6 +25,8 @@ public class LetterinoDevice extends SimpleElectricalDevice {
 
     private LetterinoBlockEntity be;
     private volatile double lastVoltage;
+    /** The load the block entity last asked for; kept while its chunk is unloaded. */
+    private double lastWatts;
 
     public LetterinoDevice(Level level, BlockPos pos, DevicesSavedData deviceSD, SimulatedDeviceType<?> type) {
         super(level, pos, deviceSD, type);
@@ -34,7 +36,10 @@ public class LetterinoDevice extends SimpleElectricalDevice {
     public void preTick(BridgeCollector bridges) {
         super.preTick(bridges);
         LetterinoBlockEntity found = blockEntity();
-        double watts = found != null ? found.loadWatts() : 0.0;
+        if (found != null) { // null while the chunk is unloaded: keep drawing what it drew last
+            lastWatts = found.loadWatts();
+        }
+        double watts = lastWatts;
         double resistance = R_OPEN;
         if (watts > 0.0) {
             double volts = Math.max(MIN_VOLTS, Math.abs(lastVoltage));
@@ -57,6 +62,10 @@ public class LetterinoDevice extends SimpleElectricalDevice {
     private LetterinoBlockEntity blockEntity() {
         if (be != null && be.isRemoved()) {
             be = null;
+        }
+        // A cached block entity outlives its chunk's unload (isRemoved stays false): never hand it work then.
+        if (!level.isLoaded(pos)) {
+            return null;
         }
         if (be == null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LetterinoBlockEntity found) {
             be = found;

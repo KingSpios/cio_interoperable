@@ -70,8 +70,10 @@ public class TrafficSignalDevice extends SimpleElectricalDevice {
     @Override
     public void preTick(BridgeCollector bridges) {
         SignalHeadController found = blockEntity();
-        drawnMask = found != null ? found.wantedLamps() : 0;
-        drawnLamps = found != null ? found.lampCount(drawnMask) : 0;
+        if (found != null) { // null while the chunk is unloaded: keep drawing what it drew last
+            drawnMask = found.wantedLamps();
+            drawnLamps = found.lampCount(drawnMask);
+        }
         feedBase = poleFeed();
         if (feedBase != null) {
             PoleLightingApi.demand(level, feedBase, pos, watts() / PoleLightingApi.LAMP_WATTS);
@@ -113,6 +115,10 @@ public class TrafficSignalDevice extends SimpleElectricalDevice {
     private SignalHeadController blockEntity() {
         if (be != null && be.isRemoved()) {
             be = null;
+        }
+        // A cached block entity outlives its chunk's unload (isRemoved stays false): never hand it work then.
+        if (!level.isLoaded(pos)) {
+            return null;
         }
         if (be == null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SignalHeadController found) {
             be = found;

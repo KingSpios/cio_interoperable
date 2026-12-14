@@ -16,8 +16,9 @@ import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
  * pin. Switch it on and off, set the DC output voltage (0 = unregulated) and read what it does.
  *
  * <p>Events, on mounted computers: {@code rectifier_state(name, state)} when its state changes
- * ({@code off}, {@code no_ac}, {@code overvoltage}, {@code running}, {@code limit},
- * {@code tripped}) and {@code rectifier_trip(name)} when a short trips it.</p>
+ * ({@code off}, {@code no_ac}, {@code overvoltage}, {@code phase_loss}, {@code no_sync},
+ * {@code starting}, {@code running}, {@code limit}, {@code tripped}) and
+ * {@code rectifier_trip(name)} when a fault latches ({@code getStatus().fault} says which).</p>
  */
 final class RectifierPeripheral extends CioPeripheral {
 
@@ -67,6 +68,9 @@ final class RectifierPeripheral extends CioPeripheral {
         status.put("state", rectifier.state().key());
         status.put("enabled", rectifier.isEnabled());
         status.put("tripped", rectifier.isTripped());
+        status.put("fault", rectifier.fault().key());
+        status.put("ratedAmps", rectifier.ratedAmps());
+        status.put("foldedBack", rectifier.isFoldedBack());
         status.put("dcVolts", rectifier.dcVolts());
         status.put("dcAmps", rectifier.dcAmps());
         status.put("rippleVolts", rectifier.rippleVolts());

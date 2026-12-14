@@ -105,7 +105,7 @@ public final class SteamEngineNetwork {
     private static float computeEfficiency(Level level, BlockPos enginePos, Link link, long now) {
         Map<FluidTankBlockEntity, Float> valves = new IdentityHashMap<>();
         for (Source source : link.sources) {
-            if (!(level.getBlockEntity(source.outletPos) instanceof SteamOutletBlockEntity outlet)) {
+            if (!level.isLoaded(source.outletPos) || !(level.getBlockEntity(source.outletPos) instanceof SteamOutletBlockEntity outlet)) {
                 continue;
             }
             float valve = outlet.getValveFraction();
@@ -175,7 +175,7 @@ public final class SteamEngineNetwork {
 
     @Nullable
     private static FluidTankBlockEntity controllerAt(Level level, BlockPos tankPos) {
-        if (level.getBlockEntity(tankPos) instanceof FluidTankBlockEntity tank) {
+        if (level.isLoaded(tankPos) && level.getBlockEntity(tankPos) instanceof FluidTankBlockEntity tank) {
             FluidTankBlockEntity controller = tank.getControllerBE();
             if (controller != null && controller.boiler != null) {
                 return controller;

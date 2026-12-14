@@ -5,6 +5,7 @@ import com.cio.createinteroperable.CIOValueBox;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.powerkit.PowerKitGeometry;
 import com.cio.createinteroperable.powerkit.PowerKitSwitch;
+import com.george_vi.electroenergetics.CEESoundEvents;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -33,16 +34,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
-import org.patryk3211.powergrid.electricity.sim.node.ProvidedVoltageSourceCoupling;
 import org.patryk3211.powergrid.utility.sound.SoundScapes;
 
 import java.util.List;
 
 /**
- * Functional half of {@link MiniGridCouplerBlock}. The bridge itself is the
- * {@link InteroperableDoubleCouplerBlockEntity}'s, line for line: the source side
- * senses, the sink side delivers, and the source presents the sink's load reflected
- * back ({@code V_sensed / I_delivered}). On top of that:
+ * Functional half of {@link MiniGridCouplerBlock}. An adapter only, like the Grid Coupler's: the
+ * electrical exchange, its diode and its protection are the {@link GridCoupling} engine, the PG circuit
+ * a {@link PgCouplingPort}, the CEE half an {@link InteroperableDevice}. Unlike the Grid Coupler it is a
+ * device, so it carries a {@link GridCoupling.Rating}. On top of that:
  *
  * <ul>
  *   <li><b>Flow slider</b> ({@code mode}) on the indicator pin: {@code CEE -> CPG} /
@@ -57,6 +57,9 @@ import java.util.List;
  *       thicker towards {@value #POP_WATTS}&nbsp;W; held over that for
  *       {@value #POP_GRACE_TICKS} ticks it pops ({@link MiniGridCouplerBlock#BURNT})
  *       and never transfers again.</li>
+ *   <li><b>Unstable voltage</b>: when the engine trips (AC fed from CPG, a non-passive side, a
+ *       runaway) it disarms as the Grid Coupler does, with the same step sound and goggle line, until
+ *       the slider is set to neuter.</li>
  * </ul>
  */
 public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
@@ -74,7 +77,6 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
     public static final float GAUGE_FULL_SCALE_DEGREES = 370f;
 
     private static final float SETTLE_EPS = 0.5f;
-    private static final float REFLECT_SMOOTHING = 0.5f;
 
     public static final int MODE_CEE_TO_CPG = 0;
     public static final int MODE_NEUTER = 1;
@@ -105,8 +107,13 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         }
     }
 
-    private ProvidedVoltageSourceCoupling coupling;
+    private final PgCouplingPort pgPort = new PgCouplingPort();
+    /** Everything electrical. Server only; never saved. */
+    private final GridCoupling engine = new GridCoupling();
+    private final GridCoupling.Rating rating = new GridCoupling.Rating(SMOKE_WATTS, POP_WATTS, POP_GRACE_TICKS);
     private InteroperableDevice ceeDevice;
+    /** Tripped by the engine; cleared when the slider is set to neuter. Saved and synced. */
+    private boolean disarmed = false;
     private ScrollValueBehaviour mode;
 
     /** Flow indicator angle (deg): +45 up = CPG->CEE, -45 down = CEE->CPG, 0 = neuter. */
@@ -118,9 +125,6 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
 
     private float lastTransferCurrent = 0f;
     private float lastTransferVoltage = 0f;
-    /** Server: consecutive ticks above {@link #POP_WATTS}. */
-    private int overloadTicks = 0;
-    private float reflectedSourceResistance = InteroperableDevice.SENSE_RESISTANCE;
 
     public MiniGridCouplerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -168,6 +172,8 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
     }
 
     private float targetAngle() {
+        if (disarmed)
+            return 0f;
         return switch (getMode()) {
             case MODE_CPG_TO_CEE -> 45f;
             case MODE_CEE_TO_CPG -> -45f;
@@ -183,12 +189,16 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         return getBlockState().getValue(MiniGridCouplerBlock.BURNT);
     }
 
+    public boolean isDisarmed() {
+        return disarmed;
+    }
+
     public boolean isSwitchedOff() {
         return PowerKitSwitch.isOff(getBlockState());
     }
 
     private boolean transferEnabled() {
-        return getMode() != MODE_NEUTER && settled() && !isSwitchedOff() && !isBurnt();
+        return getMode() != MODE_NEUTER && !disarmed && settled() && !isSwitchedOff() && !isBurnt();
     }
 
     private boolean pgIsSource() {
@@ -215,24 +225,16 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         gauge += (getTransferWatts() / RATED_WATTS - gauge) * 0.15f;
     }
 
+    /** The coupling's PG circuit ({@link PgCouplingPort}); no CEE device yet forces the passive tap. */
     @Override
     public void buildCircuit(CircuitBuilder builder) {
-        builder.setTerminalCount(2);
-        coupling = builder.addInternalNode(ProvidedVoltageSourceCoupling.class,
-                builder.terminalNode(0), builder.terminalNode(1), InteroperableDevice.SENSE_RESISTANCE);
-        coupling.setVoltageProvider(() ->
-                transferEnabled() && !pgIsSource() && ceeDevice != null ? ceeDevice.getLastVoltage() : 0.0);
-        // Same safety as the Grid Coupler: no CEE device yet -> the safe SENSE branch.
-        coupling.setResistanceProvider(() ->
-                !transferEnabled() || ceeDevice == null ? InteroperableDevice.SENSE_RESISTANCE
-                        : pgIsSource() ? reflectedSourceResistance
-                        : InteroperableDevice.DELIVERY_RESISTANCE);
+        pgPort.build(builder, () -> transferEnabled() && ceeDevice != null);
     }
 
     @Override
     public void electricalTick() {
         super.electricalTick();
-        if (!(level instanceof ServerLevel serverLevel) || coupling == null)
+        if (!(level instanceof ServerLevel serverLevel) || !pgPort.built())
             return;
 
         if (ceeDevice == null || !ceeDevice.isValid())
@@ -240,38 +242,32 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         if (ceeDevice == null)
             return;
 
+        // Re-arming: setting the slider to neuter closes the reset handle.
+        if (disarmed && getMode() == MODE_NEUTER) {
+            disarmed = false;
+            notifyUpdate();
+        }
+
         boolean enabled = transferEnabled();
         boolean pgSource = pgIsSource();
-        ceeDevice.setPgIsSource(pgSource);
+        ceeDevice.setPgIsSource(pgSource);      // also the "linked this session" signal
         ceeDevice.setTransferEnabled(enabled);
 
-        double pgVolts = coupling.getPositive().getVoltage() - coupling.getNegative().getVoltage();
-        if (enabled && pgSource)
-            ceeDevice.setPowerGridVoltage(pgVolts);
+        GridCoupling.PgSide pg = pgPort.read();
+        GridCoupling.Direction direction = !enabled ? GridCoupling.Direction.OFF
+                : pgSource ? GridCoupling.Direction.PG_TO_CEE : GridCoupling.Direction.CEE_TO_PG;
+        GridCoupling.Step step = engine.tick(direction, pg, ceeDevice.ceeSide());
+        if (step.trip() != GridCoupling.Trip.NONE)
+            trip(serverLevel);
+        pgPort.apply(step);
+        ceeDevice.drive(step.drive().ceeEmf(), step.drive().ceeResistance());
 
-        // Reflected impedance, exactly as InteroperableDoubleCouplerBlockEntity#electricalTick.
-        float target = InteroperableDevice.SENSE_RESISTANCE;
-        if (enabled) {
-            double vSensed = pgSource ? Math.abs(pgVolts) : Math.abs(ceeDevice.getLastVoltage());
-            double iSink = pgSource ? ceeDevice.getLastCurrent() : Math.abs(coupling.getCurrent());
-            if (iSink > 1.0e-4) {
-                double r = vSensed / iSink;
-                target = (float) Math.max(InteroperableDevice.DELIVERY_RESISTANCE,
-                        Math.min(InteroperableDevice.SENSE_RESISTANCE, r));
-            }
-        }
-        reflectedSourceResistance += (target - reflectedSourceResistance) * REFLECT_SMOOTHING;
-        ceeDevice.setSourceResistance(reflectedSourceResistance);
+        boolean open = step.drive().path() == GridCoupling.Path.OPEN;
+        lastTransferCurrent = open || !Double.isFinite(pg.i()) ? 0f : (float) Math.abs(pg.i());
+        lastTransferVoltage = open || !Double.isFinite(pg.v()) ? 0f : (float) Math.abs(pg.v());
 
-        lastTransferCurrent = !enabled ? 0f
-                : pgSource ? (float) ceeDevice.getLastCurrent()
-                : (float) Math.abs(coupling.getCurrent());
-        lastTransferVoltage = !enabled ? 0f
-                : pgSource ? (float) Math.abs(pgVolts)
-                : (float) Math.abs(ceeDevice.getLastVoltage());
-
-        overloadTicks = getTransferWatts() > POP_WATTS ? overloadTicks + 1 : 0;
-        if (overloadTicks >= POP_GRACE_TICKS) {
+        // The device layer: the Mini's own rating.
+        if (rating.update(getTransferWatts())) {
             pop(serverLevel);
             return;
         }
@@ -279,12 +275,22 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
             notifyUpdate();
     }
 
+    /** The engine tripped (see {@link GridCoupling.Trip}): disarm, step sound, lever to neuter. */
+    private void trip(ServerLevel serverLevel) {
+        disarmed = true;
+        serverLevel.playSound(null, worldPosition, CEESoundEvents.VOLTAGE_REGULATOR.get(), SoundSource.BLOCKS, 0.5f, 1.0f);
+        notifyUpdate();
+    }
+
     /** Overloaded too long: a bang, a burst of smoke, and the burnt look for good. */
     private void pop(ServerLevel server) {
-        overloadTicks = 0;
         lastTransferCurrent = 0f;
         lastTransferVoltage = 0f;
         ceeDevice.setTransferEnabled(false);
+        // Open both sides at once; from the next tick the burnt state keeps the engine OFF.
+        GridCoupling.Step open = engine.tick(GridCoupling.Direction.OFF, pgPort.read(), ceeDevice.ceeSide());
+        pgPort.apply(open);
+        ceeDevice.drive(open.drive().ceeEmf(), open.drive().ceeResistance());
         server.setBlock(worldPosition, getBlockState().setValue(MiniGridCouplerBlock.BURNT, true), Block.UPDATE_ALL);
         Vec3 c = Vec3.atCenterOf(worldPosition);
         server.playSound(null, worldPosition, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.6f, 1.8f);
@@ -312,7 +318,7 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         if (watts < SMOKE_WATTS) {
             return;
         }
-        float heat = Mth.clamp((watts - SMOKE_WATTS) / (POP_WATTS - SMOKE_WATTS), 0f, 1f);
+        float heat = (float) rating.heat(watts);
         boolean critical = watts > POP_WATTS;
         RandomSource rand = level.random;
         int puffs = critical ? 2 + rand.nextInt(3) : (rand.nextFloat() < 0.15f + 0.85f * heat ? 1 : 0);
@@ -343,7 +349,7 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         super.read(tag, registries, clientPacket);
         lastTransferCurrent = tag.getFloat("LastTransferCurrent");
         lastTransferVoltage = tag.getFloat("LastTransferVoltage");
-        // reflectedSourceResistance is never restored, as on the Grid Coupler.
+        disarmed = tag.getBoolean("Disarmed");
         if (tag.contains("IndicatorAngle")) {
             indicatorAngle = tag.getFloat("IndicatorAngle");
             if (!clientPacket) {
@@ -357,13 +363,14 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
         super.write(tag, registries, clientPacket);
         tag.putFloat("LastTransferCurrent", lastTransferCurrent);
         tag.putFloat("LastTransferVoltage", lastTransferVoltage);
+        tag.putBoolean("Disarmed", disarmed);
         tag.putFloat("IndicatorAngle", indicatorAngle);
     }
 
     // --- goggles ---
 
     private static String num(float v) {
-        return Float.toString(Math.round(v * 100f) / 100f);
+        return GridCoupling.twoDecimals(v);
     }
 
     private static String modeLabel(int m) {
@@ -388,6 +395,11 @@ public class MiniGridCouplerBlockEntity extends ElectricBlockEntity implements I
                 .forGoggles(tooltip, 1);
 
         float watts = getTransferWatts();
+        if (disarmed && !isBurnt()) {
+            CreateLang.builder()
+                    .add(Lang.component("goggle.coupler.status.disarmed").withStyle(ChatFormatting.RED))
+                    .forGoggles(tooltip, 1);
+        }
         String status = isBurnt() ? "goggle.mini_coupler.status.burnt"
                 : isSwitchedOff() ? "goggle.mini_coupler.status.switched_off"
                 : m == MODE_NEUTER ? "goggle.mini_coupler.status.neuter"

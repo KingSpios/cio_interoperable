@@ -256,6 +256,11 @@ public class TrafficSignalBlockEntity extends SmartBlockEntity implements IHaveG
         if (level == null || level.isClientSide) {
             return;
         }
+        // CEE ticks this device while its chunk is unloaded and the device may still hold this block entity:
+        // any world read below would load the chunk synchronously (2026-12-13 spark: 21 % of the server thread).
+        if (!level.isLoaded(worldPosition)) {
+            return;
+        }
         BlockState state = getBlockState();
         BlockState wanted = TrafficSignal.withLamps(state, lit, brownout);
         if (wanted != state && state.getBlock() instanceof TrafficSignalBlock) {

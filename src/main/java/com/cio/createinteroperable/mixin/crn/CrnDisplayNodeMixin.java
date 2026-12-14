@@ -4,8 +4,10 @@ import com.cio.createinteroperable.CIOConfig;
 import com.cio.createinteroperable.grid.ApplianceGrid;
 import com.cio.createinteroperable.grid.ApplianceNode;
 import com.cio.createinteroperable.grid.ClusterFeedCache;
+import com.cio.createinteroperable.compat.CrnDisplayPowerGate;
 import com.cio.createinteroperable.compat.Mods;
 import com.cio.createinteroperable.grid.GridConnection;
+import com.cio.createinteroperable.grid.MeteredAppliance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -56,7 +58,7 @@ import java.util.Set;
  * path.</p>
  */
 @Mixin(targets = "de.mrjulsen.crn.block.blockentity.AdvancedDisplayBlockEntity")
-public abstract class CrnDisplayNodeMixin implements ApplianceNode {
+public abstract class CrnDisplayNodeMixin implements ApplianceNode, CrnDisplayPowerGate, MeteredAppliance {
 
     @Unique private final Set<GridConnection> cioNode$conns = new HashSet<>();
     @Unique private boolean cioNode$powered;
@@ -125,7 +127,22 @@ public abstract class CrnDisplayNodeMixin implements ApplianceNode {
 
     @Override
     public boolean appliancePowered() {
-        return this.cioNode$powered;
+        // Switch off: never "powered" (no grid-only emissive text, no stale flag from an old save).
+        return this.cioNode$powered && cio$crnPowerGated();
+    }
+
+    // --- crnDisplays.requirePower ---------------------------------------
+
+    @Override
+    public boolean cio$crnPowerGated() {
+        // A SERVER config: on a client it is the server's value, synced at login.
+        return !CIOConfig.SPEC.isLoaded() || CIOConfig.CRN_DISPLAYS_REQUIRE_POWER.get();
+    }
+
+    /** A display that needs no power draws none, even if a Crayfish wire is still linked to it. */
+    @Override
+    public boolean cio$isConsuming() {
+        return cio$crnPowerGated();
     }
 
     @Override
@@ -177,6 +194,13 @@ public abstract class CrnDisplayNodeMixin implements ApplianceNode {
      */
     @Override
     public void reconcileAppliancePower() {
+        if (!cio$crnPowerGated()) {
+            // Crayfish registers every node itself, so this still runs with the switch off.
+            if (this.cioNode$powered) {
+                setAppliancePowered(false);
+            }
+            return;
+        }
         if (applianceReceivingPower()) {
             this.cioNode$fedTicks = 0;
         } else if (this.cioNode$fedTicks < 99) {

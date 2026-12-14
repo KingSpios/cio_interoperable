@@ -53,4 +53,12 @@ public final class TemperatureMods {
     public static boolean climateBlocksEnabled() {
         return present() || !CIOConfig.SPEC.isLoaded() || CIOConfig.CLIMATE_BLOCKS_WITHOUT_TEMPERATURE_MOD.get();
     }
+
+    /**
+     * {@link #climateBlocksEnabled()} for the recipe condition: datapacks load before the server config does, so the
+     * setting is read from its file ({@link CIOConfig#beforeWorld}).
+     */
+    public static boolean climateBlocksEnabledForData() {
+        return present() || CIOConfig.beforeWorld(CIOConfig.CLIMATE_BLOCKS_WITHOUT_TEMPERATURE_MOD);
+    }
 }

@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.inverter.cee;
 
+import com.cio.createinteroperable.compat.CeeCanon;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
 import com.cio.createinteroperable.ui.GoggleText;
@@ -65,6 +66,8 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     private final double[] phaseWatts = new double[3];
     private double acWatts;
     private double hz;
+    /** The thermal image is spent: the current limit is folded back to the rated current. */
+    private boolean foldedBack;
     private int tap = InverterDevice.TAPS;
     private InverterDevice.State state = InverterDevice.State.OFF;
     /** What its phase pins see from outside (0 V while it forms its own grid), and why it does what it does. */
@@ -371,6 +374,9 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
             lastTrips = device.core.trips;
             lastTapSteps = device.core.tapSteps;
         }
+        if (takeAbuse(server, ConverterAbuse.damage() && device.core.trips != lastTrips)) {
+            return;
+        }
         if (device.core.trips != lastTrips) {
             lastTrips = device.core.trips;
             tripped = true;
@@ -391,6 +397,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
         dcAmps = device.core.dcAmps;
         acWatts = device.core.acWatts;
         hz = device.core.effectiveHz();
+        foldedBack = device.core.foldedBack();
         tap = device.core.tap();
         state = device.core.state;
         for (int i = 0; i < 3; i++) {
@@ -507,11 +514,33 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
         return Math.abs(tenths - Math.round(tenths)) > 0.02;
     }
 
+    private final ConverterAbuse abuse = new ConverterAbuse();
+
+    public ConverterAbuse abuse() {
+        return abuse;
+    }
+
+    /** Lets abuse take its toll. True when the unit just blew apart or burnt out. */
+    private boolean takeAbuse(net.minecraft.server.level.ServerLevel server, boolean shorted) {
+        double amps = Math.max(device.core.phaseAmps[0], Math.max(device.core.phaseAmps[1], device.core.phaseAmps[2]));
+        double dc = device.core.dcVolts();
+        if (!abuse.tick(server, worldPosition, amps / device.core.ratedAmps, shorted,
+                dc > 1.05 * Inverting.MAX_DC, dc <= -Inverting.MIN_DC)) {
+            return false;
+        }
+        enabled = false;
+        setChanged();
+        if (!isRemoved()) {
+            sendData();
+        }
+        return true;
+    }
+
     private void pushSettings() {
         if (device == null) {
             return;
         }
-        device.core.enabled = enabled;
+        device.core.enabled = enabled && !abuse.isBurnt();
         device.core.frequency = frequency;
         device.core.setpoint = setpoint;
         device.core.reversed = reversed;
@@ -561,9 +590,15 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         CreateLang.builder().add(getBlockState().getBlock().getName()).style(ChatFormatting.WHITE).forGoggles(tooltip);
+        CeeCanon.addGoggleWarning(tooltip);
+        if (abuse.isBurnt()) {
+            net.createmod.catnip.lang.LangBuilder burnt = Lang.translate("converter.burnt").style(ChatFormatting.RED);
+            burnt.forGoggles(tooltip, 1);
+            return true;
+        }
         ChatFormatting stateColor = switch (state) {
             case RUNNING, GRID -> ChatFormatting.GREEN;
-            case LIMIT, OFF, SYNCING -> ChatFormatting.GOLD;
+            case LIMIT, OFF, SYNCING, STARTING -> ChatFormatting.GOLD;
             default -> ChatFormatting.RED;
         };
         Lang.translate("inverter.state." + state.key(), maxKw()).style(stateColor).forGoggles(tooltip, 1);
@@ -581,8 +616,13 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
         }
         // Back-fed, the delivered power reads 0 (it is clamped); the back-feed line below gives the real figure.
         if (isRunning() && note != GridTie.Note.BACKFEED) {
-            Lang.translate("inverter.goggles.load", fmt(acWatts), Math.round(acWatts / maxPower() * 100), maxKw())
-                    .style(acWatts > maxPower() * 0.9 ? ChatFormatting.GOLD : ChatFormatting.GRAY).forGoggles(tooltip, 1);
+            double rated = InverterCore.ratedAmps(maxPower());
+            double worst = Math.max(phaseAmps[0], Math.max(phaseAmps[1], phaseAmps[2]));
+            Lang.translate("inverter.goggles.load", fmt(acWatts), String.format("%.1f", worst), String.format("%.1f", rated))
+                    .style(worst > rated * 0.9 ? ChatFormatting.GOLD : ChatFormatting.GRAY).forGoggles(tooltip, 1);
+            if (foldedBack) {
+                Lang.translate("inverter.goggles.foldback").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+            }
         }
         boolean swinging = isRunning() && isLineSwinging();
         double lo = Math.min(lineMin[0], Math.min(lineMin[1], lineMin[2]));
@@ -638,6 +678,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
+        abuse.read(tag);
         enabled = tag.getBoolean("Enabled");
         frequency = tag.contains("Frequency") ? clampHz(tag.getDouble("Frequency")) : InverterDevice.DEFAULT_HZ;
         setpoint = clampSetpoint(tag.getInt("Setpoint"));
@@ -649,6 +690,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
             dcAmps = tag.getDouble("DcAmps");
             acWatts = tag.getDouble("AcWatts");
             hz = tag.getDouble("Hz");
+            foldedBack = tag.getBoolean("FoldedBack");
             tap = tag.getInt("Tap");
             for (int i = 0; i < 3; i++) {
                 phaseVolts[i] = tag.getDouble("V" + i);
@@ -686,6 +728,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
+        abuse.write(tag);
         tag.putBoolean("Enabled", enabled);
         tag.putDouble("Frequency", frequency);
         tag.putInt("Setpoint", setpoint);
@@ -697,6 +740,7 @@ public class InverterBlockEntity extends SmartBlockEntity implements IHaveGoggle
             tag.putDouble("DcAmps", dcAmps);
             tag.putDouble("AcWatts", acWatts);
             tag.putDouble("Hz", hz);
+            tag.putBoolean("FoldedBack", foldedBack);
             tag.putInt("Tap", tap);
             for (int i = 0; i < 3; i++) {
                 tag.putDouble("V" + i, phaseVolts[i]);

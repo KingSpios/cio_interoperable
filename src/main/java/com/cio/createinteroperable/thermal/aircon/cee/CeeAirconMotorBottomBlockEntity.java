@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.thermal.aircon.cee;
 
+import net.createmod.catnip.platform.CatnipServices;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
 import com.cio.createinteroperable.thermal.aircon.AirconMotorBottomInfo;
 import com.cio.createinteroperable.thermal.aircon.AirconMotorUnit;
@@ -13,8 +14,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import com.cio.createinteroperable.thermal.aircon.client.AirconHumClient;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -79,14 +79,15 @@ public class CeeAirconMotorBottomBlockEntity extends SmartBlockEntity
         }
     }
 
-    /** Power Grid's sound-scape is off limits here, so the hum is a quiet vanilla loop stand-in. */
+    /** Power Grid's sound-scape is off limits here, so the hum is a share of the capped aircon loops. */
     public void tickAudio() {
         float volume = unit.humVolume();
-        if (level == null || !level.isClientSide || volume <= 0f) {
+        if (volume <= 0f) {
             return;
         }
-        level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
-                SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, volume, unit.humPitch() * 0.8f, false);
+        float pitch = unit.humPitch() * 0.8f;
+        BlockPos pos = worldPosition;
+        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> AirconHumClient.request(pos, volume, pitch));
     }
 
     @Nullable

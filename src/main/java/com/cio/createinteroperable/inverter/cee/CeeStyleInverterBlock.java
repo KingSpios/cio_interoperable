@@ -172,6 +172,19 @@ public class CeeStyleInverterBlock extends SimpleElectricalDeviceBlock<InverterD
     }
 
     @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                                                 Player player, net.minecraft.world.InteractionHand hand,
+                                                                 BlockHitResult hit) {
+        net.minecraft.world.ItemInteractionResult repaired = ConverterRepair.use(stack, level, pos, player);
+        return repaired != null ? repaired : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        return ConverterRepair.burnt(params) ? java.util.List.of() : super.getDrops(state, params);
+    }
+
+    @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!(level.getBlockEntity(pos) instanceof InverterBlockEntity be)) {
             return InteractionResult.PASS;

@@ -5,7 +5,9 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Common config for Create: Interoperable.
+ * Config for Create: Interoperable. {@link #SPEC} is a SERVER config ({@code config/createinteroperable-server.toml},
+ * optionally overridden per world in {@code serverconfig/}), synced to every joining client, so the server's values
+ * rule all (user rule since 0.1.485). {@link #STARTUP_SPEC} holds only what registration needs (Grid Standard).
  *
  * <p>Carries the "water fixtures need a real plumbed supply" integrations:
  * <ul>
@@ -777,9 +779,71 @@ public final class CIOConfig {
     private CIOConfig() {
     }
 
+    /** The server config's file name in {@code config/} (and in a world's {@code serverconfig/} override). */
+    public static final String SERVER_FILE = CreateInteroperable.ID + "-server.toml";
+    /** Where every setting lived until 0.1.484, as a COMMON config. */
+    private static final String OLD_COMMON_FILE = CreateInteroperable.ID + "-common.toml";
+
     public static void register(ModContainer modContainer) {
         // STARTUP first: loaded on the spot, so static labels and the bulb ratings can read it.
         modContainer.registerConfig(ModConfig.Type.STARTUP, STARTUP_SPEC);
-        modContainer.registerConfig(ModConfig.Type.COMMON, SPEC);
+        migrateCommonToServer();
+        // SERVER, not COMMON (user rule, 0.1.485: the server's config rules all). NeoForge sends a SERVER config to
+        // every joining client during login and keeps it in memory there, so client-side code (renderers, light,
+        // block entities, terminals) follows the server; a COMMON config is never synced. Loaded just before
+        // ServerAboutToStartEvent and unloaded when the server stops: get() throws outside a world, so code that can
+        // run at the main menu checks SPEC.isLoaded(), and datapack-time readers use beforeWorld(...).
+        modContainer.registerConfig(ModConfig.Type.SERVER, SPEC);
+    }
+
+    /**
+     * One-time move of the pre-0.1.485 settings: when {@code config/createinteroperable-common.toml} exists and
+     * {@code config/createinteroperable-server.toml} does not, the old file is copied over as the new one (same
+     * sections and keys, so every customised value carries over) and renamed to {@code ...-common.toml.migrated} so
+     * it is not mistaken for a live file. Runs in the mod constructor, before any world loads the server config.
+     */
+    private static void migrateCommonToServer() {
+        java.nio.file.Path dir = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get();
+        java.nio.file.Path oldFile = dir.resolve(OLD_COMMON_FILE);
+        java.nio.file.Path newFile = dir.resolve(SERVER_FILE);
+        if (!java.nio.file.Files.isRegularFile(oldFile) || java.nio.file.Files.exists(newFile)) {
+            return;
+        }
+        try {
+            java.nio.file.Files.copy(oldFile, newFile);
+            java.nio.file.Files.move(oldFile, dir.resolve(OLD_COMMON_FILE + ".migrated"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            CreateInteroperable.LOGGER.info("Moved CIO settings from config/{} to config/{} (server config since 0.1.485)",
+                    OLD_COMMON_FILE, SERVER_FILE);
+        } catch (java.io.IOException e) {
+            CreateInteroperable.LOGGER.warn("Could not move config/{} to config/{}; CIO starts from defaults", OLD_COMMON_FILE, SERVER_FILE, e);
+        }
+    }
+
+    /**
+     * A boolean setting for code that runs while a world's datapacks load (recipe conditions, pack finders): that
+     * happens before NeoForge loads the server config, so {@link ModConfigSpec.ConfigValue#get()} would throw. Once
+     * a server is running (a {@code /reload}) the loaded value is used; before that the value is read straight from
+     * {@code config/createinteroperable-server.toml}, or the default when the file or key is missing. A world's
+     * {@code serverconfig/} override of these few options takes effect on {@code /reload}.
+     */
+    public static boolean beforeWorld(ModConfigSpec.BooleanValue value) {
+        if (SPEC.isLoaded() && net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null) {
+            return value.get();
+        }
+        java.nio.file.Path file = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve(SERVER_FILE);
+        if (java.nio.file.Files.isRegularFile(file)) {
+            try (com.electronwill.nightconfig.core.file.CommentedFileConfig config =
+                         com.electronwill.nightconfig.core.file.CommentedFileConfig.of(file)) {
+                config.load();
+                Object raw = config.get(value.getPath());
+                if (raw instanceof Boolean b) {
+                    return b;
+                }
+            } catch (RuntimeException e) {
+                CreateInteroperable.LOGGER.warn("Could not read {} from config/{}; using its default", value.getPath(), SERVER_FILE, e);
+            }
+        }
+        return value.getDefault();
     }
 }

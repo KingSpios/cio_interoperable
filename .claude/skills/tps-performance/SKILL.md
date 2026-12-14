@@ -9,6 +9,7 @@ Lessons from real profiles and fixes. Each rule says where it came from. Before 
 
 ## The checklist (run it on every change that ticks or touches the world)
 
+0. **User rule (2026-12-13): nothing we build may ever load a chunk by accident.** It has happened twice: poles 0.1.476 (34 %), then signals TU 0.1.105 (21 %, spark BjL9U3JbxS). Rule 1 below is mandatory, not advice.
 1. **Does it read the world at a position that may be unloaded?** `level.getBlockState`, `getBlockEntity`, `getChunkAt`, `setBlock` on a `ServerLevel` all **load the chunk synchronously** when it isn't loaded. Guard with `level.isLoaded(pos)` (or `level.hasChunk(cx, cz)`) **before** the read, not after it. (`if (!level.isLoaded(p)) ...` placed after a `getBlockState(p)` has already loaded the chunk.)
 2. **Does it run every tick?** Then it needs a cheap early exit (an epoch/revision counter, a dirty flag, `gameTime % N`). Things waiting on unloaded chunks: check about twice a second, not every tick.
 3. **How many blocks can one action touch?** Give it a budget per tick. Queue the rest (and save the queue if the work must survive a restart).
@@ -21,6 +22,8 @@ Lessons from real profiles and fixes. Each rule says where it came from. Before 
 ## World access rules
 
 - **Never load a chunk by accident.** CEE ticks devices in unloaded chunks. A CIO pole device that read the world there cost 34 % of the server thread, all in synchronous chunk loads (0.1.476, memory `tps-investigation-2026-11`). Rule: every CEE device checks `level.isLoaded(pos)` first.
+- **A CEE device's cached block entity outlives its chunk.** `isRemoved()` stays false after the chunk unloads, so `if (be.isRemoved()) refetch` does not protect you. Signals' `applyOutput` read `worldPosition.above()` through a stale BE every tick: 21 % of the server thread, all `ServerChunkCache.getChunk -> managedBlock -> ReadFromDisk`. Fix (CIO 0.1.486 / TU 0.1.106): the device's `blockEntity()` returns null when `!level.isLoaded(pos)`, the BE method also returns early, and the device keeps its last load meanwhile. Applied to signals, streetlight, Letterino and both transformers.
+- **Finding accidental loads in a profile:** look for `MainThreadExecutor.managedBlock` under `ServerChunkCache.getChunk`, then the first non-vanilla frame above it (`tools/syncload.py`, beside the other decoding tools). Read the WHOLE caller chain: the 9.3 % "LSO undercover -> `BeachpartyUtil.isUnderParasol`" load in BjL9U3JbxS started in CIO `RoomClimates.refreshReadings` (rooms in unloaded chunks asking LSO for the outside temperature; fixed 0.1.487 by freezing unloaded rooms). A real third-party one: CEE `ElectricPumpDevice` -> Create pump 2.7 %, guarded in SpiosFixes 0.1.3 (`ElectricPumpDeviceMixin`; Create is not on SpiosFixes' compile classpath, so cast the pump to `BlockEntity` via `Object`).
 - **A block entity's `loadAdditional` runs on every chunk load and every client sync.** Bumping a global "something changed" epoch there made every pole refresh again in a loop (0.1.476). Bump epochs only on live, server-side changes.
 - **Restoring or removing many blocks** (TexelUtopia `BedReleases`, 0.1.84):
   - In a loaded chunk, within the tick budget (4096 cells): do it now.

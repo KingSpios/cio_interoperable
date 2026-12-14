@@ -59,7 +59,7 @@ public class CeeCompactTransformerDevice extends SimpleElectricalDevice {
         if (be != null) {
             if (be.isRemoved()) {
                 be = null;
-            } else {
+            } else if (level.isLoaded(pos)) { // a cached BE outlives its chunk's unload
                 be.setReadings(Math.abs(power), transformerData.lastPrimaryVoltage, transformerData.lastSecondaryVoltage);
             }
         }

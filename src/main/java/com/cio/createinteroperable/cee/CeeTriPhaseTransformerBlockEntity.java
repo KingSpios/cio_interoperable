@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.cee;
 
+import com.cio.createinteroperable.compat.CeeCanon;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.cee.display.CeeTransformerVoltages;
 import com.george_vi.electroenergetics.devices.device.DevicesSavedData;
@@ -120,6 +121,7 @@ public class CeeTriPhaseTransformerBlockEntity extends SmartBlockEntity implemen
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         Lang.translate("tri_transformer.goggles.title").forGoggles(tooltip);
+        CeeCanon.addGoggleWarning(tooltip);
 
         Lang.translate("tri_transformer.goggles.primary").style(ChatFormatting.GRAY).forGoggles(tooltip);
         Lang.translate("tri_transformer.goggles.line", volts(primaryLineVolts()))

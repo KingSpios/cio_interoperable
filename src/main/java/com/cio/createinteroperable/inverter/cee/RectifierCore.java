@@ -3,49 +3,38 @@ package com.cio.createinteroperable.inverter.cee;
 import com.george_vi.electroenergetics.simulation.electrical_properties.MicroTickingElectricalProperties;
 
 /**
- * The CEE Rectifier's physics and control, kept apart from Electro Energetics' device plumbing so
- * {@code RectifierSolveTest} runs it on CEE's own solver off-line. {@link RectifierDevice} (DC on
- * CEE pins) and {@link CouplingRectifierDevice} (DC on Power Grid pins) call {@link #begin} from
- * {@code preTick} and {@link #finish} from {@code postTick}.
+ * The CEE adapter of a six-pulse thyristor rectifier: the micro-tick elements CEE's solver runs,
+ * and the measurements taken from them. What the converter decides (mains supervision, current
+ * limit, thermal image, faults) is {@link Rectifying}; nothing here overrides it.
+ * {@link RectifierDevice} (DC on CEE pins) and {@link CouplingRectifierDevice} (DC on Power Grid
+ * pins) call {@link #begin} from {@code preTick} and {@link #finish} from {@code postTick}.
  *
  * <p><b>Model: an isolated six-pulse thyristor bridge</b> (the AC side floats from the DC side, as
  * through a 1:1 transformer, so either side may be grounded on its own). At each instant two
  * thyristors conduct: one joins the "top" phase to DC+, one joins the "bottom" phase to DC-.</p>
  * <ul>
  *   <li><b>DC side</b> ({@link DcPort}): an EMF equal to the conducting pair's instantaneous
- *   voltage ({@code v_top - v_bottom}) less two device drops ({@link #DIODE_DROP}), behind
- *   {@link #R_ON}. With no firing delay that is the six-pulse envelope (mean about 1.35 x the
- *   volts between phases, with its real ripple). It only conducts forwards: when the DC side is at
- *   or above the EMF it blocks.</li>
+ *   voltage ({@code v_top - v_bottom}) less two device drops ({@link #DIODE_DROP}), held down by
+ *   the current limit ({@link Rectifying#dcEmf}), behind {@link #R_ON}. It only conducts forwards.</li>
  *   <li><b>AC side</b> ({@link PhaseLoad}): each phase draws exactly what the bridge passes:
- *   {@code +I_dc} from the top phase, {@code -I_dc} from the bottom one, nothing from the third.
- *   These are the real 120-degree current blocks of a six-pulse bridge, so the power factor is
- *   about 0.95 with no delay, lower with one. The power in is {@code (v_top - v_bottom) I_dc}: what
- *   the DC side gets plus the device drops' heat.</li>
- *   <li><b>Regulation</b>: firing the thyristors {@code alpha} degrees after their natural moment
- *   picks the pair that would conduct {@code alpha} earlier; the mean DC falls as
- *   {@code cos(alpha)} with a continuous current. A setpoint is held by a feed-forward
- *   {@code alpha = acos(target / natural)} trimmed on the measured DC. Phase control needs a
- *   rotating three-phase input: on anything else ({@link #steadyAc} false) it rectifies with no
- *   delay (as diodes), unregulated. A soft start fires late ({@link #ALPHA_START}) and comes
- *   down over one second.</li>
+ *   {@code +I_dc} from the top phase, {@code -I_dc} from the bottom one, nothing from the third
+ *   (the real 120-degree current blocks).</li>
+ *   <li><b>Firing</b>: {@code alpha} degrees after the natural moment, picked by the rotation's
+ *   angle; a setpoint is held by a feed-forward {@code alpha = acos(target / natural)} trimmed on
+ *   the measured DC (not while in current limit: no wind-up). A soft start fires late
+ *   ({@link #ALPHA_START}) and comes down over one second. With no steady rotation the pulses are
+ *   held ({@link Rectifying} decides whether that becomes a fault).</li>
  * </ul>
  *
- * <p><b>Coupling.</b> As in {@link InverterCore}, the two sides exchange values one micro-tick
- * apart (the DC EMF uses the phase volts solved one micro-tick before; the AC side draws the DC
- * current of one micro-tick before). On Power Grid (no micro-ticks) the DC current is the
- * per-tick mean Power Grid reports ({@link #reportDeliveredWatts}), and the EMF handed to Power
- * Grid is the per-tick mean of the conducting pair's voltage.</p>
- *
- * <p><b>Protection, in amps</b>: the rated DC current is the nameplate power at
- * {@link #RATED_DC_VOLTS} (20 kW: 5 A). Over it an I&sup2;t budget runs down and then trips; any
- * instant over {@link #PEAK_TRIP} times it trips at once (a short).</p>
+ * <p><b>Coupling.</b> The two sides exchange values one micro-tick apart. On Power Grid (no
+ * micro-ticks) the DC current is the per-tick mean Power Grid reports ({@link #reportDeliveredWatts}),
+ * and the EMF handed to Power Grid is the per-tick mean pair voltage, held down by the same current
+ * limit against the volts measured there.</p>
  */
 public final class RectifierCore {
-    public static final double MIN_LINE = 10.0;
-    public static final double MAX_LINE = 4000.0;
-    /** The nameplate's reference: rated DC amps = nameplate watts / this. */
-    public static final double RATED_DC_VOLTS = 4000.0;
+    public static final double MIN_LINE = Rectifying.MIN_LINE;
+    public static final double MAX_LINE = Rectifying.MAX_LINE;
+    public static final double RATED_DC_VOLTS = Rectifying.RATED_DC_VOLTS;
     static final int TAPS = 64;
     static final int TAP_STEP_TICKS = 4;
     /** Forward drop of one conducting thyristor; two conduct at a time. */
@@ -57,42 +46,47 @@ public final class RectifierCore {
     public static final double R_OPEN = 1.0e7;
     /** Control board, watts, drawn from the AC side while on (constant power, a switch-mode supply). */
     static final double AUX_WATTS = 15.0;
-    static final double OVERLOAD_BUDGET = 3.0;
-    static final double PEAK_TRIP = 3.0;
     static final double ALPHA_START = 150.0;
     static final int SOFT_START_TICKS = 20;
     static final double MAX_ALPHA = 150.0;
     private static final double TRIM_GAIN = 30.0;
-    private static final double SECONDS_PER_TICK = 0.05;
+    /** The current counts as "at the limit" (the LIMIT lamp) from this fraction of it. */
+    static final double LIMIT_SHOWN = 0.98;
 
     // Settings (the block entity pushes them every tick).
     volatile boolean enabled;
-    /** DC volts to hold; 0 = unregulated (no firing delay). */
+    /** DC volts to hold; 0 = no firing delay (the natural output). */
     volatile double setpoint;
     volatile boolean tripped;
 
     final double maxPower;
     final double ratedAmps;
-    /** Above this between phases it shuts down ({@link RectifierDevice.State#OVERVOLTAGE}). */
-    final double maxLine;
+    final Rectifying logic;
     /** When finite, the DC watts measured on the far side (Power Grid): the DC current comes from it. */
     volatile double externalWatts = Double.NaN;
     final PhaseLoad[] loads = {new PhaseLoad(), new PhaseLoad(), new PhaseLoad()};
     final DcPort dcPort = new DcPort();
 
     // What begin() decided for this tick.
+    /** In run: the converter is started (its pulses may still be held a moment on an unclear rotation). */
+    private boolean inRun;
+    /** The pulses fire this tick. */
+    private boolean active;
     boolean outputOn;
-    /** Power Grid side only: the mean EMF of the conducting pair for this tick. */
+    /** The DC current limit for this tick, amps. */
+    private double limitAmps;
+    /** Power Grid side: the DC side's divider gain, learned tick to tick ({@link Rectifying#learnGain}). */
+    private double pgGain;
+    /** Power Grid side: the EMF the last measured volts answered, and those volts. */
+    private double pgEmfBefore = Double.NaN, pgVoltsBefore = Double.NaN;
+    /** Power Grid side only: the EMF for this tick. */
     double emf;
 
     // Control state.
-    private boolean active;
     private int microTicks = 1;
     private double alpha, alphaFloor = ALPHA_START, alphaTrim;
-    private double overloadHeat;
     private int tap = TAPS;
     private int tapTimeout;
-    /** Last tick's rotation (to pick conducting pairs by angle) and whether it was usable. */
     private GridSense.Reading lastReading = GridSense.Reading.NONE;
     /** Per-tick DC current for the Power Grid side, amps. */
     private double externalAmps;
@@ -108,6 +102,8 @@ public final class RectifierCore {
     boolean reversed;
     /** The input is a steady three-phase rotation (false for DC, one phase, or noise). */
     boolean steadyAc;
+    /** The current limit held the output down this tick. */
+    boolean limited;
     RectifierDevice.State state = RectifierDevice.State.OFF;
     int tapSteps, trips;
 
@@ -117,8 +113,8 @@ public final class RectifierCore {
 
     RectifierCore(double maxPower, double maxLine) {
         this.maxPower = maxPower;
-        this.ratedAmps = maxPower / RATED_DC_VOLTS;
-        this.maxLine = maxLine;
+        this.logic = new Rectifying(maxPower, maxLine);
+        this.ratedAmps = logic.ratedAmps;
     }
 
     /** Whether the DC output may conduct this tick (else blocked). */
@@ -145,26 +141,36 @@ public final class RectifierCore {
         return alpha;
     }
 
-    /** Start of a tick: decide the firing delay and set the micro-tickers. */
+    /** The fault behind the last trip. */
+    Rectifying.Fault fault() {
+        return logic.fault;
+    }
+
+    /** The thermal image is spent: the limit is folded back to the rated current. */
+    boolean foldedBack() {
+        return logic.thermal.foldedBack();
+    }
+
+    /** Start of a tick: decide the firing and set the micro-tickers. */
     void begin(int microTicks) {
         this.microTicks = Math.max(1, microTicks);
-        boolean lineOk = lineAvg >= MIN_LINE && lineAvg <= maxLine;
-        active = enabled && !tripped && lineOk;
+        inRun = logic.mayFire(enabled, tripped);
+        // Pulses are timed off the rotation: no steady rotation, no pulses (Rectifying turns a lasting
+        // loss into a fault).
+        active = inRun && lastReading.steady();
         outputOn = active;
-        boolean phaseControl = active && lastReading.steady();
-        if (!active) {
+        limitAmps = logic.currentLimit();
+        if (!inRun) {
             alphaFloor = ALPHA_START;
             alphaTrim = 0;
             alpha = 0;
-        } else if (phaseControl) {
+        } else if (active) {
             alphaFloor = Math.max(0, alphaFloor - ALPHA_START / SOFT_START_TICKS);
             double wanted = 0;
             if (setpoint > 0 && dcNatural > 0) {
                 wanted = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, setpoint / dcNatural))));
             }
             alpha = Math.max(alphaFloor, Math.max(0, Math.min(MAX_ALPHA, wanted + alphaTrim)));
-        } else {
-            alpha = 0;
         }
         if (Double.isFinite(externalWatts)) {
             externalAmps = active && dcVolts > 1 ? Math.max(0, externalWatts) / dcVolts : 0;
@@ -174,24 +180,22 @@ public final class RectifierCore {
             loads[i].start(this.microTicks, i);
         }
         dcPort.start(outputOn);
-        selector.set(phaseControl, lastReading.nextAngle(), lastReading.stepDeg(), off, alpha);
+        selector.set(lastReading.nextAngle(), lastReading.stepDeg(), off, alpha);
         if (!active) {
             emf = 0;
         }
     }
 
-    /** Picks the conducting pair each micro-tick: by angle with a firing delay, or by the measured volts. */
+    /** Picks the conducting pair each micro-tick by the rotation's angle and the firing delay. */
     private final Selector selector = new Selector();
 
     private final class Selector {
-        private boolean byAngle;
         private double startAngle, step, alphaDeg;
         private double[] off = {0, -120, -240};
         private int lastTick = -1;
         int top, bottom;
 
-        void set(boolean byAngle, double startAngle, double step, double[] off, double alphaDeg) {
-            this.byAngle = byAngle;
+        void set(double startAngle, double step, double[] off, double alphaDeg) {
             this.startAngle = startAngle;
             this.step = step;
             this.off = off;
@@ -208,8 +212,7 @@ public final class RectifierCore {
             lastTick = microTick;
             double best = -Double.MAX_VALUE, worst = Double.MAX_VALUE;
             for (int k = 0; k < 3; k++) {
-                double v = byAngle ? Math.sin(Math.toRadians(startAngle + step * microTick - alphaDeg + off[k]))
-                        : loads[k].voltsDone;
+                double v = Math.sin(Math.toRadians(startAngle + step * microTick - alphaDeg + off[k]));
                 if (v > best) {
                     best = v;
                     top = k;
@@ -226,14 +229,10 @@ public final class RectifierCore {
 
         /**
          * Phase {@code k}'s volts at {@code microTick}. CEE solves once per micro-tick, so the last
-         * measured value is one step old (28 degrees at 50 Hz with 32 micro-ticks); on a steady
-         * rotation it is advanced one step along the grid's own sine (the measured offset from that
-         * sine carried over), on anything else used as it is.
+         * measured value is one step old; it is advanced one step along the grid's own sine (the
+         * measured offset from that sine carried over).
          */
         double volts(int k, int microTick) {
-            if (!byAngle) {
-                return loads[k].voltsDone;
-            }
             if (predictedTick != microTick) {
                 predictedTick = microTick;
                 double peak = Math.sqrt(2) * (phaseVolts[0] + phaseVolts[1] + phaseVolts[2]) / 3;
@@ -260,15 +259,33 @@ public final class RectifierCore {
     /** End of a tick: {@code dcMean} = DC+ minus DC- (CEE: from the port itself; Power Grid: measured there). */
     void finish(double dcMean, int microTicks) {
         boolean external = Double.isFinite(externalWatts);
+        double peak;
         if (external) {
             dcVolts = Double.isFinite(dcMean) ? dcMean : 0;
             dcAmps = active ? externalAmps : 0;
             dcWatts = active ? Math.max(0, externalWatts) : 0;
-            emf = dcPort.meanEmf();
+            // Power Grid has no micro-ticks: the same current limit, once a tick, against the volts
+            // Power Grid measured.
+            double natural = dcPort.meanEmf();
+            // The volts measured now answered the EMF set at the last finish ("emf").
+            if (active && emf > 0 && Double.isFinite(pgEmfBefore)) {
+                pgGain = Rectifying.learnGain(pgGain, dcVolts - pgVoltsBefore, emf - pgEmfBefore);
+            }
+            pgEmfBefore = active && emf > 0 ? emf : Double.NaN;
+            pgVoltsBefore = dcVolts;
+            double before = emf > 0 ? emf : dcVolts;
+            emf = active ? Rectifying.dcEmf(natural, dcVolts, before, R_SOURCE, pgGain, limitAmps) : 0;
+            if (!active) {
+                pgGain = 0;
+            }
+            peak = externalAmps;
+            limited = active && peak >= LIMIT_SHOWN * limitAmps;
         } else {
             dcVolts = dcPort.meanVolts();
             dcAmps = dcPort.meanAmps();
             dcWatts = dcPort.meanWatts();
+            peak = dcPort.peakAmps;
+            limited = active && peak >= LIMIT_SHOWN * limitAmps;
         }
         rippleVolts = external ? dcPort.emfSpread() : dcPort.voltSpread();
 
@@ -285,7 +302,6 @@ public final class RectifierCore {
         }
         lineAvg = (lineVolts[0] + lineVolts[1] + lineVolts[2]) / 3;
         acWatts = 0;
-        double worstPeak = external ? externalAmps : dcPort.peakAmps;
         for (int i = 0; i < 3; i++) {
             PhaseLoad l = loads[i];
             phaseVolts[i] = l.samples > 0 ? Math.sqrt(l.sumV2 / l.samples) : 0;
@@ -300,28 +316,17 @@ public final class RectifierCore {
         hz = steadyAc ? reading.hz() : 0;
         reversed = steadyAc && reading.reversed();
 
-        if (!active) {
-            overloadHeat = 0;
-            state = tripped ? RectifierDevice.State.TRIPPED : !enabled ? RectifierDevice.State.OFF
-                      : lineAvg > maxLine ? RectifierDevice.State.OVERVOLTAGE : RectifierDevice.State.NO_AC;
-            return;
-        }
-
-        // Protection, in amps.
-        double perUnit = Math.abs(dcAmps) / ratedAmps;
-        overloadHeat = Math.max(0, overloadHeat + (perUnit * perUnit - 1) * SECONDS_PER_TICK);
-        boolean shorted = worstPeak > PEAK_TRIP * ratedAmps;
-        if (shorted || overloadHeat >= OVERLOAD_BUDGET) {
+        if (logic.finish(inRun, lineVolts, steadyAc, dcAmps, peak)) {
             tripped = true;
             trips++;
-            overloadHeat = 0;
-            state = RectifierDevice.State.TRIPPED;
+        }
+        state = logic.state(enabled, tripped, inRun && !tripped, limited, dcAmps);
+        if (!active || tripped) {
             return;
         }
-        boolean overloaded = perUnit > 1.0;
 
-        // Firing-delay trim on the measured DC (only with phase control, once soft-started).
-        if (steadyAc && setpoint > 0 && alphaFloor <= 0 && dcVolts > 0) {
+        // Firing-delay trim on the measured DC, once soft-started; frozen in current limit (no wind-up).
+        if (setpoint > 0 && alphaFloor <= 0 && dcVolts > 0 && !limited) {
             alphaTrim += TRIM_GAIN * (dcVolts - setpoint) / setpoint;
             alphaTrim = Math.max(-45, Math.min(45, alphaTrim));
         } else if (setpoint <= 0) {
@@ -335,7 +340,6 @@ public final class RectifierCore {
             tapTimeout = TAP_STEP_TICKS;
             tapSteps++;
         }
-        state = overloaded ? RectifierDevice.State.LIMIT : RectifierDevice.State.RUNNING;
     }
 
     void read(double dcNatural, double lineAvg, int tap) {
@@ -396,7 +400,7 @@ public final class RectifierCore {
                 double pair = selector.top == selector.bottom ? 0
                         : selector.volts(selector.top, microTick) - selector.volts(selector.bottom, microTick);
                 double idc = Math.max(0, dcCurrentDone()) + (pair > MIN_LINE ? AUX_WATTS / pair : 0);
-                if (selector.top != selector.bottom) {
+                if (selector.top != selector.bottom && Double.isFinite(idc)) {
                     drawn = index == selector.top ? idc : index == selector.bottom ? -idc : 0;
                 }
             }
@@ -424,18 +428,22 @@ public final class RectifierCore {
 
     /**
      * The bridge's DC side, DC+ to DC-, connected so that {@link CeeSignConvention#across} is
-     * {@code V(DC+) - V(DC-)}: the conducting pair's EMF behind {@link #R_ON} while it would push
-     * current forwards, else blocked ({@link #R_OPEN}). On the Power Grid rectifier it is not wired;
-     * it only averages the EMF handed to Power Grid ({@link #meanEmf}).
+     * {@code V(DC+) - V(DC-)}: the conducting pair's EMF, held down by the current limit, behind
+     * {@link #R_ON} while it would push current forwards, else blocked ({@link #R_OPEN}). On the
+     * Power Grid rectifier it is not wired; it only averages the EMF handed to Power Grid ({@link #meanEmf}).
      */
     final class DcPort extends MicroTickingElectricalProperties {
         private boolean on;
-        /** DC volts and the current delivered at the last solved micro-tick. */
-        double voltsDone, ampsDone;
+        /** DC volts and the current delivered at the last solved micro-tick, and the EMF that drove them. */
+        double voltsDone, ampsDone, emfDone;
         /** Whether the DC terminals have been solved at least once (until then it can't know it may conduct). */
         private boolean seen;
         private boolean conducting;
         double peakAmps;
+        /** The DC side's incremental divider gain ({@link Rectifying#learnGain}); 0 until learnt (the safe side). */
+        private double gain;
+        /** The last solved micro-tick's EMF and volts while conducting, for learning the gain. */
+        private double gainE = Double.NaN, gainV = Double.NaN;
         private double sumV, sumV2, sumI, sumP, sumE, sumE2;
         private int samples, emfSamples;
 
@@ -443,13 +451,20 @@ public final class RectifierCore {
             this.on = on;
             sumV = sumV2 = sumI = sumP = sumE = sumE2 = 0;
             peakAmps = 0;
+            if (!on) {
+                gain = 0;
+                gainE = gainV = Double.NaN;
+            }
             samples = emfSamples = 0;
         }
 
-        /** The EMF for this micro-tick (also averaged for Power Grid). */
+        /** The natural EMF for this micro-tick (also averaged for Power Grid). */
         double emfAt(int microTick) {
             selector.update(microTick);
             double e = selector.pairEmf(microTick);
+            if (!Double.isFinite(e)) {
+                e = 0;
+            }
             sumE += e;
             sumE2 += e * e;
             emfSamples++;
@@ -458,10 +473,20 @@ public final class RectifierCore {
 
         @Override
         public void tick(double[] allVoltages, int microTick, int totalMicroTicks, int n1, int n2) {
-            double e = on ? emfAt(microTick) : 0;
-            // A diode's state: on while its current flows forwards, back on once the EMF exceeds
-            // the DC side again. Decided from the last solved micro-tick (CEE solves once per micro-tick).
-            conducting = on && seen && (conducting ? ampsDone >= 0 && e > 0 : e > voltsDone);
+            double e = 0;
+            if (on) {
+                double natural = emfAt(microTick);
+                e = seen ? Rectifying.dcEmf(natural, voltsDone, conducting ? emfDone : voltsDone, R_ON, gain, limitAmps)
+                        : natural;
+            }
+            // A thyristor only passes current forwards: it conducts while the current this micro-tick
+            // would be forwards and blocks otherwise, so the solve never sees the DC side driving
+            // current back through the bridge. CEE solves once per micro-tick, so the DC volts are
+            // predicted the way the clamp predicts them (they follow the EMF on a resistor, hold on
+            // a battery).
+            double predicted = conducting && Double.isFinite(emfDone) ? voltsDone + gain * (e - emfDone) : voltsDone;
+            conducting = on && seen && e > predicted;
+            emfDone = e;
             if (conducting) {
                 resistance = R_ON;
                 currentSource = e / R_ON;
@@ -481,6 +506,15 @@ public final class RectifierCore {
             voltsDone = v;
             ampsDone = i;
             seen = true;
+            if (conducting) {
+                if (Double.isFinite(gainE)) {
+                    gain = Rectifying.learnGain(gain, v - gainV, emfDone - gainE);
+                }
+                gainE = emfDone;
+                gainV = v;
+            } else {
+                gainE = gainV = Double.NaN;
+            }
             peakAmps = Math.max(peakAmps, Math.abs(i));
             sumV += v;
             sumV2 += v * v;

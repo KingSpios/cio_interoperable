@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.bridge;
 
+import com.cio.createinteroperable.inverter.cee.ConverterRepair;
 import com.cio.createinteroperable.CIOTooltips;
 import com.cio.createinteroperable.CIODevices;
 import com.cio.createinteroperable.Lang;
@@ -114,6 +115,19 @@ public class CouplingRectifierBlock extends HorizontalElectricBlock
     }
 
     /** The case's zones, as the CEE Rectifier's: body opens the panel, the button switches it. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                                                 Player player, net.minecraft.world.InteractionHand hand,
+                                                                 BlockHitResult hit) {
+        net.minecraft.world.ItemInteractionResult repaired = ConverterRepair.use(stack, level, pos, player);
+        return repaired != null ? repaired : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        return ConverterRepair.burnt(params) ? java.util.List.of() : super.getDrops(state, params);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof CouplingRectifierBlockEntity be)) {

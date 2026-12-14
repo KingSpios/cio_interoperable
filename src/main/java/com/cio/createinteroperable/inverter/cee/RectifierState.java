@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.inverter.cee;
 
+import com.cio.createinteroperable.compat.CeeCanon;
 import com.cio.createinteroperable.Lang;
 import com.cio.createinteroperable.computer.ComputerLinkBehaviour;
 import com.cio.createinteroperable.ui.GoggleText;
@@ -59,6 +60,10 @@ public final class RectifierState {
     // Readings, synced.
     private double dcVolts, dcAmps, dcWatts, rippleVolts, acWatts, dcNatural, hz;
     private boolean reversed, steadyAc;
+    /** The thermal image is spent: held at the rated current. */
+    private boolean foldedBack;
+    /** Why the last trip happened. */
+    private Rectifying.Fault fault = Rectifying.Fault.NONE;
     private final double[] phaseVolts = new double[3];
     private final double[] lineVolts = new double[3];
     private final double[] phaseAmps = new double[3];
@@ -151,6 +156,26 @@ public final class RectifierState {
 
     public String maxKw() {
         return String.valueOf(Math.round(maxPower() / 1000));
+    }
+
+    /** The rated DC current, amps: the nameplate at {@link Rectifying#RATED_DC_VOLTS}. */
+    public double ratedAmps() {
+        return maxPower() / Rectifying.RATED_DC_VOLTS;
+    }
+
+    /** The rated DC current as the state texts name it. */
+    public String ratedAmpsText() {
+        return String.format(java.util.Locale.ROOT, "%.1f", ratedAmps());
+    }
+
+    /** Why the last trip happened ({@code NONE} when it never tripped). */
+    public Rectifying.Fault fault() {
+        return fault;
+    }
+
+    /** The thermal image is spent: the current limit is folded back to the rated current. */
+    public boolean isFoldedBack() {
+        return foldedBack;
     }
 
     public RectifierDevice.State state() {
@@ -261,6 +286,18 @@ public final class RectifierState {
             lastTrips = core.trips;
             lastTapSteps = core.tapSteps;
         }
+        double line = Math.max(core.lineVolts[0], Math.max(core.lineVolts[1], core.lineVolts[2]));
+        boolean shorted = ConverterAbuse.damage() && core.trips != lastTrips;
+        if (abuse.tick(server, be.getBlockPos(), core.dcAmps / ratedAmps(), shorted,
+                line > 1.05 * Rectifying.MAX_LINE, false)) {
+            enabled = false;
+            be.setChanged();
+            if (!be.isRemoved()) {
+                pushSettings();
+                be.sendData();
+            }
+            return;
+        }
         if (core.trips != lastTrips) {
             lastTrips = core.trips;
             tripped = true;
@@ -286,6 +323,8 @@ public final class RectifierState {
         hz = core.hz;
         reversed = core.reversed;
         steadyAc = core.steadyAc;
+        foldedBack = core.foldedBack();
+        fault = core.fault();
         tap = core.tap();
         state = core.state;
         for (int i = 0; i < 3; i++) {
@@ -313,11 +352,17 @@ public final class RectifierState {
         }
     }
 
+    private final ConverterAbuse abuse = new ConverterAbuse();
+
+    public ConverterAbuse abuse() {
+        return abuse;
+    }
+
     private void pushSettings() {
         if (core == null) {
             return;
         }
-        core.enabled = enabled;
+        core.enabled = enabled && !abuse.isBurnt();
         core.setpoint = setpoint;
         core.tripped = tripped;
     }
@@ -359,12 +404,20 @@ public final class RectifierState {
      */
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         CreateLang.builder().add(be.getBlockState().getBlock().getName()).style(ChatFormatting.WHITE).forGoggles(tooltip);
+        CeeCanon.addGoggleWarning(tooltip);
+        if (abuse.isBurnt()) {
+            Lang.translate("converter.burnt").style(ChatFormatting.RED).forGoggles(tooltip, 1);
+            return true;
+        }
         ChatFormatting stateColor = switch (state) {
             case RUNNING -> ChatFormatting.GREEN;
-            case LIMIT, OFF -> ChatFormatting.GOLD;
+            case LIMIT, OFF, STARTING -> ChatFormatting.GOLD;
             default -> ChatFormatting.RED;
         };
-        Lang.translate("rectifier.state_short." + state.key(), maxKw()).style(stateColor).forGoggles(tooltip, 1);
+        Lang.translate("rectifier.state_short." + state.key(), ratedAmpsText()).style(stateColor).forGoggles(tooltip, 1);
+        if (state == RectifierDevice.State.TRIPPED && fault != Rectifying.Fault.NONE) {
+            Lang.translate("rectifier.fault." + fault.key()).style(ChatFormatting.RED).forGoggles(tooltip, 1);
+        }
         if (lineAvg() >= RectifierDevice.MIN_LINE) {
             Lang.translate(hz > 0 ? "rectifier.goggles.in_short" : "rectifier.goggles.in_short_dc", fmt(lineAvg()),
                     String.format("%.1f", hz)).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
@@ -372,10 +425,13 @@ public final class RectifierState {
         if (isRunning()) {
             Lang.translate("rectifier.goggles.dc_short", fmt(dcVolts), String.format("%.1f", dcAmps))
                     .style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
-            Lang.translate("rectifier.goggles.load", fmt(dcWatts), Math.round(dcWatts / maxPower() * 100), maxKw())
-                    .style(dcWatts > maxPower() * 0.9 ? ChatFormatting.GOLD : ChatFormatting.GRAY).forGoggles(tooltip, 1);
+            Lang.translate("rectifier.goggles.load", String.format("%.1f", dcAmps), ratedAmpsText(), fmt(dcWatts))
+                    .style(dcAmps > ratedAmps() * 0.9 ? ChatFormatting.GOLD : ChatFormatting.GRAY).forGoggles(tooltip, 1);
+            if (foldedBack) {
+                Lang.translate("rectifier.goggles.foldback").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+            }
         }
-        boolean unsteady = isInputUnsteady();
+        boolean unsteady = isInputUnsteady() && state != RectifierDevice.State.NO_SYNC;
         if (unsteady) {
             Lang.translate("rectifier.goggles.unsteady_short").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
         }
@@ -385,7 +441,7 @@ public final class RectifierState {
         }
 
         // --- sneaking: the explanation, then the detail ---
-        GoggleText.wrapped(tooltip, Lang.component("rectifier.state." + state.key(), maxKw()), ChatFormatting.GRAY, 1);
+        GoggleText.wrapped(tooltip, Lang.component("rectifier.state." + state.key(), ratedAmpsText()), ChatFormatting.GRAY, 1);
         if (unsteady) {
             GoggleText.wrapped(tooltip, Lang.component("rectifier.goggles.unsteady"), ChatFormatting.GRAY, 1);
         }
@@ -413,6 +469,7 @@ public final class RectifierState {
     }
 
     public void read(CompoundTag tag, boolean clientPacket) {
+        abuse.read(tag);
         enabled = tag.getBoolean("Enabled");
         setpoint = clampSetpoint(tag.getInt("Setpoint"));
         tripped = tag.getBoolean("Tripped");
@@ -427,6 +484,13 @@ public final class RectifierState {
             reversed = tag.getBoolean("Acb");
             steadyAc = tag.getBoolean("SteadyAc");
             tap = tag.getInt("Tap");
+            foldedBack = tag.getBoolean("FoldedBack");
+            fault = Rectifying.Fault.NONE;
+            for (Rectifying.Fault f : Rectifying.Fault.values()) {
+                if (f.name().equals(tag.getString("Fault"))) {
+                    fault = f;
+                }
+            }
             for (int i = 0; i < 3; i++) {
                 phaseVolts[i] = tag.getDouble("V" + i);
                 lineVolts[i] = tag.getDouble("LL" + i);
@@ -442,6 +506,7 @@ public final class RectifierState {
     }
 
     public void write(CompoundTag tag, boolean clientPacket) {
+        abuse.write(tag);
         tag.putBoolean("Enabled", enabled);
         tag.putInt("Setpoint", setpoint);
         tag.putBoolean("Tripped", tripped);
@@ -456,6 +521,8 @@ public final class RectifierState {
             tag.putBoolean("Acb", reversed);
             tag.putBoolean("SteadyAc", steadyAc);
             tag.putInt("Tap", tap);
+            tag.putBoolean("FoldedBack", foldedBack);
+            tag.putString("Fault", fault.name());
             for (int i = 0; i < 3; i++) {
                 tag.putDouble("V" + i, phaseVolts[i]);
                 tag.putDouble("LL" + i, lineVolts[i]);

@@ -115,6 +115,10 @@ public class CeeStreetlightDevice extends SimpleElectricalDevice {
         if (be != null && be.isRemoved()) {
             be = null;
         }
+        // A cached block entity outlives its chunk's unload (isRemoved stays false): never hand it work then.
+        if (!level.isLoaded(pos)) {
+            return null;
+        }
         if (be == null) {
             // CEE ticks this device while its chunk is unloaded too: look again once a second, not every tick.
             long now = level.getGameTime();

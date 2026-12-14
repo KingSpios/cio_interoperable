@@ -1,7 +1,7 @@
 package com.cio.createinteroperable.mixin.crn;
 
-import com.cio.createinteroperable.CIOConfig;
 import com.cio.createinteroperable.compat.CrnDisplayGlue;
+import com.cio.createinteroperable.compat.CrnDisplayPowerGate;
 import com.cio.createinteroperable.grid.ApplianceNode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -57,7 +57,8 @@ public abstract class CrnDisplayRenderMixin {
         boolean powered = blockEntity instanceof ApplianceNode n && n.appliancePowered();
         // Contraption displays keep whatever CioPowered they were assembled with; only a live world display glows.
         this.cio$emissive = powered && freestanding;
-        boolean gated = CIOConfig.CRN_DISPLAYS_REQUIRE_POWER.get()
+        // The server's switch as synced on the BE; the client's own COMMON config is never sent by the server.
+        boolean gated = blockEntity instanceof CrnDisplayPowerGate gate && gate.cio$crnPowerGated()
                 && blockEntity instanceof ApplianceNode && !powered && freestanding;
         if (!gated) {
             this.cio$glueCheckIn = 0;

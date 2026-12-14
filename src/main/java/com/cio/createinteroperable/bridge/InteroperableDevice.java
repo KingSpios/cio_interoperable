@@ -134,7 +134,7 @@ public class InteroperableDevice extends SimpleElectricalDevice {
 
     /**
      * Driven mode, used only by the Grid Coupler ({@link InteroperableDoubleCouplerBlockEntity}): the block
-     * entity hands this device the exact source it presents (see {@link GridCouplerLink}) instead of the
+     * entity hands this device the exact source it presents (see {@link GridCoupling}) instead of the
      * role-based choice in {@link #preTick}, and this device records the port's per-micro-tick voltage and
      * current for it. Every other user (Mini Grid Coupler, the interim and assembled blocks) never calls
      * {@link #drive}, so its behaviour is unchanged.
@@ -148,6 +148,9 @@ public class InteroperableDevice extends SimpleElectricalDevice {
     /** Port samples of the last finished solve: + pin minus - pin, and current out of the + pin into CEE. */
     private double[] samplesV = new double[0];
     private double[] samplesI = new double[0];
+    /** The EMF and resistance the solve behind {@link #samplesV} was driven with (published with them). */
+    private double samplesEmf = 0;
+    private double samplesResistance = SENSE_RESISTANCE;
 
     public InteroperableDevice(Level level, BlockPos pos, DevicesSavedData deviceSD, SimulatedDeviceType<?> type) {
         super(level, pos, deviceSD, type);
@@ -200,6 +203,14 @@ public class InteroperableDevice extends SimpleElectricalDevice {
         return samplesI;
     }
 
+    /**
+     * Driven mode: the last finished solve's samples together with the drive that solve used, as the
+     * coupling engine reads them ({@link GridCoupling.CeeSide}).
+     */
+    public GridCoupling.CeeSide ceeSide() {
+        return new GridCoupling.CeeSide(samplesV, samplesI, samplesEmf, samplesResistance);
+    }
+
     /** Called from {@link InteroperableSmallBlockEntity} before PG's next solve, on the main thread. */
     public double getLastVoltage() {
         return lastVoltage;
@@ -234,7 +245,7 @@ public class InteroperableDevice extends SimpleElectricalDevice {
         double emf;
         double resistance;
         if (driven) {
-            // Grid Coupler: exactly the source its block entity chose (GridCouplerLink). Until the block
+            // Grid Coupler: exactly the source its block entity chose (GridCoupling). Until the block
             // entity has linked this session, stay passive like every other role.
             emf = linked ? drivenEmf : 0.0;
             resistance = linked ? drivenResistance : SENSE_RESISTANCE;
@@ -271,6 +282,8 @@ public class InteroperableDevice extends SimpleElectricalDevice {
             }
             samplesV = v;
             samplesI = i;
+            samplesEmf = solveEmf;
+            samplesResistance = solveResistance;
         }
     }
 

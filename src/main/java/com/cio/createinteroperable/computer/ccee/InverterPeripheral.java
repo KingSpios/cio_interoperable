@@ -18,8 +18,9 @@ import com.cio.createinteroperable.api.computer.ccee.CioPeripheral;
  * the output voltage (0 = follow the DC input) and the phase sequence, and read what it does.
  *
  * <p>Events, on mounted computers: {@code inverter_state(name, state)} when its state changes
- * ({@code off}, {@code no_dc}, {@code reversed}, {@code overvoltage}, {@code running},
- * {@code limit}, {@code tripped}) and {@code inverter_trip(name)} when a short trips it.</p>
+ * ({@code off}, {@code no_dc}, {@code reversed}, {@code overvoltage}, {@code starting},
+ * {@code running}, {@code limit}, {@code tripped}, {@code syncing}, {@code grid}, {@code grid_fault})
+ * and {@code inverter_trip(name)} when a short trips it.</p>
  */
 final class InverterPeripheral extends CioPeripheral {
 

@@ -35,6 +35,8 @@ public final class ApplianceHumClient {
     /** Volume right at the appliance; it falls off linearly to 0 at {@link #RANGE}. */
     private static final float VOLUME = 0.12F;
     private static final float PITCH = 0.5F;
+    /** Looping hums at once: the nearest appliances only, so a wall of fridges can never fill the sound slots. */
+    private static final int MAX_HUMS = 4;
     private static final int STALE_TICKS = Appliances.INTERVAL * 2 + 5;
 
     /** Working appliances: position -> client tick the last report came. */
@@ -83,8 +85,20 @@ public final class ApplianceHumClient {
                 humming.add(pos);
             }
         }
-        for (BlockPos pos : humming) {
-            if (!HUMS.containsKey(pos) && pos.distToCenterSqr(mc.player.position()) < RANGE * RANGE) {
+        List<BlockPos> nearest = humming.stream()
+                .filter(pos -> pos.distToCenterSqr(mc.player.position()) < RANGE * RANGE)
+                .sorted(java.util.Comparator.comparingDouble(pos -> pos.distToCenterSqr(mc.player.position())))
+                .limit(MAX_HUMS)
+                .toList();
+        HUMS.entrySet().removeIf(e -> {
+            if (nearest.contains(e.getKey())) {
+                return false;
+            }
+            e.getValue().end();
+            return true;
+        });
+        for (BlockPos pos : nearest) {
+            if (!HUMS.containsKey(pos)) {
                 Hum hum = new Hum(pos);
                 HUMS.put(pos, hum);
                 mc.getSoundManager().play(hum);

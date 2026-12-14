@@ -78,6 +78,9 @@ public final class CeeDeviceTemperature {
         if (direct != null) {
             return temperatureOf(direct);
         }
+        if (!level.isLoaded(pos)) {
+            return NONE;
+        }
         Block block = level.getBlockState(pos).getBlock();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -87,7 +90,7 @@ public final class CeeDeviceTemperature {
             BlockPos cur = queue.poll();
             for (Direction dir : Direction.values()) {
                 BlockPos next = cur.relative(dir);
-                if (!seen.add(next) || !level.getBlockState(next).is(block)) {
+                if (!seen.add(next) || !level.isLoaded(next) || !level.getBlockState(next).is(block)) {
                     continue;
                 }
                 SimulatedDevice device = devices.getDevice(next);

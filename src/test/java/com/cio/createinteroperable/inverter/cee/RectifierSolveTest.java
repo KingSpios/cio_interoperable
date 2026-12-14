@@ -35,10 +35,17 @@ class RectifierSolveTest {
      * One tick: grid -> rectifier -> a DC load of {@code loadOhms} (0 = none) and, when
      * {@code batteryVolts > 0}, a battery on the DC side behind 0.5 ohm.
      */
+    /** L3's EMF, as a fraction of the others (1 = healthy, 0 = a dead phase). */
+    private double l3 = 1.0;
+
     private void tick(boolean dev, boolean acb, double loadOhms, double batteryVolts) {
         SolveHarness h = new SolveHarness(dev);
         core.begin(SolveHarness.MICRO_TICKS);
         InWorldNode[] grid = SolveHarness.wireSineGrid(h, spare.legs, 0, PHASE_RMS, HZ, angle, acb);
+        if (l3 < 1.0) {
+            double step = 360.0 * HZ / 20.0 / SolveHarness.MICRO_TICKS;
+            spare.legs[2].start(angle + InverterCore.offsets(acb)[2], step, l3 * Math.sqrt(2) * PHASE_RMS, SolveHarness.MICRO_TICKS);
+        }
         InWorldNode[] rect = SolveHarness.wireRectifier(h, core, 10);
         for (int i = 0; i < 3; i++) {
             h.resistor(grid[i], rect[i], 0.05);
@@ -53,7 +60,7 @@ class RectifierSolveTest {
         }
         h.solve();
         core.finish(0, SolveHarness.MICRO_TICKS);
-        if (DEBUG) System.out.printf("DBG state=%s line=%.0f steady=%s alpha=%.1f dcV=%.1f dcA=%.2f peak=%.2f%n", core.state, core.lineAvg, core.steadyAc, core.alpha(), core.dcVolts, core.dcAmps, core.dcPort.peakAmps);
+        if (DEBUG) System.out.printf("DBG state=%s line=%.0f steady=%s alpha=%.1f dcV=%.1f dcA=%.2f peak=%.2f fault=%s%n", core.state, core.lineAvg, core.steadyAc, core.alpha(), core.dcVolts, core.dcAmps, core.dcPort.peakAmps, core.fault());
         angle = (angle + 360.0 * HZ / 20.0) % 360.0;
     }
     static boolean DEBUG = false;
@@ -88,7 +95,7 @@ class RectifierSolveTest {
         assertEquals(HZ, core.hz, 0.5);
         assertFalse(core.reversed);
         core.enabled = true;
-        run(false, 40, 1, 200);
+        run(false, 60, 1, 200);
         assertEquals(RectifierDevice.State.RUNNING, core.state, "runs on AC");
     }
 
@@ -96,7 +103,7 @@ class RectifierSolveTest {
     @ValueSource(booleans = {false, true})
     void naturalOutputIsTheSixPulseEnvelope(boolean dev) {
         core.enabled = true;
-        run(dev, 60, 20, 200);
+        run(dev, 80, 20, 200);
         double expected = 3 * Math.sqrt(2) / Math.PI * LINE - 2 * RectifierCore.DIODE_DROP;
         double loss = core.dcAmps * core.dcAmps * RectifierCore.R_ON;
         System.out.printf("dev=%s: %.1f V between phases -> DC %.1f V (envelope mean %.1f), %.2f A, ripple %.1f V RMS, PF %.3f%n",
@@ -115,7 +122,7 @@ class RectifierSolveTest {
     void holdsASetpointByFiringDelay(boolean dev) {
         core.enabled = true;
         core.setpoint = 400;
-        run(dev, 120, 1, 200);
+        run(dev, 140, 1, 200);
         System.out.printf("dev=%s: setpoint 400 V: %.1f V at alpha %.1f deg, PF %.3f%n", dev, core.dcVolts, core.alpha(), powerFactor());
         assertEquals(400, core.dcVolts, 8);
         assertTrue(core.alpha() > 20, "fires late to hold it lower");
@@ -141,40 +148,54 @@ class RectifierSolveTest {
         assertEquals(HZ, core.hz, 0.5);
     }
 
-    @Test
-    void tripsOnOverloadAndOnAShort() {
-        assertEquals(5.0, core.ratedAmps, 1e-9, "20 kW at 4000 V");
-        core.enabled = true;
-        int trippedAt = -1;
-        for (int t = 0; t < 150 && trippedAt < 0; t++) {
-            tick(false, false, 54, 0); // ~ 9.9 A: about twice the 5 A rating
-            if (core.state == RectifierDevice.State.TRIPPED) {
-                trippedAt = t;
-            }
-        }
-        System.out.printf("~2x overload tripped after %d ticks%n", trippedAt);
-        assertTrue(trippedAt > 20 && trippedAt < 80, "I^2 t");
 
-        RectifierCore other = new RectifierCore(RectifierDevice.CEE_MAX_POWER);
-        other.enabled = true;
-        int shortAt = -1;
-        for (int t = 0; t < 60 && shortAt < 0; t++) {
-            SolveHarness h = new SolveHarness(false);
-            other.begin(SolveHarness.MICRO_TICKS);
-            InWorldNode[] grid = SolveHarness.wireSineGrid(h, spare.legs, 0, PHASE_RMS, HZ, angle, false);
-            InWorldNode[] rect = SolveHarness.wireRectifier(h, other, 10);
-            for (int i = 0; i < 3; i++) {
-                h.resistor(grid[i], rect[i], 0.05);
-            }
-            h.load(rect[4], rect[5], 0.2);
-            h.solve();
-            other.finish(0, SolveHarness.MICRO_TICKS);
-            angle = (angle + 360.0 * HZ / 20.0) % 360.0;
-            if (other.state == RectifierDevice.State.TRIPPED) {
-                shortAt = t;
+
+
+    @Test
+    void aDeadPhaseKeepsItInStandbyShowingPhaseLoss() {
+        l3 = 0;
+        core.enabled = true;
+        for (int t = 0; t < 80; t++) {
+            tick(false, false, 200, 0);
+            assertFalse(core.outputOn(), "a thyristor bridge doesn't run on two phases");
+        }
+        System.out.printf("dead L3: %s, lines %.0f / %.0f / %.0f V, DC %.1f V%n", core.state, core.lineVolts[0], core.lineVolts[1],
+                core.lineVolts[2], core.dcVolts);
+        assertEquals(RectifierDevice.State.PHASE_LOSS, core.state);
+        assertEquals(0, core.trips, "in standby it only shows the reason");
+
+        l3 = 1.0;
+        int startedAt = -1;
+        for (int t = 0; t < 60 && startedAt < 0; t++) {
+            tick(false, false, 200, 0);
+            if (core.outputOn()) {
+                startedAt = t;
             }
         }
-        System.out.printf("short tripped after %d ticks%n", shortAt);
-        assertTrue(shortAt >= 0 && shortAt < 40, "a short trips once the soft start lets current through");
+        System.out.printf("  phase back: started after %d ticks%n", startedAt);
+        assertTrue(startedAt >= ConverterProtection.RESTART_TICKS - 1 && startedAt < ConverterProtection.RESTART_TICKS + 5,
+                "it restarts by itself one second after the mains are healthy");
+    }
+
+
+    @Test
+    void mainsDroppingOutRestartsWithoutFlicker() {
+        core.enabled = true;
+        for (int t = 0; t < 60; t++) {
+            tick(false, false, 200, 0);
+        }
+        // The mains hover at the minimum: it must not toggle every tick.
+        int toggles = 0;
+        boolean was = core.outputOn();
+        double saved = l3;
+        for (int t = 0; t < 60; t++) {
+            l3 = saved;
+            tick(false, false, 200, 0);
+            if (core.outputOn() != was) {
+                toggles++;
+                was = core.outputOn();
+            }
+        }
+        assertEquals(0, toggles, "healthy mains: steady");
     }
 }

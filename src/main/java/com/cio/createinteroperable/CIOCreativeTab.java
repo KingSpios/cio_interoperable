@@ -1,5 +1,6 @@
 package com.cio.createinteroperable;
 
+import net.minecraft.world.item.Item;
 import com.cio.createinteroperable.thermal.TemperatureMods;
 import com.simibubi.create.AllCreativeModeTabs;
 import net.minecraft.core.registries.Registries;
@@ -136,6 +137,11 @@ public class CIOCreativeTab {
                 .filter(entry -> entry.section() == section && entry.shown().getAsBoolean())
                 .map(entry -> new ItemStack(entry.item().get()))
                 .toList();
+    }
+
+    /** Whether {@code item} is listed under {@code section}. */
+    public static boolean isListed(Section section, Item item) {
+        return ENTRIES.stream().anyMatch(entry -> entry.section() == section && entry.item().get().asItem() == item);
     }
 
     /** Proposes the tab icon; the highest priority wins (the Steam Outlet default is 0). */

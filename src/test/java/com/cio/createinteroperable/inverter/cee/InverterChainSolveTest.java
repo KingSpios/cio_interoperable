@@ -27,6 +27,7 @@ class InverterChainSolveTest {
         inverter.enabled = true;
         inverter.override = true;
         inverter.frequency = 50;
+        SolveHarness.primed(inverter);
         RectifierCore rectifier = new RectifierCore(RectifierDevice.CEE_MAX_POWER);
         rectifier.enabled = true;
         double dcIn = 0, dcOut = 0;

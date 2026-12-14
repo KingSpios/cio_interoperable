@@ -1,5 +1,6 @@
 package com.cio.createinteroperable.thermal.aircon;
 
+import net.createmod.catnip.platform.CatnipServices;
 import com.cio.createinteroperable.CIOFluids;
 import com.cio.createinteroperable.CIOProperties;
 import com.cio.createinteroperable.CIOValueBox;
@@ -25,8 +26,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import com.cio.createinteroperable.thermal.aircon.client.AirconHumClient;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -444,6 +444,7 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
             airCurrent.tick();
         }
         if (level.isClientSide) {
+            tickHum(Math.max(activity, hotActivity));
             return;
         }
         if ((level.getGameTime() + worldPosition.hashCode()) % 20 == 0) {
@@ -537,7 +538,6 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
                 entitySearchCooldown = ENTITY_SEARCH_INTERVAL;
                 airCurrent.findEntities();
             }
-            tickHum(blowing);
             tickExtraParticles(serverLevel, blowing, hotActivity > activity);
         }
     }
@@ -619,13 +619,15 @@ public class AirconVenterBlockEntity extends SmartBlockEntity implements IAirCur
         return hotActivity * DEMAND_PER_TICK - heatDelivered > 1f && dropBlocks > 0;
     }
 
+    /** Client: asks for this venter's share of the capped aircon hum. */
     private void tickHum(float activity) {
-        if (level == null || (level.getGameTime() & 19) != 0) {
+        if (activity <= ACTIVITY_EPSILON) {
             return;
         }
         float pitch = 0.8f + 0.2f * activity;
         float volume = 0.2f + 0.5f * activity;
-        level.playSound(null, worldPosition, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, volume, pitch);
+        BlockPos pos = worldPosition;
+        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> AirconHumClient.request(pos, volume, pitch));
     }
 
     /** Vanilla particles blown out of the grille, denser and faster with the flow (Create's own air-flow particle ignores velocity). */

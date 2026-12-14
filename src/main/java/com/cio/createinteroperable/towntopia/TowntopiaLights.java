@@ -99,7 +99,7 @@ public final class TowntopiaLights {
         if (Math.floorMod(phase, STATUS_EVERY) == 0) {
             LOGGER.info("[tt33] {} home status: dark {} of {} tiles, {} switch(es) ({} on), doing {}", npc.getNpcId(),
                 TowntopiaHouseLights.darkTiles(level, home.room()), home.room().size(), switchesOf(home, level).size(),
-                switchesOf(home, level).stream().filter(p -> TowntopiaHouseLights.isOn(level.getBlockState(p))).count(),
+                switchesOf(home, level).stream().filter(p -> (level.isLoaded(p) && TowntopiaHouseLights.isOn(level.getBlockState(p)))).count(),
                 current == null ? "nothing" : current.name());
         }
         if (current instanceof LightSwitchActivity) {
@@ -194,7 +194,7 @@ public final class TowntopiaLights {
         }
         List<BlockPos> on = new ArrayList<>();
         for (BlockPos sw : switchesOf(home, level)) {
-            if (TowntopiaHouseLights.isOn(level.getBlockState(sw))) {
+            if ((level.isLoaded(sw) && TowntopiaHouseLights.isOn(level.getBlockState(sw)))) {
                 on.add(sw);
             }
         }
@@ -263,7 +263,7 @@ public final class TowntopiaLights {
         List<BlockPos> todo = new ArrayList<>();
         for (BlockPos sw : switchesOf(home, level)) {
             if (!TowntopiaHouseLights.triedToday(npc, level, sw)
-                && !TowntopiaHouseLights.isOn(level.getBlockState(sw))) {
+                && level.isLoaded(sw) && !TowntopiaHouseLights.isOn(level.getBlockState(sw))) {
                 todo.add(sw);
             }
         }

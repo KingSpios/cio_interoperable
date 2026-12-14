@@ -43,9 +43,13 @@ public class InverterDevice extends SimpleElectricalDevice {
     static final int TAPS = InverterCore.TAPS;
 
     public enum State {
-        OFF, NO_DC, REVERSED, OVERVOLTAGE, RUNNING,
-        /** Over its rated current: the overload budget is running down (it trips when it's spent). */
+        OFF, NO_DC, REVERSED, OVERVOLTAGE,
+        /** DC healthy again: the one-second check before it restarts ({@link Inverting}). */
+        STARTING,
+        RUNNING,
+        /** In current limit, or over its rated current: the AC voltage sags; it never trips on this. */
         LIMIT,
+        /** A current faster than the control (a short): switch off and on to reset. */
         TRIPPED,
         /** Output open: listening for a grid before starting, or waiting after losing one. */
         SYNCING,

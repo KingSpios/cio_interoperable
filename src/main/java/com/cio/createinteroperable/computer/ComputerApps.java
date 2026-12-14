@@ -56,7 +56,8 @@ public final class ComputerApps {
         }
         String version = modInfo.getVersion().toString();
         event.addRepositorySource(consumer -> {
-            if (!CIOConfig.SPEC.isLoaded() || !CIOConfig.COMPUTER_APPS_PREINSTALLED.get()) return;
+            // Datapacks load before the server config does: read the setting from its file (CIOConfig.beforeWorld).
+            if (!CIOConfig.beforeWorld(CIOConfig.COMPUTER_APPS_PREINSTALLED)) return;
             Pack pack = Pack.readMetaAndCreate(
                     new PackLocationInfo(PACK_ID, Component.literal("CIO Computer Apps"), PackSource.BUILT_IN,
                             Optional.of(new KnownPack("neoforge", PACK_ID, version))),

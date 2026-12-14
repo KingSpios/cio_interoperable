@@ -31,7 +31,7 @@ public final class InverterTooltips {
                 Lang.component("inverter.item.controls"),
                 Lang.component("inverter.item.protection",
                         String.format(java.util.Locale.ROOT, "%.2f", InverterCore.ratedAmps(maxPower)),
-                        Math.round(InverterCore.OVERLOAD_BUDGET / 3)));
+                        Math.round(ConverterProtection.LIMIT_PU * 100), Math.round(ConverterProtection.OVERLOAD_SECONDS)));
     }
 
     /** "Max Power: N kW", the rating in gold; also used by the CEE Rectifier. */

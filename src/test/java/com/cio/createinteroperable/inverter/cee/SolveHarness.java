@@ -118,6 +118,17 @@ final class SolveHarness {
         return Math.sqrt(sum / MICRO_TICKS);
     }
 
+    /**
+     * Skips the DC relay's one-second check (for tests about something else): as if the DC had
+     * been healthy for {@link ConverterProtection#RESTART_TICKS} already.
+     */
+    static InverterCore primed(InverterCore core) {
+        for (int i = 0; i < ConverterProtection.RESTART_TICKS; i++) {
+            core.logic.dc.update(true, true);
+        }
+        return core;
+    }
+
     /** Wires an inverter core: legs phase-to-neutral, DC port across a battery of {@code dcVolts}. */
     static InWorldNode[] wireInverter(SolveHarness h, InverterCore core, int x, double dcVolts, double dcOhms) {
         InWorldNode neutral = node(InverterDevice.NEUTRAL, x);

@@ -1,6 +1,7 @@
 package com.cio.createinteroperable.mixin.crn;
 
 import com.cio.createinteroperable.compat.CrnDisplayGlue;
+import com.cio.createinteroperable.compat.CrnDisplayPowerGate;
 import com.cio.createinteroperable.grid.ApplianceNode;
 import com.mrcrayfish.furniture.refurbished.electricity.Connection;
 import com.mrcrayfish.furniture.refurbished.electricity.IModuleNode;
@@ -85,7 +86,9 @@ public abstract class CrnDisplayCrayfishMixin {
      * shows the label either; that check is client-only because the label is.
      */
     public boolean imn$isNodeInPowerableNetwork() {
-        if (!this.cioCf$sources.isEmpty() || cioCf$node().appliancePowered()) {
+        // requirePower off (server's value, synced): the display needs no power, so never "Missing power".
+        if (!((CrnDisplayPowerGate) (Object) this).cio$crnPowerGated()
+                || !this.cioCf$sources.isEmpty() || cioCf$node().appliancePowered()) {
             return true;
         }
         Level level = cioCf$be().getLevel();

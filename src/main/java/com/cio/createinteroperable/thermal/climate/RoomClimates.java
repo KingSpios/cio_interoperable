@@ -356,7 +356,9 @@ public final class RoomClimates {
      */
     public static double naturalTemperatureC(ServerLevel level, BlockPos pos) {
         boolean lso = TemperatureMods.usingLegendarySurvival();
-        if (lso || TemperatureMods.usingColdSweat()) {
+        // The mods read blocks around pos (LSO's shelter check): never hand them an unloaded one. The biome read below
+        // doesn't load chunks.
+        if ((lso || TemperatureMods.usingColdSweat()) && level.isLoaded(pos)) {
             READING_NATURAL.set(true);
             try {
                 return lso ? LsoWorldTemp.outsideTemperatureC(level, pos) : ColdSweatWorldTemp.outsideTemperatureC(level, pos);
@@ -444,7 +446,7 @@ public final class RoomClimates {
         Set<BlockPos> deviceBlocks = new HashSet<>();
         for (ClimateDevice member : room.members.keySet()) {
             for (BlockPos seed : member.climateSeeds()) {
-                if (room.cells.contains(seed) && !level.getBlockState(seed).isAir()) {
+                if (room.cells.contains(seed) && level.isLoaded(seed) && !level.getBlockState(seed).isAir()) {
                     deviceBlocks.add(seed);
                 }
             }
@@ -534,6 +536,11 @@ public final class RoomClimates {
                     && (room.passiveSeeds.isEmpty() || now - room.lastLinkedTick > ClimateBalance.PASSIVE_KEEP_TICKS)) {
                 // No devices: a passive hallway is kept a while after the last open door into it; anything else goes.
                 remove(rooms, room);
+                continue;
+            }
+            if (!level.isLoaded(anchorOf(room))) {
+                // Its chunk is unloaded: freeze it. Reading outside there (LSO's shelter check reads blocks) loaded
+                // the chunk synchronously every refresh: 9.7 % of the server thread (2026-12-13 spark BjL9U3JbxS).
                 continue;
             }
             watchLinks(level, rooms, room, now);
@@ -706,7 +713,10 @@ public final class RoomClimates {
             int y = device.climateSensorY();
             if (y != Integer.MIN_VALUE && !device.isRemoved()) {
                 BlockPos at = device.climateAnchor();
-                return new BlockPos(at.getX(), y, at.getZ());
+                BlockPos sensor = new BlockPos(at.getX(), y, at.getZ());
+                if (level.isLoaded(sensor)) {
+                    return sensor;
+                }
             }
         }
         List<BlockPos> cells = room.cellList;
@@ -780,17 +790,22 @@ public final class RoomClimates {
         READING_NATURAL.set(true);
         try {
             double sum = 0.0;
+            int read = 0;
             int size = room.cellList.size();
             for (int i = 0; i < INDOOR_SAMPLES; i++) {
                 int index = i * size / INDOOR_SAMPLES;
                 BlockPos cell = room.cellList.get(index);
-                for (int tries = 0; tries < 8 && !level.getBlockState(cell).isAir(); tries++) {
+                for (int tries = 0; tries < 8 && (!level.isLoaded(cell) || !level.getBlockState(cell).isAir()); tries++) {
                     index = (index + 1) % size;
                     cell = room.cellList.get(index);
                 }
+                if (!level.isLoaded(cell)) {
+                    continue; // the mods read blocks around the cell: never an unloaded one
+                }
                 sum += lso ? LsoWorldTemp.blockInfluenceC(level, cell) : ColdSweatWorldTemp.blockInfluenceC(level, cell);
+                read++;
             }
-            return sum / INDOOR_SAMPLES;
+            return read == 0 ? room.indoorTargetC : sum / read;
         } catch (RuntimeException | LinkageError unreadable) {
             return 0.0;
         } finally {
@@ -807,6 +822,11 @@ public final class RoomClimates {
     private static void rescan(ServerLevel level, LevelRooms rooms, ClimateRoom room, long now) {
         ClimateDevice primary = room.members.isEmpty() ? null : room.members.keySet().iterator().next();
         List<BlockPos> primarySeeds = primary != null ? primary.climateSeeds() : room.passiveSeeds;
+        if (primarySeeds.isEmpty() || !level.isLoaded(primarySeeds.get(0))) {
+            // Its chunk is unloaded: reading it would load it synchronously (2026-12-13 spark). Try again later.
+            room.lastScanTick = now;
+            return;
+        }
         if (primary == null) {
             BlockPos seed = primarySeeds.get(0);
             BlockState state = level.getBlockState(seed);
